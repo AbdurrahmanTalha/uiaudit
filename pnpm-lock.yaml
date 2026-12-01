@@ -35,6 +35,12 @@ importers:
 
   bench:
     dependencies:
+      '@uiaudit/capture':
+        specifier: workspace:*
+        version: link:../packages/capture
+      '@uiaudit/cli':
+        specifier: workspace:*
+        version: link:../packages/cli
       '@uiaudit/core':
         specifier: workspace:*
         version: link:../packages/core
