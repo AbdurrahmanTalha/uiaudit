@@ -1,0 +1,10 @@
+{
+  "version": 1,
+  "model": "fixture-model",
+  "entries": [
+    {
+      "match": "Explain each issue",
+      "response": "{\"items\":[{\"index\":0,\"explanation\":\"The button does not say it books an appointment.\",\"impact\":\"medium\"},{\"index\":1,\"explanation\":\"Low contrast makes the price hard to read for older patients.\",\"impact\":\"high\"},{\"index\":7,\"explanation\":\"Out of range.\",\"impact\":\"low\"}]}"
+    }
+  ]
+}

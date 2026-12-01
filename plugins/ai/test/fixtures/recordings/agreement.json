@@ -1,0 +1,21 @@
+{
+  "version": 1,
+  "model": "fixture-model",
+  "entries": [
+    {
+      "match": "AGREEMENT-CASE",
+      "run": 0,
+      "response": "```json\n{\"pageId\":\"home\",\"units\":[{\"unitId\":\"t-button\",\"scores\":{\"clear\":2},\"issues\":[{\"criterion\":\"clear\",\"problem\":\"Vague label\",\"why\":\"Run zero\"},{\"criterion\":\"concise\",\"problem\":\"Only run zero says this\",\"why\":\"Noise\"}]}],\"pageIssues\":[]}\n```"
+    },
+    {
+      "match": "AGREEMENT-CASE",
+      "run": 1,
+      "response": "{\"pageId\":\"home\",\"units\":[{\"unitId\":\"t-button\",\"scores\":{\"clear\":2},\"issues\":[{\"criterion\":\"clear\",\"problem\":\"Label is vague\",\"why\":\"Run one\"}]}],\"pageIssues\":[]}"
+    },
+    {
+      "match": "AGREEMENT-CASE",
+      "run": 2,
+      "response": "{\"pageId\":\"home\",\"units\":[{\"unitId\":\"t-title\",\"scores\":{\"useful\":3},\"issues\":[{\"criterion\":\"useful\",\"problem\":\"Only run two says this\",\"why\":\"Noise\"}]}],\"pageIssues\":[]}"
+    }
+  ]
+}
