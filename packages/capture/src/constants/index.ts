@@ -4,3 +4,4 @@ export * from './auth.constants';
 export * from './server.constants';
 export * from './cache.constants';
 export * from './source.constants';
+export * from './locator.constants';
