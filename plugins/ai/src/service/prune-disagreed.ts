@@ -1,13 +1,7 @@
-import type { TAgreementKeysFn } from '../types/index';
+import type { IPruneScope, TAgreementKeysFn } from '../types/index';
 import { uniqueKeys } from './agreement';
 
 const isContainer = (value: unknown): value is Record<string, unknown> | unknown[] => value !== null && typeof value === 'object';
-
-interface IPruneScope {
-  root: unknown;
-  keysOf: TAgreementKeysFn;
-  agreed: Set<string>;
-}
 
 const lostKeys = (scope: IPruneScope, before: string[]): string[] => {
   const after = new Set(uniqueKeys(scope.keysOf, scope.root));

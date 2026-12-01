@@ -19,3 +19,4 @@ export const SCREENSHOT_MEDIA_TYPES: Record<string, string> = {
   '.gif': 'image/gif',
 };
 export const DATA_URI_PATTERN = /^data:([^;]+);base64,(.+)$/;
+export const JSON_FENCE_PATTERN = /```(?:json)?\s*([\s\S]*?)```/;

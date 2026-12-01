@@ -10,8 +10,8 @@ import type {
   ILlmServiceOptions,
   IPromptPlan,
   IResponseCache,
+  IRunJob,
   IRunOutcome,
-  TAgreementKeysFn,
 } from '../types/index';
 import { agreementThresholdFor, summarizeAgreement, uniqueKeys, wholeValueKeys } from './agreement';
 import { groundValue, sessionIdLookup } from './grounding';
@@ -19,14 +19,6 @@ import { parseJsonText, stableStringify, toJsonSchema } from './json-output';
 import { buildPrompt, buildSystemParts } from './prompt-builder';
 import { pruneDisagreed } from './prune-disagreed';
 import { createResponseCache } from './response-cache';
-
-interface IRunJob {
-  schema: z.ZodTypeAny;
-  plan: IPromptPlan;
-  jsonSchema: Record<string, unknown>;
-  keysOf: TAgreementKeysFn;
-  session: IAuditSession | null;
-}
 
 const pagesFor = (session: IAuditSession | null, pageIds: string[] | undefined): IPageSnapshot[] =>
   (pageIds ?? []).flatMap((pageId) => {
