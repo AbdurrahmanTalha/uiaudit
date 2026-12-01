@@ -35,3 +35,8 @@ export const displayPath = (url: string): string => {
     return url;
   }
 };
+
+export const displayDestination = (url: string): string => {
+  const fragment = fragmentOf(url);
+  return fragment.length > 0 ? `${displayPath(url)}#${fragment}` : displayPath(url);
+};
