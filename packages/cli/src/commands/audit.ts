@@ -14,7 +14,7 @@ export const registerAuditCommand = (program: Command, env: ICommandEnv): void =
     .action(async (targets: string[], flags: ILintFlags & { changed?: boolean }) => {
       const selectPages = flags.changed ? changedPagesSelector(await loadPageHashes(env.io.cwd)) : undefined;
       const result = await lintTargets({ ...lintOptionsFromFlags(targets, flags, env), ...(selectPages ? { selectPages } : {}) });
-      printNotices(result, env.io, Boolean(flags.quiet));
+      printNotices(result, env.io, Boolean(flags.quiet), flags.format);
       await writeReport(result.output, flags.output, env.io);
       const total = uniquePageCount(result.snapshots.map((snapshot) => snapshot.pageId));
       const summary = summarizeAudit(result.result, total, result.runConfig.config.maxWarnings);
