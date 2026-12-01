@@ -33,3 +33,16 @@ export interface IResolvedRuleSet {
   aiEnabled: boolean;
   llm?: ILlmService;
 }
+
+export interface IRuleEntry {
+  rule: IRuleDefinition<any>;
+  plugin: IPluginDefinition;
+}
+
+export interface IPluginRegistry {
+  plugins: IPluginDefinition[];
+  rules: Map<string, IRuleEntry>;
+  prefixOwners: Map<string, IPluginDefinition>;
+}
+
+export type TRuleSettingMap = Map<string, IParsedRuleSetting>;
