@@ -17,12 +17,25 @@ tester.run(actionLabelDrift, {
       name: 'in-page anchors are separate destinations',
       pages: { home: '<a href="news.html#latest">Latest news</a>', prices: '<a href="news.html">News</a>', news: '<h1>News</h1><h2 id="latest">Latest</h2>' },
     },
+    {
+      name: 'different labels side by side on one page are deliberate alternatives',
+      pages: {
+        home: '<a href="contact.html">Call us</a><a href="contact.html">Email us</a>',
+        prices: '<a href="contact.html">Contact us</a>',
+        contact: '<h1>Contact us</h1>',
+      },
+    },
   ],
   invalid: [
     {
       name: 'two labels for one action',
       pages: { home: '<a href="book.html">Book now</a>', prices: '<a href="book.html">Reserve a slot</a>', book: '<h1>Book</h1>' },
       issues: [{ messageIncludes: 'labelled 2 ways: "Book now" (1 page), "Reserve a slot" (1 page)', pageId: 'prices' }],
+    },
+    {
+      name: 'section links name the section in the message',
+      pages: { home: '<a href="news.html#latest">Latest news</a>', prices: '<a href="news.html#latest">Updates</a>', news: '<h1>News</h1><h2 id="latest">Latest</h2>' },
+      issues: [{ messageIncludes: 'news.html#latest is labelled 2 ways' }],
     },
   ],
 });

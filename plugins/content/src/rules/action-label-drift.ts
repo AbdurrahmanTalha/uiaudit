@@ -1,7 +1,7 @@
 import { defineRule } from '@uiaudit/core';
 import { CONTENT_CATEGORY, MAX_ACTION_LABEL_WORDS, RETURN_LABEL_WORDS, SITE_INDEX_ANALYZER_ID } from '../constants/index.js';
 import type { IActionLabel, ISiteIndex } from '../types/index.js';
-import { countBy, displayPath, plural, quoted, unique, wordsOf } from '../utils/index.js';
+import { countBy, displayDestination, plural, quoted, unique, wordsOf } from '../utils/index.js';
 
 const isReturnLabel = (text: string): boolean => wordsOf(text).every((word) => RETURN_LABEL_WORDS.has(word.toLowerCase()));
 
@@ -9,6 +9,12 @@ const isComparableLabel = (label: IActionLabel): boolean =>
   label.norm.length > 0 && wordsOf(label.text).length <= MAX_ACTION_LABEL_WORDS && !isReturnLabel(label.text);
 
 const pagesOf = (labels: IActionLabel[]): string[] => unique(labels.map((label) => label.pageId));
+
+const distinctLabelsOn = (labels: IActionLabel[], pageId: string): number =>
+  new Set(labels.filter((label) => label.pageId === pageId).map((label) => label.norm)).size;
+
+const withoutDeliberateAlternatives = (labels: IActionLabel[]): IActionLabel[] =>
+  labels.filter((label) => distinctLabelsOn(labels, label.pageId) === 1);
 
 const labelSummary = ([, labels]: [string, IActionLabel[]]): string =>
   `${quoted(labels[0]?.text ?? '')} (${plural(pagesOf(labels).length, 'page')})`;
@@ -33,14 +39,14 @@ export const actionLabelDrift = defineRule({
   },
   create(ctx) {
     const checkAction = (destination: string, labels: IActionLabel[]): void => {
-      const usable = labels.filter(isComparableLabel);
+      const usable = withoutDeliberateAlternatives(labels.filter(isComparableLabel));
       const variants = [...countBy(usable, (label) => label.norm).entries()].sort(byUsage);
       if (variants.length < 2 || pagesOf(usable).length < 2) return;
       const [preferred, ...others] = variants;
       const preferredText = preferred?.[1][0]?.text ?? '';
       const drifting = others.flatMap(([, group]) => group);
       ctx.report({
-        message: `The action leading to ${displayPath(destination)} is labelled ${variants.length} ways: ${variants.map(labelSummary).join(', ')}`,
+        message: `The action leading to ${displayDestination(destination)} is labelled ${variants.length} ways: ${variants.map(labelSummary).join(', ')}`,
         textIds: drifting.map((label) => label.unitId),
         pageIds: pagesOf(drifting),
         key: destination,
