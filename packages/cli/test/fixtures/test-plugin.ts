@@ -1,7 +1,6 @@
-import { z } from 'zod';
+import type { z } from 'zod';
 import type { IPluginDefinition, IRuleDefinition, ITextUnit, IUINode } from '@uiaudit/core';
-
-const longTextOptionsSchema = z.object({ maxWords: z.number().int().positive().default(5) });
+import { longTextOptionsSchema } from './validators/index.js';
 
 const emptyButtonRule: IRuleDefinition = {
   meta: {
