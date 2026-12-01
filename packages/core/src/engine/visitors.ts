@@ -1,7 +1,6 @@
 import type { ICompiledVisitors, IVisitorEntry, IVisitors, TVisitorFn } from '../types/index';
+import { SITE_END_KEY } from '../constants/index';
 import { isVisitorTarget, parseSelectorKey } from './selector-keys';
-
-const SITE_END_KEY = 'siteEnd';
 
 export const compileVisitors = (visitors: IVisitors): ICompiledVisitors => {
   const entries: IVisitorEntry[] = [];

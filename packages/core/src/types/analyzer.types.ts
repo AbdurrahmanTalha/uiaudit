@@ -7,3 +7,8 @@ export interface IAnalyzerOutcome {
   results: Record<string, unknown>;
   failures: Record<string, Error>;
 }
+
+export interface ICacheLookup {
+  hit: boolean;
+  value?: unknown;
+}
