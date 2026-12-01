@@ -1,13 +1,7 @@
 import type { IUINode } from '@uiaudit/core';
-import { SUBPIXEL_EPSILON } from '../constants/index.js';
+import { ALIGNMENT_EDGES, EDGE_READERS, SUBPIXEL_EPSILON } from '../constants/index.js';
 import type { IEdgeMisalignment, TEdge } from '../types/index.js';
-import { overlapsHorizontally, overlapsVertically, rightEdge } from '../utils/index.js';
-
-const EDGE_READERS: Record<TEdge, (node: IUINode) => number> = {
-  left: (node) => node.box.x,
-  right: rightEdge,
-  top: (node) => node.box.y,
-};
+import { overlapsHorizontally, overlapsVertically } from '../utils/index.js';
 
 const isStacked = (first: IUINode, second: IUINode): boolean =>
   overlapsHorizontally(first, second) && !overlapsVertically(first, second);
@@ -53,4 +47,4 @@ const mergeByNode = (pairs: [IUINode, IUINode][], edge: TEdge): IEdgeMisalignmen
 };
 
 export const findEdgeMisalignments = (siblings: readonly IUINode[], min: number, max: number): IEdgeMisalignment[] =>
-  (['left', 'right', 'top'] as TEdge[]).flatMap((edge) => mergeByNode(misalignedPairs(siblings, edge, min, max), edge));
+  ALIGNMENT_EDGES.flatMap((edge) => mergeByNode(misalignedPairs(siblings, edge, min, max), edge));

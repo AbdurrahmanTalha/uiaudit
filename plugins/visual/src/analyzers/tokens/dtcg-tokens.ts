@@ -1,4 +1,4 @@
-import { DTCG_TYPE_KEY, DTCG_VALUE_KEY } from '../../constants/index.js';
+import { DTCG_ALIAS_PATTERN, DTCG_ALIAS_MAX_DEPTH, DTCG_TYPE_KEY, DTCG_VALUE_KEY } from '../../constants/index.js';
 import type { IDtcgDimensionObject, IDtcgGroup, IFlatDtcgToken, INamedToken, TTokenKind } from '../../types/index.js';
 import { classifyNamedValue, kindFromNameOnly } from './token-classification.js';
 
@@ -12,11 +12,9 @@ const flattenTokens = (group: IDtcgGroup, path: string[], inheritedType: string 
     .flatMap(([key, child]) => flattenTokens(child as IDtcgGroup, [...path, key], type));
 };
 
-const aliasPattern = /^\{([^}]+)\}$/;
-
 const resolveAlias = (value: unknown, byPath: Map<string, unknown>, depth = 0): unknown => {
-  if (typeof value !== 'string' || depth > 10) return value;
-  const match = aliasPattern.exec(value.trim());
+  if (typeof value !== 'string' || depth > DTCG_ALIAS_MAX_DEPTH) return value;
+  const match = DTCG_ALIAS_PATTERN.exec(value.trim());
   if (!match?.[1]) return value;
   return resolveAlias(byPath.get(match[1]), byPath, depth + 1);
 };

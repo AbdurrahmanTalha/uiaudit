@@ -1,5 +1,6 @@
 import type { IUINode } from '@uiaudit/core';
-import type { ISiblingGap, IUnevenGap, TGapAxis } from '../types/index.js';
+import { GAP_AXES } from '../constants/index.js';
+import type { ISiblingGap, IUnevenGap } from '../types/index.js';
 import { bottomEdge, classSignature, countOf, modeOf, overlapsHorizontally, overlapsVertically, rightEdge } from '../utils/index.js';
 
 const dominantSignature = (siblings: readonly IUINode[]): string | undefined => modeOf(siblings.map(classSignature));
@@ -44,6 +45,6 @@ export const findUnevenGaps = (
   tolerance: number,
   preferred: (sizes: number[]) => number,
 ): IUnevenGap[] =>
-  (['horizontal', 'vertical'] as TGapAxis[]).flatMap((axis) =>
+  GAP_AXES.flatMap((axis) =>
     unevenOnAxis(gaps.filter((gap) => gap.axis === axis), tolerance, preferred),
   );

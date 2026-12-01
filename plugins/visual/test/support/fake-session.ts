@@ -1,27 +1,6 @@
-import { createSession, type IAuditSession, type INodeStyles, type IPageSnapshot, type IUINode } from '@uiaudit/core';
+import { createSession, type IAuditSession, type IPageSnapshot, type IUINode } from '@uiaudit/core';
+import { DEFAULT_STYLES } from './fixture.constants.js';
 import type { IFakePageInput, TNodeOverrides } from './support.types.js';
-
-const DEFAULT_STYLES: INodeStyles = {
-  color: 'rgb(0, 0, 0)',
-  background: 'rgba(0, 0, 0, 0)',
-  borderColor: 'rgb(0, 0, 0)',
-  borderRadius: '0px',
-  borderWidth: 0,
-  fontFamily: 'Inter, sans-serif',
-  fontSize: 16,
-  fontWeight: 400,
-  lineHeight: 24,
-  padding: [0, 0, 0, 0],
-  margin: [0, 0, 0, 0],
-  gap: 0,
-  boxShadow: 'none',
-  outline: 'none',
-  textDecoration: 'none',
-  opacity: 1,
-  cursor: 'auto',
-  display: 'block',
-  position: 'static',
-};
 
 export const fakeNode = (id: string, overrides: TNodeOverrides = {}): IUINode => ({
   id,
