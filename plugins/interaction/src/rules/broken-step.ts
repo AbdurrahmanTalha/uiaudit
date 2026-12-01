@@ -1,15 +1,18 @@
 import { defineRule } from '@uiaudit/core';
-import type { IFlowRun, IFlowStep } from '@uiaudit/core';
+import type { IFlowRun, IFlowStep, IPageSnapshot } from '@uiaudit/core';
 import { BROKEN_STEP_RULE_ID, COMMUNICATIONAL_CATEGORY } from '../constants/index.js';
 import type { TBrokenStepOptions } from '../types/index.js';
 import { brokenStepOptionsSchema } from '../validators/index.js';
+
+const visibleContent = (snapshot: IPageSnapshot): string =>
+  snapshot.nodes.map((node) => `${node.path}|${node.text}`).join('\n');
 
 const didNothing = (step: IFlowStep, next: IFlowStep | undefined): next is IFlowStep =>
   next !== undefined &&
   step.actionTaken !== undefined &&
   next.pageId !== step.pageId &&
   next.snapshot.url === step.snapshot.url &&
-  next.snapshot.htmlHash === step.snapshot.htmlHash;
+  visibleContent(next.snapshot) === visibleContent(step.snapshot);
 
 export const brokenStep = defineRule<TBrokenStepOptions>({
   meta: {
