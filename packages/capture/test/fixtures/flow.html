@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <title>Booking app</title>
+  <style>[hidden] { display: none !important; } button { padding: 6px; }</style>
+</head>
+<body>
+  <section id="home">
+    <h1>Welcome</h1>
+    <button type="button" onclick="show('pick-time')">Book an appointment</button>
+  </section>
+  <section id="pick-time" hidden>
+    <h1>Pick a time</h1>
+    <label for="email">Email</label>
+    <input id="email" type="email">
+    <button type="button" onclick="this.dataset.chosen = 'yes'">6 June</button>
+    <button type="button" onclick="show('confirm')">Continue</button>
+  </section>
+  <section id="confirm" hidden>
+    <h1>Confirm your booking</h1>
+    <p id="summary"></p>
+  </section>
+  <script>
+    function show(id) {
+      document.querySelectorAll('section').forEach((section) => { section.hidden = section.id !== id; });
+      document.getElementById('summary').textContent = 'Booking for ' + document.getElementById('email').value;
+    }
+  </script>
+</body>
+</html>
