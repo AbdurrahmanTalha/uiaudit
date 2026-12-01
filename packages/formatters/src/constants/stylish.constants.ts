@@ -1,0 +1,11 @@
+export const STYLISH_INDENT = '  ';
+export const STYLISH_SEVERITY_WIDTH = 9;
+export const STYLISH_DETAIL_INDENT = ' '.repeat(11);
+export const STYLISH_MAX_MESSAGE_WIDTH = 64;
+export const STYLISH_RULE_GAP = '  ';
+export const STYLISH_MAX_SELECTORS = 3;
+export const STYLISH_SEPARATOR = ' · ';
+export const STYLISH_FAIL_MARK = '✖';
+export const STYLISH_PASS_MARK = '✔';
+export const STYLISH_NOTICE_MARK = 'ℹ';
+export const STYLISH_CLEAN_TEXT = 'No issues';
