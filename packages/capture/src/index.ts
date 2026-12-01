@@ -6,3 +6,5 @@ export * from './snapshot/index.js';
 export * from './states/index.js';
 export * from './a11y/index.js';
 export { parseDuration } from './utils/index.js';
+export * from './actions/index.js';
+export * from './auth/index.js';
