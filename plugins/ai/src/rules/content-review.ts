@@ -1,8 +1,8 @@
 import { defineRule } from '@uiaudit/core';
-import type { IIssueInput, IPageSnapshot, IRuleContext, ITextUnit } from '@uiaudit/core';
+import type { IIssueInput, ITextUnit } from '@uiaudit/core';
 import { AI_CATEGORY_CONTENT, CONTENT_REVIEW_PROMPT, CONTENT_REVIEW_RULE_ID } from '../constants/index.js';
 import { checkRewrite } from '../rewrite/index.js';
-import type { TContentReview, TContentReviewOptions, TPageIssue, TUnitIssue, TUnitReview } from '../types/index.js';
+import type { IUnitReportEnv, TContentReview, TContentReviewOptions, TIssueReporter, TPageIssue, TUnitIssue, TUnitReview } from '../types/index.js';
 import { contentReviewOptionsSchema, contentReviewSchema } from '../validators/index.js';
 import { confidenceOf, onceEach, ruleLlm, sortedJoin } from './rule-llm.js';
 
@@ -17,14 +17,6 @@ export const contentReviewKeys = (value: unknown): string[] => {
   ];
 };
 
-type TReporter = (input: IIssueInput) => void;
-
-interface IUnitReportEnv {
-  ctx: IRuleContext<TContentReviewOptions>;
-  page: IPageSnapshot;
-  agreement: Record<string, number>;
-}
-
 const rewriteFields = (env: IUnitReportEnv, unit: ITextUnit, review: TUnitReview): Partial<IIssueInput> => {
   if (!review.rewrite || !env.ctx.options.rewrites) return {};
   const verdict = checkRewrite({ unit, rewrite: review.rewrite, context: env.ctx.context });
@@ -32,7 +24,7 @@ const rewriteFields = (env: IUnitReportEnv, unit: ITextUnit, review: TUnitReview
   return { data: { rewriteRejected: verdict.reasons, missingFacts: verdict.missingFacts.map((fact) => fact.value) } };
 };
 
-const reportUnit = (env: IUnitReportEnv, review: TUnitReview, report: TReporter): void => {
+const reportUnit = (env: IUnitReportEnv, review: TUnitReview, report: TIssueReporter): void => {
   const unit = env.ctx.session.text(review.unitId);
   if (!unit) return;
   review.issues.forEach((issue, index) => {
@@ -52,7 +44,7 @@ const reportUnit = (env: IUnitReportEnv, review: TUnitReview, report: TReporter)
   });
 };
 
-const reportPageIssue = (env: IUnitReportEnv, issue: TPageIssue, report: TReporter): void => {
+const reportPageIssue = (env: IUnitReportEnv, issue: TPageIssue, report: TIssueReporter): void => {
   const key = pageKey(issue);
   report({
     message: issue.problem,

@@ -1,10 +1,9 @@
 import type { z } from 'zod';
 import { zodToJsonSchema } from 'zod-to-json-schema';
-
-const FENCE_PATTERN = /```(?:json)?\s*([\s\S]*?)```/;
+import { JSON_FENCE_PATTERN } from '../constants/index.js';
 
 const jsonCandidate = (text: string): string => {
-  const fenced = FENCE_PATTERN.exec(text)?.[1];
+  const fenced = JSON_FENCE_PATTERN.exec(text)?.[1];
   const body = fenced ?? text;
   const start = body.indexOf('{');
   const end = body.lastIndexOf('}');

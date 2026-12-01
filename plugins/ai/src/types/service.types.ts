@@ -1,3 +1,4 @@
+import type { z } from 'zod';
 import type { IAuditSession, ILlmService, IPageSnapshot, IFlowRun, TProductContext } from '@uiaudit/core';
 import type { IImagePart, ILlmProvider, ITextPart, TPromptPart } from './provider.types.js';
 
@@ -81,4 +82,29 @@ export interface ICachedStructured {
 export interface IResponseCache {
   read(key: string): Promise<ICachedStructured | null>;
   write(key: string, entry: ICachedStructured): Promise<void>;
+}
+
+export type TJsonRecord = Record<string, unknown>;
+
+export interface IGroundCounter {
+  dropped: number;
+}
+
+export interface IPruneScope {
+  root: unknown;
+  keysOf: TAgreementKeysFn;
+  agreed: Set<string>;
+}
+
+export interface IRenderedPage {
+  parts: TPromptPart[];
+  screenshotHash: string | null;
+}
+
+export interface IRunJob {
+  schema: z.ZodTypeAny;
+  plan: IPromptPlan;
+  jsonSchema: Record<string, unknown>;
+  keysOf: TAgreementKeysFn;
+  session: IAuditSession | null;
 }

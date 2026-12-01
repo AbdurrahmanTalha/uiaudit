@@ -4,13 +4,13 @@ import { join } from 'node:path';
 import { RESPONSE_CACHE_FOLDER } from '../constants/index.js';
 import type { ICachedStructured, IResponseCache } from '../types/index.js';
 
-const NO_CACHE: IResponseCache = {
+const disabledCache: IResponseCache = {
   read: async () => null,
   write: async () => undefined,
 };
 
 export const createResponseCache = (cacheDir: string | null | undefined): IResponseCache => {
-  if (!cacheDir) return NO_CACHE;
+  if (!cacheDir) return disabledCache;
   const folder = join(cacheDir, RESPONSE_CACHE_FOLDER);
   const pathFor = (key: string): string => join(folder, `${key}.json`);
   return {

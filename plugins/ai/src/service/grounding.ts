@@ -1,8 +1,6 @@
 import type { IAuditSession } from '@uiaudit/core';
 import { GROUNDED_ID_FIELDS, GROUNDED_ID_LIST_FIELDS } from '../constants/index.js';
-import type { IGrounded, IIdLookup } from '../types/index.js';
-
-type TJsonRecord = Record<string, unknown>;
+import type { IGroundCounter, IGrounded, IIdLookup, TJsonRecord } from '../types/index.js';
 
 const isRecord = (value: unknown): value is TJsonRecord => value !== null && typeof value === 'object' && !Array.isArray(value);
 
@@ -12,10 +10,6 @@ const idListFields: readonly string[] = GROUNDED_ID_LIST_FIELDS;
 export const sessionIdLookup = (session: IAuditSession): IIdLookup => ({
   has: (id) => session.text(id) !== undefined || session.node(id) !== undefined,
 });
-
-interface IGroundCounter {
-  dropped: number;
-}
 
 const citesUnknownId = (item: TJsonRecord, lookup: IIdLookup): boolean =>
   idFields.some((field) => typeof item[field] === 'string' && !lookup.has(item[field] as string));

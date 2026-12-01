@@ -1,17 +1,12 @@
 import { stableHash } from '@uiaudit/core';
 import type { IPageSnapshot, TProductContext } from '@uiaudit/core';
 import { EXCERPTS_HEADING, SCHEMA_HEADING, SYSTEM_INSTRUCTIONS, TASK_HEADING } from '../constants/index.js';
-import type { IPromptInput, IPromptPlan, IScreenshot, ITextPart, TPromptPart } from '../types/index.js';
+import type { IPromptInput, IPromptPlan, IRenderedPage, IScreenshot, ITextPart, TPromptPart } from '../types/index.js';
 import { renderGlobalContext } from './global-context.js';
 import { crossPageExcerpts, renderFlowHeader, renderPageSection } from './page-content.js';
 import { loadScreenshot } from './screenshot.js';
 
 const text = (value: string, cache = false): ITextPart => (cache ? { kind: 'text', text: value, cache } : { kind: 'text', text: value });
-
-interface IRenderedPage {
-  parts: TPromptPart[];
-  screenshotHash: string | null;
-}
 
 const renderPage = (snapshot: IPageSnapshot, context: TProductContext | null, cwd: string, label: string): IRenderedPage => {
   const screenshot: IScreenshot | null = loadScreenshot(snapshot, cwd);
