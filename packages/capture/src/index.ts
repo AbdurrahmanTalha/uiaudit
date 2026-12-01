@@ -12,3 +12,4 @@ export * from './cache/index';
 export * from './flows/index';
 export * from './capturer/index';
 export * from './tasks/index';
+export * from './sources/index';

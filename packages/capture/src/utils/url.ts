@@ -25,9 +25,8 @@ const trimTrailingSlash = (pathname: string): string =>
 
 export const pageIdFromUrl = (value: string): string => {
   const { pathname, search } = new URL(value);
-  const slug = `${pathname}${search}`
-    .replace(/\.html?$/i, '')
-    .replace(/\/index$/i, '/')
+  const cleanPath = pathname.replace(/\.html?$/i, '').replace(/\/index$/i, '/');
+  const slug = `${cleanPath}${search}`
     .replace(/[^a-z0-9]+/gi, '-')
     .replace(/^-+|-+$/g, '')
     .toLowerCase();

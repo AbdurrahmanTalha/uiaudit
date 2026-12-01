@@ -9,3 +9,5 @@ export const NON_PAGE_EXTENSIONS = [
   '.png', '.jpg', '.jpeg', '.gif', '.svg', '.webp', '.ico', '.css', '.js', '.mjs', '.json', '.xml',
   '.pdf', '.zip', '.woff', '.woff2', '.ttf', '.mp4', '.mp3', '.txt',
 ];
+export const ANCHOR_HREF_PATTERN = /<a\b[^>]*?\bhref\s*=\s*(["'])(.*?)\1/gi;
+export const SITEMAP_LOC_PATTERN = /<loc>\s*([\s\S]*?)\s*<\/loc>/gi;
