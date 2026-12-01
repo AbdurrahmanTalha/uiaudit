@@ -1,12 +1,14 @@
 import { defineRule } from '@uiaudit/core';
-import { CONTENT_CATEGORY, MAX_ACTION_LABEL_WORDS, RETURN_LABEL_WORDS, SITE_INDEX_ANALYZER_ID } from '../constants/index.js';
+import { CONTENT_CATEGORY, MAX_ACTION_LABEL_WORDS, RETURN_LABEL_WORDS, SITE_INDEX_ANALYZER_ID, VAGUE_LINK_TEXTS } from '../constants/index.js';
 import type { IActionLabel, ISiteIndex } from '../types/index.js';
-import { countBy, displayDestination, plural, quoted, unique, wordsOf } from '../utils/index.js';
+import { comparableText, countBy, displayDestination, plural, quoted, unique, wordsOf } from '../utils/index.js';
 
 const isReturnLabel = (text: string): boolean => wordsOf(text).every((word) => RETURN_LABEL_WORDS.has(word.toLowerCase()));
 
+const isVagueLabel = (text: string): boolean => VAGUE_LINK_TEXTS.includes(comparableText(text));
+
 const isComparableLabel = (label: IActionLabel): boolean =>
-  label.norm.length > 0 && wordsOf(label.text).length <= MAX_ACTION_LABEL_WORDS && !isReturnLabel(label.text);
+  label.norm.length > 0 && wordsOf(label.text).length <= MAX_ACTION_LABEL_WORDS && !isReturnLabel(label.text) && !isVagueLabel(label.text);
 
 const pagesOf = (labels: IActionLabel[]): string[] => unique(labels.map((label) => label.pageId));
 

@@ -18,6 +18,10 @@ tester.run(actionLabelDrift, {
       pages: { home: '<a href="news.html#latest">Latest news</a>', prices: '<a href="news.html">News</a>', news: '<h1>News</h1><h2 id="latest">Latest</h2>' },
     },
     {
+      name: 'vague labels are left to vague-link',
+      pages: { home: '<a href="book.html">Click here</a>', prices: '<a href="book.html">Book now</a>', book: '<h1>Book</h1>' },
+    },
+    {
       name: 'different labels side by side on one page are deliberate alternatives',
       pages: {
         home: '<a href="contact.html">Call us</a><a href="contact.html">Email us</a>',
