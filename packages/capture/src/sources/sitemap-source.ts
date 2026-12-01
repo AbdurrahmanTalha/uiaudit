@@ -1,6 +1,7 @@
 import { defineSource } from '@uiaudit/core';
 import { SITEMAP_LOC_PATTERN, SITEMAP_SOURCE_ID } from '../constants/index.js';
 import { resolveRootRelative } from '../utils/index.js';
+import type { TSitemapOptionsInput } from '../types/index.js';
 import { sitemapOptionsSchema } from '../validators/index.js';
 import { fetchText } from './fetch-text.js';
 import { urlsToTargets } from './to-targets.js';
@@ -31,7 +32,7 @@ export const readSitemap = async (url: string, limit: number): Promise<string[]>
   return [...new Set(pages)].slice(0, limit);
 };
 
-export const sitemapSource = defineSource({
+export const sitemapSource = defineSource<TSitemapOptionsInput>({
   id: SITEMAP_SOURCE_ID,
   options: sitemapOptionsSchema,
   async targets(options, context) {
