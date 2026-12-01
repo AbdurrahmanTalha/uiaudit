@@ -1,0 +1,58 @@
+name: uiaudit
+description: Lint UI design and content of HTML files or preview deploys, with a Markdown summary, SARIF and annotations.
+branding:
+  icon: check-square
+  color: blue
+inputs:
+  targets:
+    description: Files, folders, globs or URLs to lint, separated by spaces, commas or new lines. Empty lints what the config lists.
+    required: false
+    default: ''
+  config:
+    description: Path to a uiaudit config file.
+    required: false
+    default: ''
+  working-directory:
+    description: Directory to run in.
+    required: false
+    default: '.'
+  sarif-file:
+    description: Where to write the SARIF report (upload it with github/codeql-action/upload-sarif).
+    required: false
+    default: uiaudit.sarif
+  max-warnings:
+    description: Fail when there are more warnings than this.
+    required: false
+    default: ''
+  baseline:
+    description: Baseline file; only new issues are reported.
+    required: false
+    default: ''
+  ai:
+    description: "'true' to run AI rules, 'false' to skip them, empty for the config default."
+    required: false
+    default: ''
+  fail-on-issues:
+    description: Fail the step when uiaudit exits with errors.
+    required: false
+    default: 'true'
+  comment:
+    description: Post the Markdown summary as a pull request comment.
+    required: false
+    default: 'false'
+  github-token:
+    description: Token used to post the pull request comment.
+    required: false
+    default: ${{ github.token }}
+outputs:
+  exit-code:
+    description: 0 no errors, 1 errors or too many warnings, 2 run failure.
+  errors:
+    description: Number of errors.
+  warnings:
+    description: Number of warnings.
+  sarif-file:
+    description: Path of the SARIF report.
+runs:
+  using: node20
+  main: dist/main.js
