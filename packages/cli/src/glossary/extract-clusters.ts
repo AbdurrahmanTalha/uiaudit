@@ -32,7 +32,7 @@ const clusterFromIssue = (issue: IIssue): TGlossaryCluster | null => {
   const canonical = data.canonical ?? data.suggested ?? variants[0];
   if (!canonical || variants.length === 0) return null;
   return {
-    id: data.clusterId ?? data.cluster ?? toKebabCase(canonical),
+    id: data.clusterId ?? data.cluster ?? toKebabCase(data.concept ?? canonical),
     canonical,
     variants: unique([canonical, ...variants]),
     pages: issue.location.pages,
