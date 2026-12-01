@@ -56,6 +56,19 @@ describe('uiaudit lint', () => {
     expect(await runCli(['page.html', '--rule', 'test/does-not-exist'], unknownRule.io)).toBe(2);
   });
 
+  it('runs zero-config without a config file', async () => {
+    const bare = await createProject({ config: false });
+    try {
+      const memory = memoryIo(bare.dir);
+      const code = await runCli(['page.html', '--format', 'json'], memory.io);
+      expect([0, 1]).toContain(code);
+      expect(memory.err()).toContain('No config file found');
+      expect((JSON.parse(memory.out()) as ILintResult).pages.length).toBe(1);
+    } finally {
+      await bare.cleanup();
+    }
+  });
+
   it('exits 2 when no page matches', async () => {
     const memory = memoryIo(project.dir);
     expect(await runCli(['missing/*.html'], memory.io)).toBe(2);
