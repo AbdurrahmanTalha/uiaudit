@@ -8,3 +8,7 @@ export * from './a11y/index';
 export { parseDuration } from './utils/index';
 export * from './actions/index';
 export * from './auth/index';
+export * from './cache/index';
+export * from './flows/index';
+export * from './capturer/index';
+export * from './tasks/index';
