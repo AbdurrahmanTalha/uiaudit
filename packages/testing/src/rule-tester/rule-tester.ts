@@ -1,0 +1,37 @@
+import { afterAll, describe, it } from 'vitest';
+import type { IRuleDefinition } from '@uiaudit/core';
+import { INVALID_GROUP_NAME, VALID_GROUP_NAME } from '../constants/index.js';
+import { releaseHarness, retainHarness } from '../fixtures/index.js';
+import type { IRuleTesterCases, IRuleTesterInvalidCase, IRuleTesterCase, IRuleTesterOptions } from '../types/index.js';
+import { assertIssuesMatch, assertNoIssues } from './assert-issues.js';
+import { caseName } from './case-name.js';
+import { runRuleCase } from './run-rule-case.js';
+
+export class RuleTester {
+  constructor(private readonly options: IRuleTesterOptions = {}) {}
+
+  run<O>(rule: IRuleDefinition<O>, cases: IRuleTesterCases<O>): void {
+    retainHarness();
+    describe(rule.meta.id, () => {
+      afterAll(releaseHarness);
+      describe(VALID_GROUP_NAME, () => {
+        cases.valid.forEach((testCase, index) => this.registerValidCase(rule, testCase, index));
+      });
+      describe(INVALID_GROUP_NAME, () => {
+        cases.invalid.forEach((testCase, index) => this.registerInvalidCase(rule, testCase, index));
+      });
+    });
+  }
+
+  private registerValidCase<O>(rule: IRuleDefinition<O>, testCase: IRuleTesterCase<O>, index: number): void {
+    it(caseName(testCase, index), async () => {
+      assertNoIssues(await runRuleCase({ rule, testCase, tester: this.options }));
+    });
+  }
+
+  private registerInvalidCase<O>(rule: IRuleDefinition<O>, testCase: IRuleTesterInvalidCase<O>, index: number): void {
+    it(caseName(testCase, index), async () => {
+      assertIssuesMatch(testCase.issues, await runRuleCase({ rule, testCase, tester: this.options }), rule.meta.id);
+    });
+  }
+}
