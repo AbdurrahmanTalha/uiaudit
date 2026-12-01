@@ -1,5 +1,6 @@
 import { RuleTester } from '@uiaudit/testing';
 import { brokenStep, labelContinuity } from '@uiaudit/plugin-interaction';
+import type { TLabelContinuityOptions } from '@uiaudit/plugin-interaction';
 import {
   CART_PAGE,
   CHECKOUT_PAGE,
@@ -39,7 +40,7 @@ new RuleTester().run(labelContinuity, {
       name: 'synonyms from options',
       pages: { cart: CART_PAGE, checkout: CHECKOUT_PAGE },
       flows: CHECKOUT_FLOW,
-      options: { synonyms: [['checkout', 'payment']] },
+      options: { synonyms: [['checkout', 'payment']] } as TLabelContinuityOptions,
     },
     {
       name: 'glossary variants count as the same term',
