@@ -1,0 +1,68 @@
+import type { IRuleDescription, IRuleOptionInfo } from '@uiaudit/cli';
+import { GENERATED_NOTICE, NOTHING_EXTRA } from './constants/index.js';
+
+const exampleLanguage = (code: string): string => (code.trimStart().startsWith('<') ? 'html' : 'css');
+
+const codeBlock = (code: string): string => `\`\`\`${exampleLanguage(code)}\n${code}\n\`\`\``;
+
+const optionDefault = (option: IRuleOptionInfo): string =>
+  option.defaultValue === undefined ? (option.required ? 'required' : '') : `\`${JSON.stringify(option.defaultValue)}\``;
+
+const escapeCell = (text: string): string => text.replace(/\|/g, '\\|');
+
+const optionCells = (option: IRuleOptionInfo, withDescription: boolean): string[] => [
+  `\`${option.name}\``,
+  `\`${escapeCell(option.type)}\``,
+  optionDefault(option),
+  ...(withDescription ? [escapeCell(option.description ?? '')] : []),
+];
+
+const tableRow = (cells: string[]): string => `| ${cells.join(' | ')} |`;
+
+const optionsSection = (options: IRuleOptionInfo[]): string => {
+  if (options.length === 0) return 'This rule has no options.';
+  const withDescription = options.some((option) => option.description);
+  const header = ['option', 'type', 'default', ...(withDescription ? ['description'] : [])];
+  const rows = options.map((option) => tableRow(optionCells(option, withDescription)));
+  return [tableRow(header), tableRow(header.map(() => '---')), ...rows].join('\n');
+};
+
+const listOrNothing = (items: string[]): string => (items.length > 0 ? items.map((item) => `\`${item}\``).join(', ') : NOTHING_EXTRA);
+
+const exampleSections = (rule: IRuleDescription): string[] => [
+  ...(rule.docs.bad ? ['## Incorrect', '', codeBlock(rule.docs.bad), ''] : []),
+  ...(rule.docs.good ? ['## Correct', '', codeBlock(rule.docs.good), ''] : []),
+];
+
+const configExample = (rule: IRuleDescription): string =>
+  ['```ts', 'export default defineConfig({', `  rules: { '${rule.id}': '${rule.defaultSeverity === 'error' ? 'error' : 'warn'}' },`, '});', '```'].join('\n');
+
+export const renderRuleMarkdown = (rule: IRuleDescription): string =>
+  [
+    `# ${rule.id}`,
+    '',
+    `> ${GENERATED_NOTICE}`,
+    '',
+    rule.description,
+    '',
+    '| plugin | category | scope | default | fixable | AI |',
+    '| --- | --- | --- | --- | --- | --- |',
+    `| ${rule.plugin} | ${rule.category} | ${rule.scope} | ${rule.defaultSeverity} | ${rule.fixable ?? 'no'} | ${rule.ai ? 'yes' : 'no'} |`,
+    '',
+    '## Why it matters',
+    '',
+    rule.docs.why,
+    '',
+    ...exampleSections(rule),
+    '## Options',
+    '',
+    optionsSection(rule.options),
+    '',
+    '## Configure',
+    '',
+    configExample(rule),
+    '',
+    `Uses analyzers: ${listOrNothing(rule.uses)}. Requires: ${listOrNothing(rule.requires)}.`,
+    ...(rule.docs.url ? ['', `More: ${rule.docs.url}`] : []),
+    '',
+  ].join('\n');

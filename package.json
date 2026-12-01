@@ -9,6 +9,8 @@
     "typecheck": "tsc -b tsconfig.json",
     "test": "vitest run",
     "uiaudit": "tsx packages/cli/src/bin.ts",
+    "docs": "tsx docs/generate.ts",
+    "bench": "pnpm --filter @uiaudit/bench start",
     "prepare": "husky",
     "commitlint": "commitlint --from main"
   },

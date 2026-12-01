@@ -1,0 +1,23 @@
+import { GENERATED_NOTICE } from './constants/index.js';
+import type { IRuleDocPage } from './types/index.js';
+
+const pluginOf = (page: IRuleDocPage): string => page.rule.plugin;
+
+const ruleRow = (page: IRuleDocPage): string =>
+  `| [\`${page.rule.id}\`](${page.relativePath}) | ${page.rule.scope} | ${page.rule.defaultSeverity} | ${page.rule.description} |`;
+
+const pluginSection = (plugin: string, pages: IRuleDocPage[]): string =>
+  [`## ${plugin}`, '', '| rule | scope | default | description |', '| --- | --- | --- | --- |', ...pages.map(ruleRow), ''].join('\n');
+
+export const renderRulesIndex = (pages: IRuleDocPage[]): string => {
+  const plugins = [...new Set(pages.map(pluginOf))];
+  return [
+    '# Rules',
+    '',
+    `> ${GENERATED_NOTICE}`,
+    '',
+    `${pages.length} rules across ${plugins.length} plugins.`,
+    '',
+    ...plugins.map((plugin) => pluginSection(plugin, pages.filter((page) => pluginOf(page) === plugin))),
+  ].join('\n');
+};
