@@ -23,7 +23,10 @@ const describeHover = (node: IUINode): string => {
 const isHoverCandidate = (node: IUINode): boolean =>
   node.interactive && node.states?.hover !== undefined && !isDisabled(node) && isRendered(node);
 
+const pageCount = (nodes: IUINode[]): number => unique(nodes.map((node) => node.pageId)).length;
+
 const byPopularity = (first: IUINode[], second: IUINode[]): number =>
+  pageCount(second) - pageCount(first) ||
   second.length - first.length || hoverSignature(second[0] as IUINode).length - hoverSignature(first[0] as IUINode).length;
 
 const labelsOf = (nodes: IUINode[]): string =>
