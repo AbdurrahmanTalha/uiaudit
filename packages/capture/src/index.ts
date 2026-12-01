@@ -6,3 +6,5 @@ export * from './snapshot/index';
 export * from './states/index';
 export * from './a11y/index';
 export { parseDuration } from './utils/index';
+export * from './actions/index';
+export * from './auth/index';
