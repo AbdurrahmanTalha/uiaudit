@@ -26,7 +26,7 @@ new RuleTester({ viewports: ['desktop'], css: BASE_CSS, plugins: [visualPlugin] 
       name: 'the base option overrides detection',
       html: '<div style="padding:12px">A</div>',
       options: { ...OPTIONS, base: 8 },
-      issues: [{ messageIncludes: 'off the 8px spacing scale' }],
+      issues: [{ messageIncludes: 'padding 12px off the 8px spacing scale' }],
     },
   ],
 });
