@@ -10,3 +10,9 @@ export const CALENDAR_WORDS: ReadonlySet<string> = new Set([
 export const HEADING_CASE_ROLES: ReadonlySet<string> = new Set(['heading', 'title']);
 
 export const BUTTON_CASE_ROLES: ReadonlySet<string> = new Set(['button']);
+
+export const CASE_NAMES: Record<'sentence' | 'title' | 'upper', string> = {
+  sentence: 'sentence case',
+  title: 'title case',
+  upper: 'upper case',
+};

@@ -33,12 +33,6 @@ export interface IVariantBreakdown {
   problems: Partial<Record<TOccurrenceProblem, number>>;
 }
 
-export interface IConceptPolicyInput {
-  canonical: string;
-  canonicalText: string;
-  glossary: TGlossaryEntry | undefined;
-}
-
 export interface IPagePositions {
   fullTerm: Map<string, ITextPosition[]>;
   definitions: Map<string, ITextPosition[]>;

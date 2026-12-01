@@ -6,5 +6,4 @@ export * from './syntax.types';
 export * from './term-policy.types';
 export * from './format.types';
 export * from './info.types';
-export * from './casing.types';
 export * from './rule-options.types';
