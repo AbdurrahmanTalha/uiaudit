@@ -1,0 +1,13 @@
+{
+  "name": "@uiaudit/cli",
+  "version": "0.1.0",
+  "type": "module",
+  "license": "MIT",
+  "main": "./dist/index.js",
+  "types": "./src/index.ts",
+  "exports": { ".": { "types": "./src/index.ts", "import": "./dist/index.js" } },
+  "bin": { "uiaudit": "./dist/bin.js" },
+  "files": ["dist", "src"],
+  "scripts": { "build": "tsup src/index.ts src/bin.ts --format esm --clean --target node20" },
+  "dependencies": { "@uiaudit/core": "workspace:*", "@uiaudit/capture": "workspace:*", "@uiaudit/formatters": "workspace:*", "@uiaudit/plugin-visual": "workspace:*", "@uiaudit/plugin-interaction": "workspace:*", "@uiaudit/plugin-a11y": "workspace:*", "@uiaudit/plugin-content": "workspace:*", "@uiaudit/plugin-ai": "workspace:*", "commander": "^12.1.0", "picocolors": "^1.1.1" }
+}
