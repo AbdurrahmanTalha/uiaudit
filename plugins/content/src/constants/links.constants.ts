@@ -12,7 +12,11 @@ export const VAGUE_LINK_TEXTS: readonly string[] = [
 export const GENERIC_LABEL_WORDS: ReadonlySet<string> = new Set([
   'continue', 'go', 'to', 'view', 'see', 'open', 'back', 'next', 'previous', 'start', 'get', 'started', 'click',
   'here', 'read', 'more', 'learn', 'show', 'all', 'the', 'a', 'an', 'your', 'my', 'our', 'now', 'and', 'of', 'for',
-  'page', 'find', 'out', 'about', 'details', 'this', 'with', 'on', 'in', 'at', 'today', 'latest', 'new',
+  'page', 'home', 'find', 'out', 'about', 'details', 'this', 'with', 'on', 'in', 'at', 'today', 'latest', 'new',
+]);
+
+export const RETURN_LABEL_WORDS: ReadonlySet<string> = new Set([
+  'back', 'home', 'cancel', 'previous', 'return', 'close', 'go', 'to', 'the', 'a', 'homepage', 'start',
 ]);
 
 export const IGNORED_DESTINATION_PREFIXES: readonly string[] = ['javascript:', 'mailto:', 'tel:', 'data:'];

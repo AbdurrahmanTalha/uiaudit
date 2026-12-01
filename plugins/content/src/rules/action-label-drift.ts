@@ -1,7 +1,12 @@
 import { defineRule } from '@uiaudit/core';
-import { CONTENT_CATEGORY, MAX_ACTION_LABEL_WORDS, SITE_INDEX_ANALYZER_ID } from '../constants/index.js';
+import { CONTENT_CATEGORY, MAX_ACTION_LABEL_WORDS, RETURN_LABEL_WORDS, SITE_INDEX_ANALYZER_ID } from '../constants/index.js';
 import type { IActionLabel, ISiteIndex } from '../types/index.js';
 import { countBy, displayPath, plural, quoted, unique, wordsOf } from '../utils/index.js';
+
+const isReturnLabel = (text: string): boolean => wordsOf(text).every((word) => RETURN_LABEL_WORDS.has(word.toLowerCase()));
+
+const isComparableLabel = (label: IActionLabel): boolean =>
+  label.norm.length > 0 && wordsOf(label.text).length <= MAX_ACTION_LABEL_WORDS && !isReturnLabel(label.text);
 
 const pagesOf = (labels: IActionLabel[]): string[] => unique(labels.map((label) => label.pageId));
 
@@ -28,7 +33,7 @@ export const actionLabelDrift = defineRule({
   },
   create(ctx) {
     const checkAction = (destination: string, labels: IActionLabel[]): void => {
-      const usable = labels.filter((label) => label.norm.length > 0 && wordsOf(label.text).length <= MAX_ACTION_LABEL_WORDS);
+      const usable = labels.filter(isComparableLabel);
       const variants = [...countBy(usable, (label) => label.norm).entries()].sort(byUsage);
       if (variants.length < 2 || pagesOf(usable).length < 2) return;
       const [preferred, ...others] = variants;

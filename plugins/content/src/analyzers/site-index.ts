@@ -20,6 +20,7 @@ import {
   primaryPages,
   primaryViewport,
   urlKey,
+  destinationKey,
 } from '../utils/index.js';
 
 const nodeTag = (page: IPageSnapshot, nodeId: string): string | undefined => page.nodes.find((node) => node.id === nodeId)?.tag;
@@ -86,8 +87,8 @@ const componentsOf = (pages: IPageSnapshot[]): Record<string, string[]> => {
 
 const actionKeyOf = (unit: ITextUnit, page: IPageSnapshot): string | null => {
   if (!ACTION_ROLES.has(unit.role) || !isFollowableDestination(unit.destination)) return null;
-  const key = urlKey(unit.destination);
-  return key === urlKey(page.url) ? null : key;
+  if (urlKey(unit.destination) === urlKey(page.url)) return null;
+  return destinationKey(unit.destination);
 };
 
 const actionsOf = (pages: IPageSnapshot[]): Record<string, IActionLabel[]> => {

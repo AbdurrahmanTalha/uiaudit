@@ -9,6 +9,14 @@ tester.run(actionLabelDrift, {
       name: 'same label everywhere',
       pages: { home: '<a href="book.html">Book now</a>', prices: '<a href="book.html">Book now</a>', book: '<h1>Book</h1>' },
     },
+    {
+      name: 'back links are not a second label',
+      pages: { home: '<a href="book.html">Book now</a>', prices: '<a href="book.html">Book now</a>', book: '<h1>Book</h1><a href="home.html">Back</a>', help: '<a href="book.html">Back</a>' },
+    },
+    {
+      name: 'in-page anchors are separate destinations',
+      pages: { home: '<a href="news.html#latest">Latest news</a>', prices: '<a href="news.html">News</a>', news: '<h1>News</h1><h2 id="latest">Latest</h2>' },
+    },
   ],
   invalid: [
     {
@@ -40,6 +48,9 @@ tester.run(labelDestination, {
     { name: 'label matches title', pages: { cart: '<a href="checkout.html">Continue to checkout</a>', checkout: '<h1>Checkout</h1>' } },
     { name: 'generic label is ignored', pages: { cart: '<a href="checkout.html">Continue</a>', checkout: '<h1>Checkout</h1>' } },
     { name: 'plural and singular match', pages: { home: '<a href="bulletins.html">Bulletins</a>', bulletins: '<h1>Operation bulletin</h1>' } },
+    { name: 'label matches the document title', pages: { cart: '<a href="index.html">ClinicBook</a>', index: '<html><head><title>ClinicBook</title></head><body><h1>Book a clinic appointment</h1></body></html>' } },
+    { name: 'home link', pages: { cart: '<a href="index.html">Home</a>', index: '<h1>Book a clinic appointment</h1>' } },
+    { name: 'in-page anchor', pages: { cart: '<a href="index.html#news">Bulletins</a>', index: '<h1>Book a clinic appointment</h1><h2 id="news">News</h2>' } },
   ],
   invalid: [
     {

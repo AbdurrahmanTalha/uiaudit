@@ -15,6 +15,18 @@ export const urlKey = (url: string): string => {
   }
 };
 
+export const fragmentOf = (url: string): string => {
+  const hashIndex = url.indexOf('#');
+  return hashIndex === -1 ? '' : url.slice(hashIndex + 1);
+};
+
+export const isInPageAnchor = (url: string): boolean => fragmentOf(url).length > 0;
+
+export const destinationKey = (url: string): string => {
+  const fragment = fragmentOf(url);
+  return fragment.length > 0 ? `${urlKey(url)}#${fragment}` : urlKey(url);
+};
+
 export const displayPath = (url: string): string => {
   try {
     const parsed = new URL(url);

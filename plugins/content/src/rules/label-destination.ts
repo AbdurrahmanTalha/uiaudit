@@ -2,13 +2,21 @@ import { defineRule } from '@uiaudit/core';
 import type { ITextUnit } from '@uiaudit/core';
 import { CONTENT_CATEGORY, DESTINATION_ROLES, GENERIC_LABEL_WORDS, SITE_INDEX_ANALYZER_ID, VAGUE_LINK_TEXTS } from '../constants/index.js';
 import type { ISiteIndex, ISiteIndexPage, TLabelDestinationOptions } from '../types/index.js';
-import { comparableText, contentWordsOf, destinationPage, isAbbreviationOf, primaryTextUnits, quoted } from '../utils/index.js';
+import { comparableText, contentWordsOf, destinationPage, isAbbreviationOf, isInPageAnchor, primaryTextUnits, quoted } from '../utils/index.js';
 import { labelDestinationOptionsSchema } from '../validators/index.js';
 
 const destinationName = (page: ISiteIndexPage): string | null => page.heading ?? (page.title || null);
 
 const isAbbreviationPair = (label: string, heading: string): boolean =>
   isAbbreviationOf(label.trim(), heading) || isAbbreviationOf(heading.trim(), label);
+
+const destinationNames = (page: ISiteIndexPage): string[] => [page.heading, page.title].filter((name): name is string => Boolean(name));
+
+const matchesAnyName = (label: string, names: string[], ignored: ReadonlySet<string>): boolean => {
+  const labelWords = contentWordsOf(label, ignored);
+  const nameWords = new Set(names.flatMap((name) => contentWordsOf(name, ignored)));
+  return labelWords.some((word) => nameWords.has(word)) || names.some((name) => isAbbreviationPair(label, name));
+};
 
 export const labelDestination = defineRule<TLabelDestinationOptions>({
   meta: {
@@ -30,13 +38,12 @@ export const labelDestination = defineRule<TLabelDestinationOptions>({
     const ignored = new Set([...GENERIC_LABEL_WORDS, ...ctx.options.ignoreWords.map((word) => word.toLowerCase())]);
     const vague = new Set(VAGUE_LINK_TEXTS);
     const checkUnit = (index: ISiteIndex, unit: ITextUnit): void => {
+      if (!unit.destination || isInPageAnchor(unit.destination)) return;
       const target = destinationPage(index, unit.destination);
       const heading = target ? destinationName(target) : null;
       if (!target || !heading || target.pageId === unit.pageId || vague.has(comparableText(unit.text))) return;
-      const labelWords = contentWordsOf(unit.text, ignored);
-      if (labelWords.length === 0 || isAbbreviationPair(unit.text, heading)) return;
-      const headingWords = new Set(contentWordsOf(heading, ignored));
-      if (labelWords.some((word) => headingWords.has(word))) return;
+      if (contentWordsOf(unit.text, ignored).length === 0) return;
+      if (matchesAnyName(unit.text, destinationNames(target), ignored)) return;
       ctx.report({
         message: `${quoted(unit.text)} leads to a page titled ${quoted(heading)}`,
         textIds: [unit.id],

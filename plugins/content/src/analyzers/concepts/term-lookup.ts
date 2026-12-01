@@ -1,5 +1,5 @@
 import type { IDestinationLink, ISiteIndex, ITermOccurrence } from '../../types/index.js';
-import { isFollowableDestination, urlKey } from '../../utils/index.js';
+import { destinationKey, isFollowableDestination } from '../../utils/index.js';
 
 const wordCount = (occurrence: ITermOccurrence): number => occurrence.norm.split(' ').length;
 
@@ -27,7 +27,7 @@ export const destinationLinks = (index: ISiteIndex): IDestinationLink[] => {
   const navLinks = Object.values(index.nav).flatMap((nav) =>
     nav.items
       .filter((item) => isFollowableDestination(item.destination))
-      .map((item) => ({ key: urlKey(item.destination ?? ''), unitId: item.unitId, pageId: nav.pageId })),
+      .map((item) => ({ key: destinationKey(item.destination ?? ''), unitId: item.unitId, pageId: nav.pageId })),
   );
   return [...actionLinks, ...navLinks];
 };

@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { expandLengthShorthand } from '../utils/length-shorthand.js';
 
 export const textCaseSchema = z.enum(['sentence', 'title', 'upper']);
 
@@ -7,9 +8,12 @@ export const lengthLimitSchema = z.object({
   sentences: z.number().int().positive().optional(),
 });
 
-export const lengthOptionsSchema = z.object({
-  limits: z.record(z.string(), lengthLimitSchema).default({}),
-});
+export const lengthOptionsSchema = z.preprocess(
+  expandLengthShorthand,
+  z.object({
+    limits: z.record(z.string(), lengthLimitSchema).default({}),
+  }),
+);
 
 export const readabilityOptionsSchema = z.object({
   target: z.number().positive().optional(),

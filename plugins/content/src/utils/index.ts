@@ -13,3 +13,4 @@ export * from './formats.js';
 export * from './info.js';
 export * from './rewrite.js';
 export * from './destinations.js';
+export * from './length-shorthand.js';
