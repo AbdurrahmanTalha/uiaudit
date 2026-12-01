@@ -8,3 +8,7 @@ export * from './a11y/index.js';
 export { parseDuration } from './utils/index.js';
 export * from './actions/index.js';
 export * from './auth/index.js';
+export * from './cache/index.js';
+export * from './flows/index.js';
+export * from './capturer/index.js';
+export * from './tasks/index.js';
