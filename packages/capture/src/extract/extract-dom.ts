@@ -109,13 +109,6 @@ export function extractDom(input: IInPageInput): IInPageResult {
     return 'textbox';
   };
 
-  const implicitRoles: Record<string, string> = {
-    button: 'button', summary: 'button', select: 'combobox', textarea: 'textbox', img: 'img',
-    nav: 'navigation', main: 'main', header: 'banner', footer: 'contentinfo', aside: 'complementary',
-    form: 'form', ul: 'list', ol: 'list', li: 'listitem', table: 'table', dialog: 'dialog',
-    label: 'label', h1: 'heading', h2: 'heading', h3: 'heading', h4: 'heading', h5: 'heading',
-    h6: 'heading', section: 'region', article: 'article', p: 'paragraph', hr: 'separator',
-  };
 
   const hasPositiveTabIndex = (element: Element): boolean => {
     const tabIndex = element.getAttribute('tabindex');
@@ -130,7 +123,7 @@ export function extractDom(input: IInPageInput): IInPageResult {
     if (tag === 'input' && element instanceof HTMLInputElement) {
       return element.type === 'hidden' ? null : inputRole(element);
     }
-    if (implicitRoles[tag]) return implicitRoles[tag];
+    if (input.implicitRoles[tag]) return input.implicitRoles[tag];
     const clickable = element.hasAttribute('onclick') || hasPositiveTabIndex(element);
     return clickable && getComputedStyle(element).cursor === 'pointer' ? 'button' : null;
   };

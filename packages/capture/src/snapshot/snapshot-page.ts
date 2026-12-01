@@ -6,6 +6,7 @@ import { runAxe } from '../a11y/index.js';
 import { disableAnimations, ensureViewport, installInPageHelpers, waitForPageFonts } from '../browser/index.js';
 import {
   ATTRIBUTE_WHITELIST,
+  IMPLICIT_ROLES,
   INTERACTIVE_ROLES,
   MAX_NODE_TEXT_LENGTH,
   SCREENSHOT_DIR,
@@ -28,6 +29,7 @@ const inPageInputFor = (options: ISnapshotPageOptions): IInPageInput => ({
   skippedTags: SKIPPED_TAGS,
   attributeWhitelist: ATTRIBUTE_WHITELIST,
   interactiveRoles: INTERACTIVE_ROLES,
+  implicitRoles: IMPLICIT_ROLES,
   maxTextLength: MAX_NODE_TEXT_LENGTH,
   ...lockedRulesOf(options.context),
 });
