@@ -7,10 +7,10 @@ import { createLlmService } from '../service/index.js';
 import type { IAiLlmService, IAiPluginOptions, IProviderSelection, TAiPluginSettings } from '../types/index.js';
 import { aiPluginOptionsSchema } from '../validators/index.js';
 
-export const AI_RULES = [contentReview, flowWalkthrough, conceptReview, heuristics];
+export const aiRules = [contentReview, flowWalkthrough, conceptReview, heuristics];
 
 const recommendedPreset: IPreset = {
-  rules: Object.fromEntries(AI_RULES.map((rule) => [rule.meta.id, 'warn'])),
+  rules: Object.fromEntries(aiRules.map((rule) => [rule.meta.id, 'warn'])),
 };
 
 const providerSelection = (settings: TAiPluginSettings, options: IAiPluginOptions): IProviderSelection => ({
@@ -40,7 +40,7 @@ export const ai = (options: IAiPluginOptions = {}): IPluginDefinition =>
     name: AI_PLUGIN_NAME,
     apiVersion: API_VERSION,
     prefixes: [AI_RULE_PREFIX],
-    rules: AI_RULES,
+    rules: aiRules,
     presets: { recommended: recommendedPreset },
     llm: createAiLlm(options),
     categories: [AI_CATEGORY_CONTENT, AI_CATEGORY_CONCEPTUAL, AI_CATEGORY_COMMUNICATIONAL],
