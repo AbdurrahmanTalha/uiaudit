@@ -5,3 +5,4 @@ export const BUTTON_CSS = `
 `;
 export const PRIMARY_CLASS = 'primary';
 export const SUMMARY_CACHE_KEY = 'summary:home';
+export const LINK_COUNTS_ANALYZER_ID = 'link-counts';

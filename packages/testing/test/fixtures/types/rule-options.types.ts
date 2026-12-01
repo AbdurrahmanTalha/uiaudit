@@ -3,3 +3,4 @@ import type { headingSummarySchema, onePrimaryButtonOptionsSchema } from '../val
 
 export type TOnePrimaryButtonOptions = z.infer<typeof onePrimaryButtonOptionsSchema>;
 export type THeadingSummary = z.infer<typeof headingSummarySchema>;
+export type TLinkCounts = Record<string, number>;
