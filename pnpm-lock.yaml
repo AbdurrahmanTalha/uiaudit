@@ -39,6 +39,27 @@ importers:
         specifier: workspace:*
         version: link:../packages/core
 
+  examples/booking:
+    dependencies:
+      '@uiaudit/cli':
+        specifier: workspace:*
+        version: link:../../packages/cli
+      '@uiaudit/core':
+        specifier: workspace:*
+        version: link:../../packages/core
+      '@uiaudit/plugin-a11y':
+        specifier: workspace:*
+        version: link:../../plugins/a11y
+      '@uiaudit/plugin-content':
+        specifier: workspace:*
+        version: link:../../plugins/content
+      '@uiaudit/plugin-interaction':
+        specifier: workspace:*
+        version: link:../../plugins/interaction
+      '@uiaudit/plugin-visual':
+        specifier: workspace:*
+        version: link:../../plugins/visual
+
   formatters:
     dependencies:
       '@uiaudit/core':
