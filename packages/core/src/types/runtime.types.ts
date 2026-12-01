@@ -1,3 +1,6 @@
+import type { IResolvedRuleSet } from './resolve.types.js';
+import type { ILintOptions } from './engine.types.js';
+import type { TProductContext } from './context.types.js';
 import type { IAnalyzerOutcome } from './analyzer.types.js';
 import type { ILlmService } from './llm.types.js';
 import type { IIssueInput } from './issue.types.js';
@@ -102,4 +105,39 @@ export interface ITraversalEnv {
 
 export interface ICoreRuleIssuer {
   issue(ruleId: string, input: IIssueInput, env: IIssueBuildEnv): IIssue | null;
+}
+
+export interface ISnapshotRequest {
+  options: ILintOptions;
+  plugins: IPluginDefinition[];
+  context: TProductContext | null;
+  enabledRules: IResolvedRule[];
+}
+
+export interface IResultInput {
+  issues: IIssue[];
+  session: IAuditSession;
+  instances: IRuleInstance[];
+  notices: string[];
+  suppressed: number;
+  baselined: number;
+  startedAt: number;
+  version: string;
+}
+
+export interface IPreparedRun {
+  plugins: IPluginDefinition[];
+  context: TProductContext | null;
+  ruleSet: IResolvedRuleSet;
+  notices: string[];
+  startedAt: number;
+  version: string;
+}
+
+export interface IRuleExecution {
+  session: IAuditSession;
+  instances: IRuleInstance[];
+  issues: IIssue[];
+  coreRules: ICoreRuleIssuer;
+  notices: string[];
 }
