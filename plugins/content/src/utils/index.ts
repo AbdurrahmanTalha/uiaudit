@@ -13,3 +13,4 @@ export * from './formats';
 export * from './info';
 export * from './rewrite';
 export * from './destinations';
+export * from './length-shorthand';

@@ -5,6 +5,7 @@ import contentPlugin, {
   inclusive,
   inclusiveOptionsSchema,
   length,
+  lengthOptionsSchema,
   readability,
   readabilityOptionsSchema,
 } from '@uiaudit/plugin-content';
@@ -41,6 +42,12 @@ tester.run(length, {
   ],
   invalid: [
     { name: 'long button', html: '<button>Click here to continue to the next step</button>', issues: [{ messageIncludes: 'This button has 8 words (limit 4)' }] },
+    {
+      name: 'shorthand word limit per role',
+      html: '<button>Confirm your booking</button>',
+      options: lengthOptionsSchema.parse({ button: 2 }),
+      issues: [{ messageIncludes: 'This button has 3 words (limit 2)' }],
+    },
     {
       name: 'long error',
       html: '<p role="alert">That did not work. Please try again. If it still fails, call us.</p>',
