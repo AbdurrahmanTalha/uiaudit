@@ -15,7 +15,7 @@ export const executeLint = async (
 ): Promise<void> => {
   const options = { ...lintOptionsFromFlags(targets, flags, env), ...scope };
   const result = await lintTargets(options);
-  printNotices(result, env.io, Boolean(flags.quiet));
+  printNotices(result, env.io, Boolean(flags.quiet), flags.format);
   await writeReport(result.output, flags.output, env.io);
   env.setExitCode(result.exitCode);
 };

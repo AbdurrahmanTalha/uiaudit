@@ -25,12 +25,14 @@ const enumValues = (schema: IZodLike): unknown[] => {
   return Array.isArray(values) ? [...values] : Object.values(values);
 };
 
+const groupUnion = (type: string): string => (type.includes(' | ') ? `(${type})` : type);
+
 export const describeSchemaType = (schema: IZodLike): string => {
   const { inner } = unwrapSchema(schema);
   const typeName = typeNameOf(inner);
   if (typeName === 'ZodEnum' || typeName === 'ZodNativeEnum') return enumValues(inner).map((value) => JSON.stringify(value)).join(' | ');
   if (typeName === 'ZodLiteral') return JSON.stringify(inner._def.value);
-  if (typeName === 'ZodArray' && inner._def.type) return `${describeSchemaType(inner._def.type)}[]`;
+  if (typeName === 'ZodArray' && inner._def.type) return `${groupUnion(describeSchemaType(inner._def.type))}[]`;
   if (typeName === 'ZodUnion') return (inner._def.options ?? []).map(describeSchemaType).join(' | ');
   return ZOD_SIMPLE_TYPE_NAMES[typeName] ?? typeName.replace(/^Zod/, '').toLowerCase();
 };
