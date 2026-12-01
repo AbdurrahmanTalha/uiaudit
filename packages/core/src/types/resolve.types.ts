@@ -46,3 +46,8 @@ export interface IPluginRegistry {
 }
 
 export type TRuleSettingMap = Map<string, IParsedRuleSetting>;
+
+export interface IPresetReference {
+  pluginName: string;
+  presetName: string;
+}

@@ -1,6 +1,5 @@
-import { SCHEMA_VERSION } from '../constants/index.js';
+import { SCHEMA_VERSION, UNUSED_SUPPRESSION_RULE_ID } from '../constants/index.js';
 import type { ILintResult, ILintResultPage, ILintResultRule, IPageSnapshot, IResultInput, IRuleInstance } from '../types/index.js';
-import { UNUSED_SUPPRESSION_RULE_ID } from '../constants/index.js';
 
 const resultPage = (page: IPageSnapshot): ILintResultPage => ({
   pageId: page.pageId,

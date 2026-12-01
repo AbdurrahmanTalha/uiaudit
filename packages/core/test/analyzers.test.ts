@@ -1,3 +1,6 @@
+import { mkdtempSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { clearAnalyzerMemoryCache, lint, orderAnalyzers } from '../src/index.js';
 import type { IAnalyzerDefinition, IUiauditConfig } from '../src/index.js';
@@ -48,5 +51,20 @@ describe('analyzers', () => {
     const config: IUiauditConfig = { plugins: [makePlugin({ name: 'test', rules: [rule], analyzers: [broken] })], rules: { 'test/broken': 'warn' } };
     const { result } = await lint({ cwd: process.cwd(), config, snapshots: { pages: [makePage('y')] } });
     expect(result.issues[0]).toMatchObject({ ruleId: 'core/rule-error', message: "Rule 'test/broken' crashed: Analyzer 'broken' failed: nope" });
+  });
+
+  it('persists plain JSON results to the disk cache in cacheDir', async () => {
+    const cacheDir = mkdtempSync(join(tmpdir(), 'uiaudit-cache-'));
+    let runs = 0;
+    const counted = makeAnalyzer('counted', () => { runs++; return { total: 7 }; });
+    const rule = makeRule('test/disk', (ctx) => ({ siteEnd: () => ctx.report({ message: String(ctx.analysis<{ total: number }>('counted').total) }) }), { uses: ['counted'] });
+    const config: IUiauditConfig = { plugins: [makePlugin({ name: 'test', rules: [rule], analyzers: [counted] })], rules: { 'test/disk': 'warn' }, cacheDir };
+    const pages = [makePage('disk')];
+    clearAnalyzerMemoryCache();
+    await lint({ cwd: process.cwd(), config, snapshots: { pages } });
+    clearAnalyzerMemoryCache();
+    const second = await lint({ cwd: process.cwd(), config, snapshots: { pages } });
+    expect(runs).toBe(1);
+    expect(second.result.issues[0]?.message).toBe('7');
   });
 });

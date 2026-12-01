@@ -1,11 +1,10 @@
 import { relative, resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import fg from 'fast-glob';
+import { HTML_EXTENSION_PATTERN } from '../constants/index.js';
 import { defineSource } from '../define/index.js';
 import type { ITarget, TFilesSourceOptions } from '../types/index.js';
 import { filesSourceOptionsSchema } from '../validators/index.js';
-
-const HTML_EXTENSION_PATTERN = /\.html?$/i;
 
 export const fileTarget = (absolutePath: string, cwd: string): ITarget => ({
   id: relative(cwd, absolutePath).split('\\').join('/').replace(HTML_EXTENSION_PATTERN, ''),

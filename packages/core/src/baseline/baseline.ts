@@ -1,12 +1,10 @@
 import { existsSync } from 'node:fs';
 import { mkdir, readFile, writeFile } from 'node:fs/promises';
 import { dirname } from 'node:path';
-import { AUTH_EXPIRED_RULE_ID, BASELINE_SCHEMA_VERSION, RULE_ERROR_RULE_ID } from '../constants/index.js';
+import { BASELINE_SCHEMA_VERSION, NEVER_BASELINED_RULE_IDS } from '../constants/index.js';
 import type { IBaselineOutcome, IIssue, TBaselineFile } from '../types/index.js';
 import { baselineFileSchema } from '../validators/index.js';
 import { UiauditConfigError, describeZodError, errorMessage } from '../utils/index.js';
-
-const NEVER_BASELINED: readonly string[] = [RULE_ERROR_RULE_ID, AUTH_EXPIRED_RULE_ID];
 
 const parseBaseline = (raw: unknown, path: string): TBaselineFile => {
   const candidate = Array.isArray(raw) ? { schemaVersion: BASELINE_SCHEMA_VERSION, fingerprints: raw } : raw;
@@ -36,7 +34,7 @@ export const saveBaseline = async (path: string, issues: readonly IIssue[]): Pro
   await writeFile(path, `${JSON.stringify(baselineFileFrom(issues), null, 2)}\n`);
 };
 
-export const isBaselineable = (issue: IIssue): boolean => !NEVER_BASELINED.includes(issue.ruleId);
+export const isBaselineable = (issue: IIssue): boolean => !NEVER_BASELINED_RULE_IDS.includes(issue.ruleId);
 
 export const applyBaseline = (issues: readonly IIssue[], fingerprints: ReadonlySet<string>): IBaselineOutcome => {
   const kept = issues.filter((issue) => !isBaselineable(issue) || !fingerprints.has(issue.fingerprint));

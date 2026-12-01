@@ -1,4 +1,4 @@
-import { UNUSED_SUPPRESSION_RULE_ID } from '../constants/index.js';
+import { ALL_RULES_MARKER, UNUSED_SUPPRESSION_RULE_ID } from '../constants/index.js';
 import type {
   IDirectiveRecord,
   IInlineSuppressionMatch,
@@ -12,8 +12,6 @@ import { ruleMatchesAny } from '../utils/index.js';
 import { isIgnoredByConfig } from './config-ignore.js';
 import { issueAnchorNodes, issueSnapshot } from './issue-anchors.js';
 import { suppressionMarksFor } from './inline-marks.js';
-
-const ALL_RULES = '*';
 
 const directiveKey = (pageId: string, directiveId: string): string => `${pageId}::${directiveId}`;
 
@@ -45,7 +43,7 @@ const recordMatches = (records: Map<string, IDirectiveRecord>, page: IPageSnapsh
 
 const unusedRulesOf = (record: IDirectiveRecord, input: ISuppressionInput): string[] => {
   const { directive, matchedRules, page } = record;
-  if (directive.rules.length === 0) return matchedRules.size === 0 ? [ALL_RULES] : [];
+  if (directive.rules.length === 0) return matchedRules.size === 0 ? [ALL_RULES_MARKER] : [];
   return directive.rules.filter(
     (rule) => ![...matchedRules].some((matched) => ruleMatchesAny([rule], matched)) && input.isRuleActiveOn(rule, page),
   );
@@ -53,7 +51,7 @@ const unusedRulesOf = (record: IDirectiveRecord, input: ISuppressionInput): stri
 
 const unusedIssue = (record: IDirectiveRecord, rules: string[], input: ISuppressionInput): IIssue | null => {
   const { directive, page } = record;
-  const label = rules.includes(ALL_RULES) ? 'all rules' : rules.map((rule) => `'${rule}'`).join(', ');
+  const label = rules.includes(ALL_RULES_MARKER) ? 'all rules' : rules.map((rule) => `'${rule}'`).join(', ');
   return input.coreRules.issue(
     UNUSED_SUPPRESSION_RULE_ID,
     {

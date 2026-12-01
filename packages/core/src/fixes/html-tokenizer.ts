@@ -1,8 +1,5 @@
-import { RAW_TEXT_ELEMENTS, VOID_ELEMENTS } from '../constants/index.js';
+import { HTML_TAG_NAME_PATTERN, RAW_TEXT_ELEMENTS, VOID_ELEMENTS, WHITESPACE_PATTERN } from '../constants/index.js';
 import type { IHtmlAttr, IHtmlElement, IHtmlElementRange, IHtmlTokens, IScanResult, ITagEvent } from '../types/index.js';
-
-const NAME_PATTERN = /^[a-zA-Z][\w:-]*/;
-const WHITESPACE = /\s/;
 
 const skipPast = (html: string, from: number, marker: string): number => {
   const index = html.indexOf(marker, from);
@@ -18,13 +15,13 @@ const readQuoted = (html: string, at: number): IScanResult<string> => {
 
 const readUnquoted = (html: string, at: number): IScanResult<string> => {
   let end = at;
-  while (end < html.length && !WHITESPACE.test(html[end] as string) && html[end] !== '>') end++;
+  while (end < html.length && !WHITESPACE_PATTERN.test(html[end] as string) && html[end] !== '>') end++;
   return { value: html.slice(at, end), next: end };
 };
 
 const skipWhitespace = (html: string, at: number): number => {
   let cursor = at;
-  while (cursor < html.length && WHITESPACE.test(html[cursor] as string)) cursor++;
+  while (cursor < html.length && WHITESPACE_PATTERN.test(html[cursor] as string)) cursor++;
   return cursor;
 };
 
@@ -43,7 +40,7 @@ const readAttrValue = (html: string, at: number): IScanResult<string | null> => 
 };
 
 const readStartTag = (html: string, start: number): IHtmlElement | null => {
-  const nameMatch = NAME_PATTERN.exec(html.slice(start + 1));
+  const nameMatch = HTML_TAG_NAME_PATTERN.exec(html.slice(start + 1));
   if (!nameMatch) return null;
   const attrs: IHtmlAttr[] = [];
   let cursor = start + 1 + nameMatch[0].length;

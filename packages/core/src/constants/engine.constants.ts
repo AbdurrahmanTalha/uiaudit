@@ -1,4 +1,4 @@
-import type { TRuleRequirement, TSeverity, TViewportPreset } from '../types/index.js';
+import type { TRuleRequirement, TSeverity, TViewportPreset, TVisitorTarget } from '../types/index.js';
 
 export const CORE_VERSION = '0.1.0';
 export const CORE_PLUGIN_NAME = 'core';
@@ -21,3 +21,8 @@ export const REQUIREMENT_LABELS: Record<TRuleRequirement, string> = {
   states: 'captured interaction states (enable capture.states)',
   llm: 'an LLM (add the AI plugin and run with --ai)',
 };
+export const ALL_RULES_MARKER = '*';
+export const ALL_RULES_MARKERS: readonly string[] = [ALL_RULES_MARKER, 'all'];
+export const NEVER_BASELINED_RULE_IDS: readonly string[] = [RULE_ERROR_RULE_ID, AUTH_EXPIRED_RULE_ID];
+export const VISITOR_TARGETS: readonly TVisitorTarget[] = ['node', 'text', 'page', 'flow'];
+export const SITE_END_KEY = 'siteEnd';

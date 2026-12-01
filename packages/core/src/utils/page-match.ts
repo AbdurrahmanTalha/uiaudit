@@ -1,4 +1,5 @@
 import picomatch from 'picomatch';
+import { ALL_RULES_MARKERS } from '../constants/index.js';
 
 const urlPath = (url: string): string => {
   try {
@@ -15,8 +16,6 @@ export const matchesPagePatterns = (patterns: readonly string[], pageId: string,
   const path = urlPath(url);
   return [pageId, path, withoutLeadingSlash(path)].some((candidate) => isMatch(candidate));
 };
-
-const ALL_RULES_MARKERS: readonly string[] = ['*', 'all'];
 
 export const ruleMatchesPattern = (pattern: string, ruleId: string): boolean => {
   if (ALL_RULES_MARKERS.includes(pattern) || pattern === ruleId) return true;

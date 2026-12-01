@@ -43,4 +43,4 @@ export const authExpiredRule = defineRule({
   create: reportedByEngine,
 });
 
-export const CORE_RULES = [unusedSuppressionRule, ruleErrorRule, authExpiredRule];
+export const coreRules = [unusedSuppressionRule, ruleErrorRule, authExpiredRule];

@@ -6,6 +6,7 @@ import type {
   IAnalyzerDefinition,
   IAnalyzerOutcome,
   IAnalyzerRunOptions,
+  ICacheLookup,
   IAuditSession,
   ILlmService,
   IPluginDefinition,
@@ -74,7 +75,7 @@ const rememberInMemory = (key: string, value: unknown): void => {
 
 const diskPath = (cacheDir: string, key: string): string => join(cacheDir, ANALYZER_CACHE_FOLDER, `${key}.json`);
 
-const readDisk = async (cacheDir: string | undefined, key: string): Promise<{ hit: boolean; value?: unknown }> => {
+const readDisk = async (cacheDir: string | undefined, key: string): Promise<ICacheLookup> => {
   if (!cacheDir || !existsSync(diskPath(cacheDir, key))) return { hit: false };
   try {
     return { hit: true, value: JSON.parse(await readFile(diskPath(cacheDir, key), 'utf8')) };
@@ -103,40 +104,51 @@ const computeAnalyzer = async (
   return analyzer.run(session, dependencyResults(analyzer, results), context);
 };
 
+const cachedResult = async (key: string, cacheDir: string | undefined): Promise<ICacheLookup> => {
+  if (memoryCache.has(key)) return { hit: true, value: memoryCache.get(key) };
+  const fromDisk = await readDisk(cacheDir, key);
+  if (fromDisk.hit) rememberInMemory(key, fromDisk.value);
+  return fromDisk;
+};
+
+const toError = (error: unknown): Error => (error instanceof Error ? error : new Error(String(error)));
+
+const runOneAnalyzer = async (
+  analyzer: IAnalyzerDefinition<any>,
+  session: IAuditSession,
+  outcome: IAnalyzerOutcome,
+  llm: ILlmService | undefined,
+  options: IAnalyzerRunOptions,
+): Promise<void> => {
+  const failedDependency = (analyzer.dependsOn ?? []).find((id) => outcome.failures[id]);
+  if (failedDependency) {
+    outcome.failures[analyzer.id] = new Error(`Analyzer '${analyzer.id}' could not run because '${failedDependency}' failed.`);
+    return;
+  }
+  const settings = options.settings?.[analyzer.id] ?? {};
+  const key = cacheKey(session.hash, analyzer, settings);
+  const cached = await cachedResult(key, options.cacheDir);
+  if (cached.hit) {
+    outcome.results[analyzer.id] = cached.value;
+    return;
+  }
+  try {
+    const value = await computeAnalyzer(analyzer, session, outcome.results, settings, llm);
+    outcome.results[analyzer.id] = value;
+    rememberInMemory(key, value);
+    await writeDisk(options.cacheDir, key, value);
+  } catch (error) {
+    outcome.failures[analyzer.id] = toError(error);
+  }
+};
+
 export const runAnalyzers = async (
   session: IAuditSession,
   ordered: readonly IAnalyzerDefinition<any>[],
   llm: ILlmService | undefined,
   options: IAnalyzerRunOptions = {},
 ): Promise<IAnalyzerOutcome> => {
-  const results: Record<string, unknown> = {};
-  const failures: Record<string, Error> = {};
-  for (const analyzer of ordered) {
-    const failedDependency = (analyzer.dependsOn ?? []).find((id) => failures[id]);
-    if (failedDependency) {
-      failures[analyzer.id] = new Error(`Analyzer '${analyzer.id}' could not run because '${failedDependency}' failed.`);
-      continue;
-    }
-    const settings = options.settings?.[analyzer.id] ?? {};
-    const key = cacheKey(session.hash, analyzer, settings);
-    if (memoryCache.has(key)) {
-      results[analyzer.id] = memoryCache.get(key);
-      continue;
-    }
-    const cached = await readDisk(options.cacheDir, key);
-    if (cached.hit) {
-      results[analyzer.id] = cached.value;
-      rememberInMemory(key, cached.value);
-      continue;
-    }
-    try {
-      const value = await computeAnalyzer(analyzer, session, results, settings, llm);
-      results[analyzer.id] = value;
-      rememberInMemory(key, value);
-      await writeDisk(options.cacheDir, key, value);
-    } catch (error) {
-      failures[analyzer.id] = error instanceof Error ? error : new Error(String(error));
-    }
-  }
-  return { results, failures };
+  const outcome: IAnalyzerOutcome = { results: {}, failures: {} };
+  for (const analyzer of ordered) await runOneAnalyzer(analyzer, session, outcome, llm, options);
+  return outcome;
 };

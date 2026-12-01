@@ -1,13 +1,8 @@
+import { TEXT_CASE_PATTERNS } from '../constants/index.js';
 import type { IVoicePolicy, TProductContext, TTextCase } from '../types/index.js';
 
-const CASE_PATTERNS: [TTextCase, RegExp][] = [
-  ['sentence', /sentence[\s-]case/i],
-  ['title', /title[\s-]case/i],
-  ['upper', /(upper[\s-]?case|all[\s-]caps)/i],
-];
-
 const detectCase = (rule: string): TTextCase | undefined =>
-  CASE_PATTERNS.find(([, pattern]) => pattern.test(rule))?.[0];
+  TEXT_CASE_PATTERNS.find(([, pattern]) => pattern.test(rule))?.[0];
 
 const mentionsButtons = (rule: string): boolean => /\bbuttons?\b|\bcta/i.test(rule);
 const mentionsHeadings = (rule: string): boolean => /\bheadings?\b|\btitles?\b(?![\s-]case)/i.test(rule);

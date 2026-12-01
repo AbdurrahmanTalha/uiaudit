@@ -1,10 +1,9 @@
 import { existsSync, statSync } from 'node:fs';
 import { resolve } from 'node:path';
+import { URL_SCHEME_PATTERN } from '../constants/index.js';
 import type { ITarget } from '../types/index.js';
 import { fileTarget, findFiles } from './files-source.js';
 import { idFromUrl, resolveUrl } from './url-resolution.js';
-
-const URL_PATTERN = /^[a-z][a-z\d+.-]*:\/\//i;
 
 const targetsForPath = async (arg: string, cwd: string): Promise<ITarget[]> => {
   const absolute = resolve(cwd, arg);
@@ -18,7 +17,7 @@ const targetsForPath = async (arg: string, cwd: string): Promise<ITarget[]> => {
 export const resolveTargetArgs = async (args: readonly string[], cwd: string, baseUrl?: string): Promise<ITarget[]> => {
   const targets: ITarget[] = [];
   for (const arg of args) {
-    if (URL_PATTERN.test(arg)) targets.push({ id: idFromUrl(arg), url: arg });
+    if (URL_SCHEME_PATTERN.test(arg)) targets.push({ id: idFromUrl(arg), url: arg });
     else if (arg.startsWith('/') && baseUrl && !existsSync(arg)) targets.push({ id: idFromUrl(resolveUrl(arg, baseUrl)), url: resolveUrl(arg, baseUrl) });
     else targets.push(...(await targetsForPath(arg, cwd)));
   }

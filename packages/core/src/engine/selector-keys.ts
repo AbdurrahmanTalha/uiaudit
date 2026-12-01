@@ -1,20 +1,17 @@
+import { VISITOR_FILTER_PATTERN, VISITOR_KEY_PATTERN, VISITOR_TARGETS } from '../constants/index.js';
 import type { IParsedSelectorKey, ISelectorFilter, TVisitorTarget } from '../types/index.js';
-
-const TARGETS: readonly TVisitorTarget[] = ['node', 'text', 'page', 'flow'];
-const KEY_PATTERN = /^(node|text|page|flow)((?:\[[^\]]+\])*)$/;
-const FILTER_PATTERN = /\[([\w-]+)(?:=([^\]]*))?\]/g;
 
 const parseFilter = (match: RegExpMatchArray): ISelectorFilter => ({
   key: match[1] as string,
   values: match[2] === undefined ? null : match[2].split('|').map((value) => value.trim().replace(/^["']|["']$/g, '')),
 });
 
-export const isVisitorTarget = (key: string): key is TVisitorTarget => (TARGETS as readonly string[]).includes(key);
+export const isVisitorTarget = (key: string): key is TVisitorTarget => (VISITOR_TARGETS as readonly string[]).includes(key);
 
 export const parseSelectorKey = (key: string): IParsedSelectorKey => {
-  const match = KEY_PATTERN.exec(key.replace(/\s+/g, ''));
+  const match = VISITOR_KEY_PATTERN.exec(key.replace(/\s+/g, ''));
   if (!match) throw new Error(`Unsupported visitor key '${key}'. Use forms like 'node[role=button]' or 'text[role=error|button]'.`);
-  return { target: match[1] as TVisitorTarget, filters: [...(match[2] ?? '').matchAll(FILTER_PATTERN)].map(parseFilter) };
+  return { target: match[1] as TVisitorTarget, filters: [...(match[2] ?? '').matchAll(VISITOR_FILTER_PATTERN)].map(parseFilter) };
 };
 
 const readProperty = (subject: object, key: string): unknown => {

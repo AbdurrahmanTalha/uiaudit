@@ -1,6 +1,7 @@
 import { AI_RULE_CONCURRENCY, RULE_ERROR_RULE_ID } from '../constants/index.js';
 import type {
   IFlowRun,
+  IIssueBuildEnv,
   IIssueInput,
   IPageSnapshot,
   IRuleContext,
@@ -15,7 +16,7 @@ import { buildIssue, primarySnapshot } from './issue-builder.js';
 import { selectorFiltersMatch } from './selector-keys.js';
 import { compileVisitors } from './visitors.js';
 
-const buildEnvFor = (runner: IRuleRunner, env: ITraversalEnv) => ({
+const buildEnvFor = (runner: IRuleRunner, env: ITraversalEnv): IIssueBuildEnv => ({
   session: env.session,
   page: runner.currentPage,
   flow: runner.currentFlow,

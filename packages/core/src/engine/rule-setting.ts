@@ -1,4 +1,4 @@
-import type { IParsedRuleSetting, TRuleSetting } from '../types/index.js';
+import type { IParsedRuleSetting, IPresetReference, TRuleSetting } from '../types/index.js';
 import { normalizeSeverity } from '../utils/index.js';
 
 export const parseRuleSetting = (setting: TRuleSetting): IParsedRuleSetting => {
@@ -14,7 +14,7 @@ export const mergeRuleSetting = (previous: IParsedRuleSetting | undefined, next:
 
 export const presetKey = (pluginName: string, presetName: string): string => `${pluginName}/${presetName}`;
 
-export const splitPresetKey = (key: string): { pluginName: string; presetName: string } => {
+export const splitPresetKey = (key: string): IPresetReference => {
   const slash = key.lastIndexOf('/');
   if (slash <= 0) return { pluginName: key, presetName: 'recommended' };
   return { pluginName: key.slice(0, slash), presetName: key.slice(slash + 1) };
