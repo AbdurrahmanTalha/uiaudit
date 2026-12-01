@@ -9,3 +9,4 @@ export * from './format.constants';
 export * from './readability.constants';
 export * from './info.constants';
 export * from './abbreviation.constants';
+export * from './rule-docs.constants';

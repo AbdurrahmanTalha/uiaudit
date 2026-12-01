@@ -34,3 +34,7 @@ export const GENERIC_TERMS: ReadonlySet<string> = new Set([
   'home', 'menu', 'page', 'link', 'here', 'more', 'site', 'info', 'information', 'detail', 'details', 'today',
   'now', 'everything', 'way', 'thing', 'item', 'option', 'back', 'next',
 ]);
+
+export const EMPTY_WORD_SET: ReadonlySet<string> = new Set();
+
+export const FILLER_WORDS: ReadonlySet<string> = new Set(['the', 'a', 'an', 'of', 'and', 'or']);
