@@ -1,5 +1,5 @@
 import type { TProductContext } from '@uiaudit/core';
-import { GENERIC_TERMS, LINK_ROLES } from '../../constants/index.js';
+import { EMPTY_WORD_SET, GENERIC_TERMS, LINK_ROLES } from '../../constants/index.js';
 import type { IConceptEvidence, ISiteIndex, ITermOccurrence, TEvidenceKind } from '../../types/index.js';
 import {
   compactForm,
@@ -11,8 +11,6 @@ import {
   sharesContentWord,
 } from '../../utils/index.js';
 import { destinationLinks, headTermOf, occurrencesByUnit } from './term-lookup.js';
-
-const NO_IGNORED_WORDS: ReadonlySet<string> = new Set();
 
 const edge = (a: string, b: string, kind: TEvidenceKind): IConceptEvidence => ({ a, b, kind });
 
@@ -42,7 +40,7 @@ const sameDestinationEvidence = (index: ISiteIndex, byUnit: Map<string, ITermOcc
   });
 
 const areNamesOfSamePage = (label: string, heading: string): boolean =>
-  sharesContentWord(label, heading, NO_IGNORED_WORDS) || isAbbreviationOf(label, heading) || isAbbreviationOf(heading, label);
+  sharesContentWord(label, heading, EMPTY_WORD_SET) || isAbbreviationOf(label, heading) || isAbbreviationOf(heading, label);
 
 const titleEvidenceFor = (index: ISiteIndex, byUnit: Map<string, ITermOccurrence[]>, unitId: string, key: string, pageId: string): IConceptEvidence[] => {
   const target = index.pages.find((page) => page.urlKey === key);

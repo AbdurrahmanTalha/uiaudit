@@ -9,3 +9,4 @@ export * from './format.constants.js';
 export * from './readability.constants.js';
 export * from './info.constants.js';
 export * from './abbreviation.constants.js';
+export * from './rule-docs.constants.js';
