@@ -36,3 +36,4 @@ export const LEADING_Y_PATTERN = /^y/;
 export const FLESCH_SENTENCE_WEIGHT = 0.39;
 export const FLESCH_SYLLABLE_WEIGHT = 11.8;
 export const FLESCH_OFFSET = 15.59;
+export const MIN_WORDS_FOR_READING_LEVEL = 5;
