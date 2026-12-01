@@ -5,8 +5,23 @@
   "license": "MIT",
   "main": "./dist/index.js",
   "types": "./src/index.ts",
-  "exports": { ".": { "types": "./src/index.ts", "import": "./dist/index.js" } },
-  "files": ["dist", "src"],
-  "scripts": { "build": "tsup src/index.ts --format esm --clean --target node20" },
-  "dependencies": { "@uiaudit/core": "workspace:*", "playwright": "^1.58.0", "@axe-core/playwright": "^4.10.1" }
+  "exports": {
+    ".": {
+      "types": "./src/index.ts",
+      "import": "./dist/index.js"
+    }
+  },
+  "files": [
+    "dist",
+    "src"
+  ],
+  "scripts": {
+    "build": "tsup src/index.ts --format esm --clean --target node20"
+  },
+  "dependencies": {
+    "@axe-core/playwright": "^4.10.1",
+    "@uiaudit/core": "workspace:*",
+    "playwright": "^1.58.0",
+    "zod": "3.25.76"
+  }
 }
