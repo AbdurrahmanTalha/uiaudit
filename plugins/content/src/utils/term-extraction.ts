@@ -1,6 +1,8 @@
 import nlp from 'compromise';
 import {
+  ABBREVIATION_FREE_ROLES,
   ABBREVIATION_PATTERN,
+  FORMAT_TOKEN_NEIGHBOURS,
   ACTION_VERBS,
   ACTIONABLE_ROLES,
   EXCLUDED_NOUN_TAGS,
@@ -17,9 +19,13 @@ export const isMostlyUppercase = (text: string): boolean => {
   return shouting.length / letters.length >= UPPERCASE_TEXT_RATIO;
 };
 
-export const extractAbbreviations = (text: string): IExtractedTerm[] => {
-  if (isMostlyUppercase(text)) return [];
-  return [...text.matchAll(ABBREVIATION_PATTERN)].map((match) => ({
+const isFormatToken = (text: string, start: number, end: number): boolean =>
+  FORMAT_TOKEN_NEIGHBOURS.has(text.charAt(start - 1)) || FORMAT_TOKEN_NEIGHBOURS.has(text.charAt(end));
+
+export const extractAbbreviations = (text: string, role: string): IExtractedTerm[] => {
+  if (isMostlyUppercase(text) || ABBREVIATION_FREE_ROLES.has(role)) return [];
+  const matches = [...text.matchAll(ABBREVIATION_PATTERN)].filter((match) => !isFormatToken(text, match.index ?? 0, (match.index ?? 0) + match[0].length));
+  return matches.map((match) => ({
     text: match[0],
     offset: match.index ?? 0,
     kind: 'abbreviation' as const,
@@ -76,4 +82,4 @@ export const extractNounPhrases = (text: string, role: string): IExtractedTerm[]
 };
 
 export const extractTerms = (text: string, role: string): IExtractedTerm[] =>
-  [...extractNounPhrases(text, role), ...extractAbbreviations(text)].sort((a, b) => a.offset - b.offset);
+  [...extractNounPhrases(text, role), ...extractAbbreviations(text, role)].sort((a, b) => a.offset - b.offset);
