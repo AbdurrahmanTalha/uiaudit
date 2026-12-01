@@ -51,3 +51,11 @@ tester.run(undefinedAbbreviation, {
     },
   ],
 });
+
+tester.run(undefinedAbbreviation, {
+  valid: [
+    { name: 'date format tokens in a placeholder', html: '<label for="d">Date</label><input id="d" placeholder="DD/MM/YYYY">' },
+    { name: 'date format tokens in text', html: '<p>Use the DD/MM/YYYY format.</p>' },
+  ],
+  invalid: [{ name: 'abbreviation at the end of a sentence', html: '<p>Read the OB.</p>', issues: [{ messageIncludes: '"OB"' }] }],
+});
