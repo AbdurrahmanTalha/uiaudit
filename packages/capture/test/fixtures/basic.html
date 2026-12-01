@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <title>Clinic home</title>
+  <style>
+    body { font-family: sans-serif; margin: 0; padding: 16px; }
+    .cta { display: inline-block; padding: 10px 16px; background: rgb(0, 90, 200); color: white; text-decoration: none; border-radius: 6px; }
+    .cta:hover { background: rgb(0, 60, 150); }
+    .plain-link { color: rgb(0, 0, 238); }
+    button.primary { padding: 8px 12px; background: rgb(20, 120, 20); color: white; border: 0; }
+    button.primary:focus { outline: 3px solid rgb(255, 0, 0); }
+    button.primary:hover { background: rgb(10, 80, 10); }
+    .error { color: rgb(200, 0, 0); }
+    .hidden { display: none; }
+  </style>
+</head>
+<body>
+  <nav><a href="/about.html">About us</a></nav>
+  <main>
+    <h1>Book a clinic appointment</h1>
+    <p>Choose a <strong>time</strong> that suits you.</p>
+    <a class="cta" href="/book.html">Book an appointment</a>
+    <a class="plain-link" href="next.html">Read more</a>
+    <form action="/submit">
+      <label for="email">Email</label>
+      <input id="email" type="email" placeholder="you@example.com" aria-describedby="email-hint">
+      <p id="email-hint" class="hint">We never share your email.</p>
+      <div role="alert" class="error">Enter a valid email</div>
+      <button class="primary" type="submit" title="Send the form">Continue</button>
+    </form>
+    <img src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" alt="Clinic logo" width="20" height="20">
+    <p class="price">Costs £20 per visit</p>
+    <div data-legal="true"><p>Terms apply to all bookings.</p></div>
+    <div class="hidden"><p>Invisible text</p></div>
+    <section data-uiaudit-disable="spacing/off-scale component/drift">
+      <h2>Suppressed area</h2>
+      <p>Inner suppressed paragraph</p>
+    </section>
+    <!-- uiaudit-disable-next-element content/length -- legal wording, approved by counsel -->
+    <p id="next-suppressed">Long legal text that is suppressed by a comment.</p>
+    <div class="empty-state">No appointments yet</div>
+  </main>
+</body>
+</html>
