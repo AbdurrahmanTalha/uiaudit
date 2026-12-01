@@ -1,6 +1,6 @@
 import type { Page } from 'playwright';
 import { MATCHER_NAME } from '../constants/index.js';
-import type { IMatcherResult, IMatcherState, IToBeConsistentOptions, IUiauditMatchers } from '../types/index.js';
+import type { IMatcherResult, IMatcherState, IToBeConsistentOptions, TUiauditMatchers } from '../types/index.js';
 import { describeIssues } from '../utils/index.js';
 import { lintPage } from './lint-page.js';
 
@@ -16,4 +16,4 @@ export async function toBeConsistent(this: IMatcherState, page: Page, options: I
   return { pass, message, name: MATCHER_NAME, actual: issues };
 }
 
-export const uiauditMatchers: IUiauditMatchers = { toBeConsistent };
+export const uiauditMatchers: TUiauditMatchers = { toBeConsistent };

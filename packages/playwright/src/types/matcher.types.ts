@@ -23,9 +23,9 @@ export interface IMatcherResult {
   actual: IIssue[];
 }
 
-export interface IUiauditMatchers {
-  toBeConsistent(this: IMatcherState, page: Page, options?: IToBeConsistentOptions): Promise<IMatcherResult>;
-}
+export type TToBeConsistentMatcher = (this: IMatcherState, page: Page, options?: IToBeConsistentOptions) => Promise<IMatcherResult>;
+
+export type TUiauditMatchers = { toBeConsistent: TToBeConsistentMatcher };
 
 export interface IViewportBreakpoint {
   name: string;
