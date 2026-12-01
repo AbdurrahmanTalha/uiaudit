@@ -8,6 +8,7 @@ export interface ISiteIndexPage {
   title: string;
   heading: string | null;
   headingUnitId: string | null;
+  titleUnitId: string | null;
   unitIds: string[];
 }
 
@@ -42,4 +43,10 @@ export interface ISiteIndex {
   definitions: IAbbreviationDefinition[];
   actions: Record<string, IActionLabel[]>;
   nav: Record<string, INavSnapshot>;
+}
+
+export interface IDestinationLink {
+  key: string;
+  unitId: string;
+  pageId: string;
 }
