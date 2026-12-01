@@ -28,8 +28,8 @@ export const SERVICES_PER_SITE = 3;
 
 export const DEFAULT_BENCH_OPTIONS: IBenchOptions = {
   seed: 20261201,
-  cases: 30,
-  faultsPerCase: 2,
+  cases: 60,
+  faultsPerCase: 3,
   cleanEvery: 5,
   outDir: '.bench-cases',
 };

@@ -105,7 +105,7 @@ const contentFaults: IFaultDefinition[] = [
   {
     id: 'term-variants',
     category: 'content',
-    ruleIds: ['content/term-variants', 'content/undefined-abbreviation'],
+    ruleIds: ['content/term-variants', 'content/undefined-abbreviation', 'content/action-label-drift'],
     pages: ['home'],
     slot: 'bulletin',
     siteWide: true,
