@@ -1,11 +1,12 @@
 import { existsSync } from 'node:fs';
-import { relative, resolve } from 'node:path';
+import { resolve } from 'node:path';
 import { ensureAuthGitignore } from '@uiaudit/capture';
-import type { ILlmService, IPageSnapshot, TProductContextInput } from '@uiaudit/core';
+import { isConfigError } from '@uiaudit/core';
+import type { ILlmService, IPageSnapshot, IPluginDefinition, TProductContextInput } from '@uiaudit/core';
 import { DEFAULT_CONFIG_FILE, DEFAULT_CONTEXT_FILE, TITLE_SEPARATOR_PATTERN } from '../constants/index.js';
-import { resolveRunConfig } from '../runtime/index.js';
+import { defaultPlugins, resolveRunConfig, withBuiltinPlugins } from '../runtime/index.js';
 import type { IInitDraft, IInitOptions, IInitOutcome, ILlmContextDraft, IPageDraft, TGlossaryDraft } from '../types/index.js';
-import { writeTextFile } from '../utils/index.js';
+import { projectRelative, writeTextFile } from '../utils/index.js';
 import { captureForInit, initTargets, isUrlTarget } from './collect-snapshots.js';
 import { draftGlossary } from './draft-glossary.js';
 import { draftPages } from './draft-pages.js';
@@ -53,15 +54,24 @@ const writeIfAllowed = async (path: string, content: string, force: boolean): Pr
 const sourceFilesFor = (options: IInitOptions, snapshots: IPageSnapshot[]): string[] =>
   isUrlTarget(options.target)
     ? []
-    : [...new Set(snapshots.flatMap((snapshot) => (snapshot.file ? [relative(options.cwd, snapshot.file).split('\\').join('/')] : [])))];
+    : [...new Set(snapshots.flatMap((snapshot) => (snapshot.file ? [projectRelative(options.cwd, snapshot.file)] : [])))];
+
+const pluginsForInit = async (cwd: string): Promise<IPluginDefinition[]> => {
+  try {
+    return (await resolveRunConfig(cwd)).plugins;
+  } catch (error) {
+    if (isConfigError(error)) return withBuiltinPlugins(defaultPlugins());
+    throw error;
+  }
+};
 
 export const runInit = async (options: IInitOptions): Promise<IInitOutcome> => {
-  const runConfig = await resolveRunConfig(options.cwd);
+  const plugins = await pluginsForInit(options.cwd);
   const baseUrl = isUrlTarget(options.target) ? new URL(options.target).origin : undefined;
-  const snapshots = await captureForInit(await initTargets(options), runConfig.plugins, options.cwd);
+  const snapshots = await captureForInit(await initTargets(options), plugins, options.cwd);
   const pages = draftPages(snapshots, baseUrl, options.cwd);
-  const glossary = await draftGlossary(snapshots, runConfig.plugins, options.cwd);
-  const llm = options.ai === false ? undefined : runConfig.plugins.find((plugin) => plugin.llm)?.llm;
+  const glossary = await draftGlossary(snapshots, plugins, options.cwd);
+  const llm = options.ai === false ? undefined : plugins.find((plugin) => plugin.llm)?.llm;
   const llmDraft = await tryLlmDraft(llm, snapshots, pages);
   const draft: IInitDraft = { context: buildContext(pages, glossary, llmDraft, baseUrl), sourceTargets: sourceFilesFor(options, snapshots), ...(baseUrl ? { baseUrl } : {}) };
   const configPath = resolve(options.cwd, DEFAULT_CONFIG_FILE);
@@ -69,7 +79,7 @@ export const runInit = async (options: IInitOptions): Promise<IInitOutcome> => {
   return {
     configPath,
     contextPath,
-    wroteConfig: await writeIfAllowed(configPath, renderConfigSource(draft, runConfig.plugins), options.force),
+    wroteConfig: await writeIfAllowed(configPath, renderConfigSource(draft, plugins), options.force),
     wroteContext: await writeIfAllowed(contextPath, renderContextYaml(draft.context), options.force),
     pages: pages.length,
     glossary: glossary.length,

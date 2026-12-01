@@ -1,0 +1,64 @@
+import { afterEach, beforeEach, describe, expect, it } from 'vitest';
+import type { ILintResult } from '@uiaudit/core';
+import { runCli } from '../src/index.js';
+import { createProject, memoryIo } from './helpers/index.js';
+import type { ITestProject } from './helpers/index.js';
+
+describe('uiaudit lint', () => {
+  let project: ITestProject;
+  beforeEach(async () => {
+    project = await createProject();
+  });
+  afterEach(async () => project.cleanup());
+
+  it('exits 1 with errors and prints JSON issues', async () => {
+    const memory = memoryIo(project.dir);
+    const code = await runCli(['page.html', '--format', 'json'], memory.io);
+    const result = JSON.parse(memory.out()) as ILintResult;
+    expect(code).toBe(1);
+    expect(result.schemaVersion).toBe(1);
+    const ruleIds = result.issues.map((issue) => issue.ruleId);
+    expect(ruleIds).toContain('test/empty-button');
+    expect(ruleIds).toContain('test/long-text');
+    expect(ruleIds).toContain('test/img-alt');
+    expect(result.issues.find((issue) => issue.ruleId === 'test/empty-button')?.severity).toBe('error');
+  });
+
+  it('runs a single rule and honours --max-warnings', async () => {
+    const relaxed = memoryIo(project.dir);
+    expect(await runCli(['page.html', '--rule', 'test/long-text', '--format', 'json'], relaxed.io)).toBe(0);
+    const result = JSON.parse(relaxed.out()) as ILintResult;
+    expect(new Set(result.issues.map((issue) => issue.ruleId))).toEqual(new Set(['test/long-text']));
+    const strict = memoryIo(project.dir);
+    expect(await runCli(['page.html', '--rule', 'test/long-text', '--max-warnings', '0'], strict.io)).toBe(1);
+  });
+
+  it('shows only errors with --quiet', async () => {
+    const memory = memoryIo(project.dir);
+    const code = await runCli(['page.html', '--quiet', '--format', 'json'], memory.io);
+    const result = JSON.parse(memory.out()) as ILintResult;
+    expect(code).toBe(1);
+    expect(result.issues.every((issue) => issue.severity === 'error')).toBe(true);
+  });
+
+  it('prints the stylish report by default', async () => {
+    const memory = memoryIo(project.dir);
+    await runCli(['page.html'], memory.io);
+    expect(memory.out()).toContain('test/empty-button');
+    expect(memory.out()).toContain('Button has no text');
+  });
+
+  it('exits 2 on config errors', async () => {
+    const missing = memoryIo(project.dir);
+    expect(await runCli(['page.html', '--config', 'nope.config.js'], missing.io)).toBe(2);
+    expect(missing.err()).toContain('Config file not found');
+    const unknownRule = memoryIo(project.dir);
+    expect(await runCli(['page.html', '--rule', 'test/does-not-exist'], unknownRule.io)).toBe(2);
+  });
+
+  it('exits 2 when no page matches', async () => {
+    const memory = memoryIo(project.dir);
+    expect(await runCli(['missing/*.html'], memory.io)).toBe(2);
+    expect(memory.err()).toContain('No pages matched');
+  });
+});

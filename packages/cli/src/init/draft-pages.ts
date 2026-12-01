@@ -1,6 +1,7 @@
 import type { IPageSnapshot, IUINode } from '@uiaudit/core';
 import { PRIMARY_ACTION_ROLES, TRANSPARENT_BACKGROUND_PATTERN } from '../constants/index.js';
 import type { IPageDraft } from '../types/index.js';
+import { projectRelative } from '../utils/index.js';
 
 const area = (node: IUINode): number => node.box.w * node.box.h;
 
@@ -23,7 +24,7 @@ export const guessPrimaryAction = (snapshot: IPageSnapshot): string | undefined 
 };
 
 const relativeUrl = (snapshot: IPageSnapshot, baseUrl: string | undefined, cwd: string): string => {
-  if (snapshot.file) return snapshot.file.startsWith(cwd) ? snapshot.file.slice(cwd.length + 1) : snapshot.file;
+  if (snapshot.file) return projectRelative(cwd, snapshot.file);
   if (baseUrl && snapshot.url.startsWith(baseUrl)) return snapshot.url.slice(baseUrl.length) || '/';
   return snapshot.url;
 };
