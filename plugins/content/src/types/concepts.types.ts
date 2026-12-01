@@ -49,3 +49,19 @@ export interface IClusterDraft {
 export interface IDistinctGuard {
   conflicts(left: readonly string[], right: readonly string[]): boolean;
 }
+
+export interface IUnconfirmedCluster {
+  draft: IClusterDraft;
+  strongParts: IClusterDraft[];
+}
+
+export interface IClusteringResult {
+  confirmed: IClusterDraft[];
+  unconfirmed: IUnconfirmedCluster[];
+}
+
+export interface IConfirmationResult {
+  confirmed: IClusterDraft[];
+  candidates: IClusterDraft[];
+  distinct: IClusterDraft[];
+}
