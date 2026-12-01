@@ -1,0 +1,26 @@
+import { CommanderError } from 'commander';
+import type { TExitCode } from '@uiaudit/core';
+import { EXIT_OK, EXIT_RUN_FAILURE } from '../constants/index.js';
+import type { ICliIo, ICommandEnv } from '../types/index.js';
+import { describeError, isKnownFailure, processIo } from '../utils/index.js';
+import { createProgram } from './create-program.js';
+
+const exitCodeForCommanderError = (error: CommanderError): TExitCode => (error.exitCode === 0 ? EXIT_OK : EXIT_RUN_FAILURE);
+
+const reportFailure = (error: unknown, io: ICliIo): TExitCode => {
+  if (error instanceof CommanderError) return exitCodeForCommanderError(error);
+  const message = isKnownFailure(error) ? error.message : `uiaudit failed: ${describeError(error)}`;
+  io.stderr(`${message}\n`);
+  return EXIT_RUN_FAILURE;
+};
+
+export const runCli = async (argv: string[], io: ICliIo = processIo()): Promise<number> => {
+  let exitCode: TExitCode = EXIT_OK;
+  const env: ICommandEnv = { io, setExitCode: (code) => { exitCode = code; } };
+  try {
+    await createProgram(env).parseAsync(argv, { from: 'user' });
+    return exitCode;
+  } catch (error) {
+    return reportFailure(error, io);
+  }
+};
