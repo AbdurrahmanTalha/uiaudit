@@ -3,7 +3,7 @@ import { mkdtempSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { capturePlugin, crawlSource, sitemapSource, startStaticServer, type IStaticServer } from '../src/index';
-import { FIXTURES_DIR } from './helpers/browser';
+import { FIXTURES_DIR } from './helpers/index';
 
 const SOURCE_CONTEXT = { cwd: process.cwd(), context: null };
 

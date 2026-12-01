@@ -1,16 +1,10 @@
-import { chromium, type Browser, type Page } from 'playwright';
+import { chromium, type Page } from 'playwright';
 import { fileURLToPath } from 'node:url';
 import { dirname, join } from 'node:path';
-import { startStaticServer, type IStaticServer } from '../../src/index';
+import { startStaticServer } from '../../src/index';
+import type { IFixtureHarness } from '../types/index';
 
 export const FIXTURES_DIR = join(dirname(fileURLToPath(import.meta.url)), '..', 'fixtures');
-
-export interface IFixtureHarness {
-  browser: Browser;
-  server: IStaticServer;
-  open(name: string): Promise<Page>;
-  close(): Promise<void>;
-}
 
 export const createFixtureHarness = async (): Promise<IFixtureHarness> => {
   const browser = await chromium.launch();

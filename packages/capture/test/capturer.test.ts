@@ -4,7 +4,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import type { ICaptureOptions, ICapturer, TProductContext } from '@uiaudit/core';
 import { createCapturer } from '../src/index';
-import { FIXTURES_DIR } from './helpers/browser';
+import { FIXTURES_DIR } from './helpers/index';
 
 const DESKTOP = { name: 'desktop', width: 1200, height: 800 };
 const MOBILE = { name: 'mobile', width: 390, height: 844 };

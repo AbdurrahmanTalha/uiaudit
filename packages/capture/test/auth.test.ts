@@ -13,7 +13,8 @@ import {
   parseDuration,
   sessionFilePath,
 } from '../src/index';
-import { startAuthTestServer, type IAuthTestServer } from './helpers/auth-server';
+import { startAuthTestServer } from './helpers/index';
+import type { IAuthTestServer } from './types/index';
 
 const DESKTOP = { name: 'desktop', width: 1000, height: 700 };
 const ENV_NAME = 'UIAUDIT_TEST_AUTH_MEMBER';

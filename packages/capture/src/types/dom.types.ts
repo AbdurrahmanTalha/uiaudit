@@ -6,6 +6,7 @@ export interface IInPageInput {
   skippedTags: string[];
   attributeWhitelist: string[];
   interactiveRoles: string[];
+  implicitRoles: Record<string, string>;
   maxTextLength: number;
   lockedSelectors: string[];
   lockedPatterns: string[];

@@ -23,3 +23,11 @@ export const DISABLE_ANIMATIONS_CSS =
 export const EVALUATE_NAME_SHIM = 'globalThis.__name = globalThis.__name || ((fn) => fn);';
 
 export const NEIGHBOUR_RADIUS = 2;
+
+export const IMPLICIT_ROLES: Record<string, string> = {
+  button: 'button', summary: 'button', select: 'combobox', textarea: 'textbox', img: 'img',
+  nav: 'navigation', main: 'main', header: 'banner', footer: 'contentinfo', aside: 'complementary',
+  form: 'form', ul: 'list', ol: 'list', li: 'listitem', table: 'table', dialog: 'dialog',
+  label: 'label', h1: 'heading', h2: 'heading', h3: 'heading', h4: 'heading', h5: 'heading',
+  h6: 'heading', section: 'region', article: 'article', p: 'paragraph', hr: 'separator',
+};
