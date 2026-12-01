@@ -20,11 +20,21 @@ describe('visitor dispatch', () => {
   it('filters visitors by selector keys in a single traversal', async () => {
     const seen: string[] = [];
     const rule = makeRule('test/selectors', () => ({
-      'node[role=button]': (node) => seen.push(`role:${node.id}`),
-      'node[tag=a]': (node) => seen.push(`tag:${node.id}`),
-      'node[interactive]': (node) => seen.push(`interactive:${node.id}`),
-      'text[role=error|button]': (text) => seen.push(`text:${text.id}`),
-      page: (snapshot) => seen.push(`page:${snapshot.pageId}`),
+      'node[role=button]': (node) => {
+        seen.push(`role:${node.id}`);
+      },
+      'node[tag=a]': (node) => {
+        seen.push(`tag:${node.id}`);
+      },
+      'node[interactive]': (node) => {
+        seen.push(`interactive:${node.id}`);
+      },
+      'text[role=error|button]': (text) => {
+        seen.push(`text:${text.id}`);
+      },
+      page: (snapshot) => {
+        seen.push(`page:${snapshot.pageId}`);
+      },
       siteEnd: () => {
         seen.push('siteEnd');
       },
