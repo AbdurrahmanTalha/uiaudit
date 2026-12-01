@@ -1,6 +1,6 @@
 import { defineSource, type ISourceContext } from '@uiaudit/core';
 import { CRAWL_SOURCE_ID } from '../constants/index';
-import type { TCrawlOptions } from '../types/index';
+import type { TCrawlOptions, TCrawlOptionsInput } from '../types/index';
 import { resolveRootRelative, stripHash } from '../utils/index';
 import { crawlOptionsSchema } from '../validators/index';
 import { fetchHtml } from './fetch-text';
@@ -33,7 +33,7 @@ export const crawlSite = async (startUrl: string, limit: number, maxDepth: numbe
   return found;
 };
 
-export const crawlSource = defineSource({
+export const crawlSource = defineSource<TCrawlOptionsInput>({
   id: CRAWL_SOURCE_ID,
   options: crawlOptionsSchema,
   async targets(options, context) {
