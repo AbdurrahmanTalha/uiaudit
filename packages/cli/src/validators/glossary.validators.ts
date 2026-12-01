@@ -23,6 +23,7 @@ export const clusterIssueDataSchema = z
   .object({
     clusterId: z.string().optional(),
     cluster: z.string().optional(),
+    concept: z.string().optional(),
     canonical: z.string().optional(),
     suggested: z.string().optional(),
     variants: z.union([z.array(clusterVariantSchema), z.record(z.unknown())]).optional(),
