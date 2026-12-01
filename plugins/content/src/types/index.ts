@@ -6,5 +6,4 @@ export * from './syntax.types.js';
 export * from './term-policy.types.js';
 export * from './format.types.js';
 export * from './info.types.js';
-export * from './casing.types.js';
 export * from './rule-options.types.js';

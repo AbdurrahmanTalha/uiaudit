@@ -18,3 +18,11 @@ export const GENERIC_LABEL_WORDS: ReadonlySet<string> = new Set([
 export const IGNORED_DESTINATION_PREFIXES: readonly string[] = ['javascript:', 'mailto:', 'tel:', 'data:'];
 
 export const INDEX_FILE_PATTERN = /\/index\.html?$/i;
+
+export const MAX_ACTION_LABEL_WORDS = 8;
+
+export const FIELD_TAGS: ReadonlySet<string> = new Set(['input', 'textarea', 'select']);
+
+export const UNLABELLED_INPUT_TYPES: ReadonlySet<string> = new Set(['hidden', 'submit', 'button', 'reset', 'image', 'checkbox', 'radio']);
+
+export const LABELLING_ATTRIBUTES: readonly string[] = ['aria-label', 'aria-labelledby', 'title'];
