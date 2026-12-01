@@ -4,7 +4,7 @@ import { relativeToCwd } from './paths.js';
 export const findPage = (result: ILintResult, pageId: string | null): ILintResultPage | null =>
   pageId === null ? null : result.pages.find((page) => page.pageId === pageId) ?? null;
 
-export const isSiteIssue = (issue: IIssue): boolean => issue.location.pageId === null;
+export const isSiteIssue = (issue: IIssue): boolean => issue.location.pageId === null || issue.location.pages.length > 1;
 
 export const issueFile = (issue: IIssue, result: ILintResult, cwd: string): string | null => {
   const file = issue.location.file ?? findPage(result, issue.location.pageId)?.file;

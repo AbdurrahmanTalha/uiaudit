@@ -52,4 +52,16 @@ describe('stylish', () => {
     expect(output).toContain('.a, .b, .c +2 more');
     expect(output).toContain('✖ 1 issue (0 errors, 0 warnings, 1 info)');
   });
+
+  it('lists issues that span several pages under site even when they name a first page', async () => {
+    const result = createLintResult();
+    result.issues = result.issues.map((issue) =>
+      issue.ruleId === 'content/term-variants' ? { ...issue, location: { ...issue.location, pageId: 'booking@desktop' } } : issue,
+    );
+    const output = await stylish.format(result, PLAIN_CONTEXT);
+    const siteSection = output.slice(output.indexOf('site (5 pages)'));
+    const pageSection = output.slice(0, output.indexOf('site (5 pages)'));
+    expect(siteSection).toContain('content/term-variants');
+    expect(pageSection).not.toContain('content/term-variants');
+  });
 });
