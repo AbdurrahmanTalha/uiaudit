@@ -1,5 +1,6 @@
 import { RuleTester } from '@uiaudit/testing';
 import { primaryAction } from '@uiaudit/plugin-interaction';
+import type { TPrimaryActionOptions } from '@uiaudit/plugin-interaction';
 import { BUTTON_CSS, NO_PRIMARY_HTML, ONE_PRIMARY_HTML, REPEATED_PRIMARY_HTML, TWO_PRIMARY_HTML } from './fixtures/index.js';
 
 const PUBLISH_CONTEXT = { pages: [{ id: 'index', url: 'index.html', primaryAction: 'Publish' }] };
@@ -11,7 +12,7 @@ new RuleTester({ css: BUTTON_CSS }).run(primaryAction, {
     { name: 'label matches the context', html: ONE_PRIMARY_HTML, context: PUBLISH_CONTEXT },
     { name: 'the same action repeated counts once', html: REPEATED_PRIMARY_HTML },
     { name: 'single plain button is fine', html: '<button class="secondary">Close</button>' },
-    { name: 'max allows more actions', html: TWO_PRIMARY_HTML, options: { max: 2 } },
+    { name: 'max allows more actions', html: TWO_PRIMARY_HTML, options: { max: 2 } as TPrimaryActionOptions },
   ],
   invalid: [
     { name: 'two filled buttons compete', html: TWO_PRIMARY_HTML, issues: [{ messageIncludes: '2 buttons compete', nodeCount: 2 }] },

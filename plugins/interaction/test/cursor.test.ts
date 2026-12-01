@@ -1,5 +1,6 @@
 import { RuleTester } from '@uiaudit/testing';
 import { cursorAffordance } from '@uiaudit/plugin-interaction';
+import type { TCursorOptions } from '@uiaudit/plugin-interaction';
 import {
   DEFAULT_CURSOR_BUTTON_HTML,
   DISABLED_POINTER_HTML,
@@ -12,7 +13,7 @@ new RuleTester().run(cursorAffordance, {
   valid: [
     { name: 'pointer on buttons and links', html: POINTER_BUTTON_HTML },
     { name: 'pointer wrappers around links and labels', html: POINTER_WRAPPER_HTML },
-    { name: 'non-interactive check can be turned off', html: FAKE_POINTER_HTML, options: { checkNonInteractive: false } },
+    { name: 'non-interactive check can be turned off', html: FAKE_POINTER_HTML, options: { checkNonInteractive: false } as TCursorOptions },
   ],
   invalid: [
     { name: 'button with default cursor', html: DEFAULT_CURSOR_BUTTON_HTML, issues: [{ messageIncludes: "shows a 'default' cursor", nodeCount: 1 }] },

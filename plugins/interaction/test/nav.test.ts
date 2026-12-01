@@ -1,5 +1,6 @@
 import { RuleTester } from '@uiaudit/testing';
 import { navPositionShift } from '@uiaudit/plugin-interaction';
+import type { TNavPositionShiftOptions } from '@uiaudit/plugin-interaction';
 import { NAV_CSS, PAGE_BODY, REORDERED_HEADER, SHIFTED_HEADER, STANDARD_HEADER } from './fixtures/index.js';
 
 const tester = new RuleTester({ css: NAV_CSS });
@@ -24,13 +25,13 @@ tester.run(navPositionShift, {
     {
       name: 'links reordered',
       pages: { home: STANDARD_HEADER, pricing: STANDARD_HEADER, docs: REORDERED_HEADER },
-      options: { landmarks: ['navigation'] },
+      options: { landmarks: ['navigation'] } as TNavPositionShiftOptions,
       issues: [{ pageId: 'docs', messageIncludes: 'links in a different order', nodeCount: 1 }],
     },
     {
       name: 'header missing on one page',
       pages: { home: STANDARD_HEADER, pricing: STANDARD_HEADER, docs: PAGE_BODY },
-      options: { landmarks: ['banner'] },
+      options: { landmarks: ['banner'] } as TNavPositionShiftOptions,
       issues: [{ pageId: 'docs', messageIncludes: "Header is missing on 'docs'" }],
     },
   ],
