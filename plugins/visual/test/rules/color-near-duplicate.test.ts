@@ -2,7 +2,7 @@ import { RuleTester } from '@uiaudit/testing';
 import visualPlugin, { colorNearDuplicate } from '@uiaudit/plugin-visual';
 import { BASE_CSS } from '../support/index.js';
 
-const OPTIONS = { threshold: 2.5, ignore: [] as string[] };
+const OPTIONS = { threshold: 2, ignore: [] as string[] };
 
 new RuleTester({ viewports: ['desktop'], css: BASE_CSS, plugins: [visualPlugin] }).run(colorNearDuplicate, {
   valid: [

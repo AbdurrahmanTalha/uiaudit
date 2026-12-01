@@ -27,11 +27,22 @@ const findViolations = (node: IUINode, options: TSpacingOffScaleOptions, base: n
     .filter(([, value]) => value > 0 && !options.allow.includes(value) && !isMultipleOf(value, base))
     .map(([property, value]) => ({ property, value, suggestion: suggestionFor(value, base, tokens) }));
 
+const shorthandOf = (property: string): string => property.split('-')[0] ?? property;
+
+const collapseUniformSides = (violations: readonly ISpacingViolation[]): ISpacingViolation[] =>
+  violations.flatMap((violation, index) => {
+    const shorthand = shorthandOf(violation.property);
+    const sameShorthand = violations.filter((other) => shorthandOf(other.property) === shorthand);
+    const uniform = sameShorthand.length === SIDE_NAMES.length && sameShorthand.every((other) => other.value === violation.value);
+    if (!uniform) return [violation];
+    return violations.findIndex((other) => shorthandOf(other.property) === shorthand) === index ? [{ ...violation, property: shorthand }] : [];
+  });
+
 const describeViolations = (violations: readonly ISpacingViolation[]): string =>
-  violations.map((violation) => `${violation.property} ${formatPx(violation.value)}`).join(', ');
+  collapseUniformSides(violations).map((violation) => `${violation.property} ${formatPx(violation.value)}`).join(', ');
 
 const describeFix = (violations: readonly ISpacingViolation[], tokens: ITokenAnalysis): string =>
-  violations.map((violation) => `${violation.property}: use ${tokens.describe('spacing', violation.suggestion)}`).join('; ');
+  collapseUniformSides(violations).map((violation) => `${violation.property}: use ${tokens.describe('spacing', violation.suggestion)}`).join('; ');
 
 export const spacingOffScale = defineRule<TSpacingOffScaleOptions>({
   meta: {

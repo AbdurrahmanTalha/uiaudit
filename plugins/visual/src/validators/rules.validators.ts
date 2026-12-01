@@ -1,7 +1,7 @@
 import { z } from 'zod';
 
 export const colorNearDuplicateOptionsSchema = z.object({
-  threshold: z.number().positive().default(2.5),
+  threshold: z.number().positive().default(2),
   ignore: z.array(z.string()).default([]),
 });
 
