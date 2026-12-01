@@ -4,7 +4,8 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import type { IPageSnapshot, TProductContext } from '@uiaudit/core';
 import { snapshotPage } from '../src/index';
-import { createFixtureHarness, type IFixtureHarness } from './helpers/browser';
+import { createFixtureHarness } from './helpers/index';
+import type { IFixtureHarness } from './types/index';
 
 const VIEWPORT = { name: 'desktop', width: 1000, height: 800 };
 const CONTEXT = { locked: [{ selector: '[data-legal]' }, { pattern: '£\\d+' }] } as unknown as TProductContext;
