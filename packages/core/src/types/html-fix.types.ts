@@ -39,3 +39,30 @@ export interface ISelectorTarget {
   tag: string;
   attrs: Record<string, string>;
 }
+
+export interface IHtmlCloseTag {
+  name: string;
+  start: number;
+  end: number;
+}
+
+export interface IHtmlTokens {
+  opens: IHtmlElement[];
+  closes: IHtmlCloseTag[];
+}
+
+export interface IPatchOutcome {
+  html: string;
+  error?: string;
+}
+
+export interface IScanResult<T> {
+  value: T;
+  next: number;
+}
+
+export interface ITagEvent {
+  at: number;
+  delta: number;
+  end: number;
+}
