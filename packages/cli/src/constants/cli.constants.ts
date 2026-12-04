@@ -1,0 +1,9 @@
+export const CLI_NAME = 'uiaudit';
+export const CLI_VERSION = '0.1.0';
+export const CLI_DESCRIPTION = 'Lint UI design and content of HTML files and live pages.';
+export const PLUGIN_COMMANDS: readonly string[] = ['visual', 'interaction', 'a11y', 'content'];
+export const FLOWS_COMMAND = 'flows';
+export const FLOW_SCOPE = 'flow';
+export const LIST_SEPARATOR = ',';
+export const ZERO_CONFIG_NOTICE = 'No config file found: running recommended presets with inferred tokens, no AI.';
+export const MINUTE_MS = 60_000;

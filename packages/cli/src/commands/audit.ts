@@ -1,0 +1,25 @@
+import type { Command } from 'commander';
+import { changedPagesSelector, loadPageHashes, renderAuditSummary, summarizeAudit } from '../audit/index.js';
+import { EXIT_LINT_FAILURE, EXIT_OK } from '../constants/index.js';
+import { addLintOptions, lintOptionsFromFlags } from '../program/lint-options.js';
+import { printNotices, writeReport } from '../program/report-output.js';
+import { lintTargets } from '../runtime/index.js';
+import type { ICommandEnv, ILintFlags } from '../types/index.js';
+
+const uniquePageCount = (pageIds: readonly string[]): number => new Set(pageIds).size;
+
+export const registerAuditCommand = (program: Command, env: ICommandEnv): void => {
+  addLintOptions(program.command('audit [targets...]').description('lint and report pass / warn / fail'))
+    .option('--changed', 'only pages whose content changed since `uiaudit baseline save`')
+    .action(async (targets: string[], flags: ILintFlags & { changed?: boolean }) => {
+      const selectPages = flags.changed ? changedPagesSelector(await loadPageHashes(env.io.cwd)) : undefined;
+      const result = await lintTargets({ ...lintOptionsFromFlags(targets, flags, env), ...(selectPages ? { selectPages } : {}) });
+      printNotices(result, env.io, Boolean(flags.quiet), flags.format);
+      await writeReport(result.output, flags.output, env.io);
+      const total = uniquePageCount(result.snapshots.map((snapshot) => snapshot.pageId));
+      const summary = summarizeAudit(result.result, total, result.runConfig.config.maxWarnings);
+      env.io.stderr(renderAuditSummary(summary));
+      if (result.exitCode !== EXIT_OK) env.setExitCode(result.exitCode);
+      else env.setExitCode(summary.status === 'fail' ? EXIT_LINT_FAILURE : EXIT_OK);
+    });
+};
