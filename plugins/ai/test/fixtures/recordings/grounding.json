@@ -1,0 +1,10 @@
+{
+  "version": 1,
+  "model": "fixture-model",
+  "entries": [
+    {
+      "match": "GROUNDING-CASE",
+      "response": "{\"pageId\":\"home\",\"units\":[{\"unitId\":\"t-button\",\"scores\":{\"clear\":2},\"issues\":[{\"criterion\":\"clear\",\"problem\":\"'Submit' does not say what happens\",\"why\":\"Older patients need to know the button books the appointment\"}],\"rewrite\":\"Book appointment\"},{\"unitId\":\"t-invented\",\"scores\":{\"clear\":1},\"issues\":[{\"criterion\":\"clear\",\"problem\":\"Made-up unit\",\"why\":\"Hallucinated\"}]}],\"pageIssues\":[{\"problem\":\"Price shown after the action\",\"why\":\"Users decide before booking\",\"relatedUnitIds\":[\"t-price\",\"t-ghost\"]},{\"problem\":\"Only fake references\",\"why\":\"Hallucinated\",\"relatedUnitIds\":[\"t-phantom\"]}]}"
+    }
+  ]
+}
