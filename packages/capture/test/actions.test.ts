@@ -1,0 +1,56 @@
+import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+import { parseAction, runAction, runActions } from '../src/index.js';
+import { createFixtureHarness } from './helpers/index.js';
+import type { IFixtureHarness } from './types/index.js';
+
+describe('parseAction', () => {
+  it('parses clicks, fills, presses and waits', () => {
+    expect(parseAction("click role=button[name='Book an appointment']")).toEqual({
+      verb: 'click',
+      raw: "click role=button[name='Book an appointment']",
+      target: "role=button[name='Book an appointment']",
+    });
+    expect(parseAction('fill label=Email with foo@bar.com')).toMatchObject({ verb: 'fill', target: 'label=Email', value: 'foo@bar.com' });
+    expect(parseAction("fill role=textbox[name='Sign in with code'] with \"1234\"")).toMatchObject({
+      target: "role=textbox[name='Sign in with code']",
+      value: '1234',
+    });
+    expect(parseAction('press Enter')).toMatchObject({ verb: 'press', value: 'Enter' });
+    expect(parseAction('wait 500')).toMatchObject({ verb: 'wait', value: '500' });
+    expect(parseAction('click css=.x')).toMatchObject({ verb: 'click', target: 'css=.x' });
+  });
+
+  it('rejects unknown verbs and missing values', () => {
+    expect(() => parseAction('tap text=Go')).toThrow(/Unknown action/);
+    expect(() => parseAction('fill label=Email')).toThrow(/needs a value/);
+  });
+});
+
+describe('runAction', () => {
+  let harness: IFixtureHarness;
+  beforeAll(async () => {
+    harness = await createFixtureHarness();
+  });
+  afterAll(async () => harness.close());
+
+  it('maps locator syntaxes to Playwright and reports trigger labels', async () => {
+    const page = await harness.open('flow.html');
+    const result = await runAction(page, "click role=button[name='Book an appointment']");
+    expect(result.triggerLabel).toBe('Book an appointment');
+    await runAction(page, 'fill label=Email with x@y.z');
+    expect(await page.inputValue('#email')).toBe('x@y.z');
+    await runAction(page, 'click text=6 June');
+    expect(await page.getAttribute('text=6 June', 'data-chosen')).toBe('yes');
+    await runAction(page, 'press Tab');
+    await runAction(page, 'wait 10');
+    await runAction(page, 'click css=#pick-time button:nth-of-type(2)');
+    expect(await page.isVisible('text=Confirm your booking')).toBe(true);
+  });
+
+  it('stops at the first failing action', async () => {
+    const page = await harness.open('flow.html');
+    const result = await runActions(page, ["click role=button[name='Book an appointment']", 'click css=.missing', 'click text=6 June'], 500);
+    expect(result.error).toContain('Action "click css=.missing" failed');
+    expect(result.actionTaken).toBe("click role=button[name='Book an appointment']; click css=.missing");
+  });
+});

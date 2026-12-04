@@ -1,0 +1,54 @@
+import type { Page } from 'playwright';
+import { ACTION_TIMEOUT_MS } from '../constants/index.js';
+import { describeElement } from '../extract/index.js';
+import type { IActionResult, IParsedAction } from '../types/index.js';
+import { locatorFor } from './locate.js';
+import { parseAction } from './parse-action.js';
+
+const requireTarget = (action: IParsedAction): string => {
+  if (!action.target) throw new Error(`Action "${action.raw}" needs a target`);
+  return action.target;
+};
+
+const clickAndDescribe = async (page: Page, action: IParsedAction, timeout: number): Promise<IActionResult> => {
+  const locator = locatorFor(page, requireTarget(action));
+  await locator.waitFor({ state: 'visible', timeout });
+  const triggerLabel = await locator.evaluate(describeElement).catch(() => undefined);
+  await locator.click({ timeout });
+  return { action: action.raw, triggerLabel: triggerLabel || undefined };
+};
+
+const performAction = async (page: Page, action: IParsedAction, timeout: number): Promise<void> => {
+  const value = action.value ?? '';
+  switch (action.verb) {
+    case 'fill':
+      return locatorFor(page, requireTarget(action)).fill(value, { timeout });
+    case 'select':
+      await locatorFor(page, requireTarget(action)).selectOption(value, { timeout });
+      return;
+    case 'press':
+      return page.keyboard.press(value);
+    case 'wait':
+      return page.waitForTimeout(Number(value) || 0);
+    case 'hover':
+      return locatorFor(page, requireTarget(action)).hover({ timeout });
+    case 'check':
+      return locatorFor(page, requireTarget(action)).check({ timeout });
+    case 'uncheck':
+      return locatorFor(page, requireTarget(action)).uncheck({ timeout });
+    case 'goto':
+      await page.goto(value, { timeout });
+      return;
+    case 'waitfor':
+      return locatorFor(page, requireTarget(action)).waitFor({ state: 'visible', timeout });
+    default:
+      throw new Error(`Unsupported action "${action.raw}"`);
+  }
+};
+
+export const runAction = async (page: Page, raw: string, timeout = ACTION_TIMEOUT_MS): Promise<IActionResult> => {
+  const action = parseAction(raw);
+  if (action.verb === 'click') return clickAndDescribe(page, action, timeout);
+  await performAction(page, action, timeout);
+  return { action: action.raw };
+};
