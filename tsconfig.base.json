@@ -1,0 +1,32 @@
+{
+  "compilerOptions": {
+    "target": "ES2022",
+    "module": "ESNext",
+    "moduleResolution": "Bundler",
+    "lib": ["ES2022", "DOM", "DOM.Iterable"],
+    "strict": true,
+    "esModuleInterop": true,
+    "skipLibCheck": true,
+    "resolveJsonModule": true,
+    "declaration": true,
+    "noEmit": true,
+    "isolatedModules": true,
+    "verbatimModuleSyntax": false,
+    "types": ["node"],
+    "baseUrl": ".",
+    "paths": {
+      "@uiaudit/core": ["packages/core/src/index.ts"],
+      "@uiaudit/capture": ["packages/capture/src/index.ts"],
+      "@uiaudit/testing": ["packages/testing/src/index.ts"],
+      "@uiaudit/cli": ["packages/cli/src/index.ts"],
+      "@uiaudit/mcp": ["packages/mcp/src/index.ts"],
+      "@uiaudit/playwright": ["packages/playwright/src/index.ts"],
+      "@uiaudit/formatters": ["formatters/src/index.ts"],
+      "@uiaudit/plugin-visual": ["plugins/visual/src/index.ts"],
+      "@uiaudit/plugin-interaction": ["plugins/interaction/src/index.ts"],
+      "@uiaudit/plugin-a11y": ["plugins/a11y/src/index.ts"],
+      "@uiaudit/plugin-content": ["plugins/content/src/index.ts"],
+      "@uiaudit/plugin-ai": ["plugins/ai/src/index.ts"]
+    }
+  }
+}
