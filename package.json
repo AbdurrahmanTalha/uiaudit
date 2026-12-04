@@ -8,10 +8,15 @@
     "build": "pnpm -r --workspace-concurrency=1 build",
     "typecheck": "tsc -b tsconfig.json",
     "test": "vitest run",
-    "uiaudit": "tsx packages/cli/src/bin.ts"
+    "uiaudit": "tsx packages/cli/src/bin.ts",
+    "prepare": "husky",
+    "commitlint": "commitlint --from main"
   },
   "devDependencies": {
+    "@commitlint/cli": "^21.3.0",
+    "@commitlint/config-conventional": "^21.3.0",
     "@types/node": "^22.10.0",
+    "husky": "^9.1.7",
     "tsup": "^8.3.5",
     "tsx": "^4.19.2",
     "typescript": "^5.7.2",
