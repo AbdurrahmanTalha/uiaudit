@@ -3,5 +3,6 @@ packages:
   - plugins/*
   - formatters
   - bench
+  - examples/*
 onlyBuiltDependencies:
   - esbuild

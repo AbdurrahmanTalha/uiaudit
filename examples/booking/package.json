@@ -1,0 +1,18 @@
+{
+  "name": "@uiaudit/example-booking",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "license": "MIT",
+  "scripts": {
+    "lint:ui": "uiaudit"
+  },
+  "dependencies": {
+    "@uiaudit/cli": "workspace:*",
+    "@uiaudit/core": "workspace:*",
+    "@uiaudit/plugin-a11y": "workspace:*",
+    "@uiaudit/plugin-content": "workspace:*",
+    "@uiaudit/plugin-interaction": "workspace:*",
+    "@uiaudit/plugin-visual": "workspace:*"
+  }
+}

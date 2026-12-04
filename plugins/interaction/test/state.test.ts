@@ -38,5 +38,15 @@ new RuleTester().run(inconsistentHover, {
       css: HOVER_BUTTON_CSS,
       issues: [{ messageIncludes: 'unlike 3 matching button(s)', nodeCount: 1, pageId: 'two' }],
     },
+    {
+      name: 'behaviour used on more pages wins over a crowded page',
+      pages: {
+        one: '<button class="cta flat">Call</button><button class="cta flat">Email</button><button class="cta flat">Visit</button>',
+        two: '<button class="cta">Book</button>',
+        three: '<button class="cta">Send</button>',
+      },
+      css: HOVER_BUTTON_CSS,
+      issues: [{ messageIncludes: '3 button(s) "Call", "Email", "Visit" no hover change', nodeCount: 3, pageId: 'one' }],
+    },
   ],
 });

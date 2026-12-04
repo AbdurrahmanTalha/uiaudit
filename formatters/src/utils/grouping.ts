@@ -19,7 +19,7 @@ const knownPageGroups = (result: ILintResult, cwd: string): IIssueGroup[] =>
     kind: 'page' as const,
     label: pageLabel(page, cwd),
     page,
-    issues: sortBySeverity(issuesOnPage(result.issues, page.pageId)),
+    issues: sortBySeverity(issuesOnPage(result.issues.filter((issue) => !isSiteIssue(issue)), page.pageId)),
   }));
 
 const orphanPageGroups = (result: ILintResult, cwd: string): IIssueGroup[] => {
