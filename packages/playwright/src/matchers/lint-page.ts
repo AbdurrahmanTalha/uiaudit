@@ -1,8 +1,8 @@
-import type { Page } from 'playwright';
 import { snapshotPage } from '@uiaudit/capture';
 import { resolveRunConfig } from '@uiaudit/cli';
-import { idFromUrl, lint, loadContext } from '@uiaudit/core';
 import type { IEngineRun, IUiauditConfig } from '@uiaudit/core';
+import { idFromUrl, lint, loadContext } from '@uiaudit/core';
+import type { Page } from 'playwright';
 import type { IToBeConsistentOptions } from '../types/index';
 import { currentViewport } from '../utils/index';
 
@@ -32,6 +32,5 @@ export const lintPage = async (page: Page, options: IToBeConsistentOptions = {})
     context,
     snapshots: { pages: [snapshot] },
     baselinePath: false,
-    ai: runConfig.zeroConfig ? false : options.ai ?? false,
   });
 };

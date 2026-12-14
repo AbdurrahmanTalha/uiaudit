@@ -1,5 +1,5 @@
-import { resolveRules } from '@uiaudit/core';
 import type { IPluginDefinition, IResolvedRuleSet, IUiauditConfig, TRuleLevel } from '@uiaudit/core';
+import { resolveRules } from '@uiaudit/core';
 import { resolveRunConfig } from '../runtime/index';
 import type { IRuleDescription, IRuleListing, IRulesQuery } from '../types/index';
 import { allRules, describeRule, findRule } from './describe-rule';
@@ -7,8 +7,8 @@ import { allRules, describeRule, findRule } from './describe-rule';
 const effectiveLevels = (ruleSet: IResolvedRuleSet): Map<string, TRuleLevel> =>
   new Map(ruleSet.rules.map((resolved) => [resolved.rule.meta.id, resolved.variants[0]?.level ?? 'off']));
 
-export const ruleListings = (config: IUiauditConfig, plugins: readonly IPluginDefinition[], ai?: boolean): IRuleListing[] => {
-  const levels = effectiveLevels(resolveRules(config, plugins, ai === undefined ? {} : { ai }));
+export const ruleListings = (config: IUiauditConfig, plugins: readonly IPluginDefinition[]): IRuleListing[] => {
+  const levels = effectiveLevels(resolveRules(config, plugins));
   return allRules(plugins)
     .map(({ rule, plugin }) => ({
       id: rule.meta.id,
@@ -18,7 +18,6 @@ export const ruleListings = (config: IUiauditConfig, plugins: readonly IPluginDe
       scope: rule.meta.scope,
       defaultSeverity: rule.meta.defaultSeverity,
       status: levels.get(rule.meta.id) ?? 'off',
-      ai: rule.meta.ai ?? false,
       fixable: rule.meta.fixable ?? null,
       requires: rule.meta.requires ?? [],
     }))
@@ -27,11 +26,10 @@ export const ruleListings = (config: IUiauditConfig, plugins: readonly IPluginDe
 
 export const listRules = async (query: IRulesQuery): Promise<IRuleListing[]> => {
   const runConfig = await resolveRunConfig(query.cwd, query.configPath);
-  const ai = runConfig.zeroConfig ? false : query.ai;
-  return ruleListings(runConfig.config, runConfig.plugins, ai);
+  return ruleListings(runConfig.config, runConfig.plugins);
 };
 
-export const explainRule = async (ruleId: string, query: Omit<IRulesQuery, 'ai'>): Promise<IRuleDescription> => {
+export const explainRule = async (ruleId: string, query: IRulesQuery): Promise<IRuleDescription> => {
   const runConfig = await resolveRunConfig(query.cwd, query.configPath);
   return describeRule(findRule(ruleId, runConfig.plugins));
 };

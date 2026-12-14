@@ -1,9 +1,9 @@
 import { readFile, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
-import { readActionInputs, runAction } from '../src/index';
-import { createProject } from '../../cli/test/helpers/index';
 import type { ITestProject } from '../../cli/test/helpers/index';
+import { createProject } from '../../cli/test/helpers/index';
+import { readActionInputs, runAction } from '../src/index';
 
 describe('runAction', () => {
   let project: ITestProject;
@@ -20,15 +20,25 @@ describe('runAction', () => {
     let stdout = '';
     const outcome = await runAction({
       cwd: project.dir,
-      env: { INPUT_TARGETS: 'page.html', 'INPUT_FAIL-ON-ISSUES': 'false', GITHUB_STEP_SUMMARY: summaryFile, GITHUB_OUTPUT: outputFile },
-      stdout: (text) => { stdout += text; },
+      env: {
+        INPUT_TARGETS: 'page.html',
+        'INPUT_FAIL-ON-ISSUES': 'false',
+        GITHUB_STEP_SUMMARY: summaryFile,
+        GITHUB_OUTPUT: outputFile,
+      },
+      stdout: (text) => {
+        stdout += text;
+      },
     });
     expect(outcome.exitCode).toBe(1);
     expect(outcome.stepExitCode).toBe(0);
     expect(outcome.summaryWritten).toBe(true);
     expect(outcome.commentPosted).toBe(false);
     expect(await readFile(summaryFile, 'utf8')).toContain('test/empty-button');
-    const sarif = JSON.parse(await readFile(outcome.sarifPath, 'utf8')) as { version: string; runs: { results: unknown[] }[] };
+    const sarif = JSON.parse(await readFile(outcome.sarifPath, 'utf8')) as {
+      version: string;
+      runs: { results: unknown[] }[];
+    };
     expect(sarif.version).toBe('2.1.0');
     expect(sarif.runs[0]?.results.length).toBe(3);
     expect(stdout).toContain('::error');
@@ -44,7 +54,11 @@ describe('runAction', () => {
     await writeFile(eventFile, JSON.stringify({ pull_request: { number: 7 } }));
     const requests: { url: string; body: string; auth: string }[] = [];
     const fakeFetch = (async (url: string | URL | Request, init?: RequestInit) => {
-      requests.push({ url: String(url), body: String(init?.body), auth: String((init?.headers as Record<string, string>).authorization) });
+      requests.push({
+        url: String(url),
+        body: String(init?.body),
+        auth: String((init?.headers as Record<string, string> | undefined)?.authorization),
+      });
       return new Response('{}', { status: 201 });
     }) as typeof fetch;
     const outcome = await runAction({
@@ -70,10 +84,14 @@ describe('runAction', () => {
   });
 
   it('parses action inputs', () => {
-    expect(readActionInputs({ INPUT_TARGETS: 'a.html, b.html\nhttps://x.test', 'INPUT_MAX-WARNINGS': '3', INPUT_AI: 'false' })).toMatchObject({
+    expect(
+      readActionInputs({
+        INPUT_TARGETS: 'a.html, b.html\nhttps://x.test',
+        'INPUT_MAX-WARNINGS': '3',
+      }),
+    ).toMatchObject({
       targets: ['a.html', 'b.html', 'https://x.test'],
       maxWarnings: 3,
-      ai: false,
       failOnIssues: true,
       comment: false,
       sarifFile: 'uiaudit.sarif',

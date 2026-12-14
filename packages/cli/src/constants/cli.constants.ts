@@ -5,5 +5,5 @@ export const PLUGIN_COMMANDS: readonly string[] = ['visual', 'interaction', 'a11
 export const FLOWS_COMMAND = 'flows';
 export const FLOW_SCOPE = 'flow';
 export const LIST_SEPARATOR = ',';
-export const ZERO_CONFIG_NOTICE = 'No config file found: running recommended presets with inferred tokens, no AI.';
+export const ZERO_CONFIG_NOTICE = 'No config file found: running recommended presets with inferred tokens.';
 export const MINUTE_MS = 60_000;

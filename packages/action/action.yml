@@ -7,15 +7,15 @@ inputs:
   targets:
     description: Files, folders, globs or URLs to lint, separated by spaces, commas or new lines. Empty lints what the config lists.
     required: false
-    default: ''
+    default: ""
   config:
     description: Path to a uiaudit config file.
     required: false
-    default: ''
+    default: ""
   working-directory:
     description: Directory to run in.
     required: false
-    default: '.'
+    default: "."
   sarif-file:
     description: Where to write the SARIF report (upload it with github/codeql-action/upload-sarif).
     required: false
@@ -23,23 +23,19 @@ inputs:
   max-warnings:
     description: Fail when there are more warnings than this.
     required: false
-    default: ''
+    default: ""
   baseline:
     description: Baseline file; only new issues are reported.
     required: false
-    default: ''
-  ai:
-    description: "'true' to run AI rules, 'false' to skip them, empty for the config default."
-    required: false
-    default: ''
+    default: ""
   fail-on-issues:
     description: Fail the step when uiaudit exits with errors.
     required: false
-    default: 'true'
+    default: "true"
   comment:
     description: Post the Markdown summary as a pull request comment.
     required: false
-    default: 'false'
+    default: "false"
   github-token:
     description: Token used to post the pull request comment.
     required: false

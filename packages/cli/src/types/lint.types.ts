@@ -13,7 +13,6 @@ export interface IRunConfigOverrides {
   contextPath?: string;
   maxWarnings?: number;
   noCache?: boolean;
-  aiExplain?: boolean;
 }
 
 export interface ILintTargetsOptions extends IRunConfigOverrides {
@@ -22,7 +21,6 @@ export interface ILintTargetsOptions extends IRunConfigOverrides {
   configPath?: string;
   format?: TFormatId | string;
   rules?: string[];
-  ai?: boolean;
   onlyPlugins?: string[];
   baselinePath?: string | false;
   html?: string;
@@ -47,8 +45,6 @@ export interface ILintFlags {
   output?: string;
   maxWarnings?: number;
   quiet?: boolean;
-  ai?: boolean;
-  aiExplain?: boolean;
   viewports?: string[];
   baseline?: string;
   context?: string;

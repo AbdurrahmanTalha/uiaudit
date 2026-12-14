@@ -1,5 +1,5 @@
-import { lint } from '@uiaudit/core';
 import type { IPageSnapshot, IPluginDefinition } from '@uiaudit/core';
+import { lint } from '@uiaudit/core';
 import { INIT_MAX_GLOSSARY_ENTRIES, TERM_VARIANTS_RULE_ID } from '../constants/index';
 import { extractClusters, glossaryEntryFor } from '../glossary/index';
 import type { TGlossaryDraft } from '../types/index';
@@ -12,13 +12,14 @@ export const draftGlossary = async (
   plugins: IPluginDefinition[],
   cwd: string,
 ): Promise<TGlossaryDraft[]> => {
-  if (!providesTermVariants(plugins)) return [];
+  if (!providesTermVariants(plugins)) {
+    return [];
+  }
   const run = await lint({
     cwd,
     config: { plugins, rules: { [TERM_VARIANTS_RULE_ID]: 'warn' } },
     snapshots: { pages: snapshots },
     context: null,
-    ai: false,
     baselinePath: false,
     onlyRules: [TERM_VARIANTS_RULE_ID],
   });

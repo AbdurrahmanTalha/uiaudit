@@ -1,18 +1,24 @@
-import pc from 'picocolors';
 import type { TRuleLevel } from '@uiaudit/core';
+import pc from 'picocolors';
 import { RULES_DESCRIPTION_WIDTH, RULES_TABLE_HEADERS } from '../constants/index';
 import type { IRuleListing } from '../types/index';
 import { formatTable, plural, truncate } from '../utils/index';
 
 const flagsOf = (rule: IRuleListing): string =>
-  [rule.ai ? 'ai' : '', rule.fixable ? `fix:${rule.fixable}` : '', ...rule.requires.map((requirement) => `needs:${requirement}`)]
+  [rule.fixable ? `fix:${rule.fixable}` : '', ...rule.requires.map((requirement) => `needs:${requirement}`)]
     .filter((flag) => flag.length > 0)
     .join(' ');
 
 const statusColor = (colors: ReturnType<typeof pc.createColors>, status: TRuleLevel): ((text: string) => string) => {
-  if (status === 'error') return colors.red;
-  if (status === 'warning') return colors.yellow;
-  if (status === 'info') return colors.blue;
+  if (status === 'error') {
+    return colors.red;
+  }
+  if (status === 'warning') {
+    return colors.yellow;
+  }
+  if (status === 'info') {
+    return colors.blue;
+  }
   return colors.dim;
 };
 

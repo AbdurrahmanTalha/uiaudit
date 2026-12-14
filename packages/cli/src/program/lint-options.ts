@@ -1,20 +1,18 @@
 import type { Command } from 'commander';
 import { DEFAULT_FORMAT } from '../constants/index';
 import type { ICommandEnv, ILintFlags, ILintTargetsOptions } from '../types/index';
-import { listArgSchema, maxWarningsSchema } from '../validators/index';
 import { collectValues, parseWith } from '../utils/index';
+import { listArgSchema, maxWarningsSchema } from '../validators/index';
 
 const parseMaxWarnings = (value: string): number => parseWith(maxWarningsSchema, value, '--max-warnings');
 const parseList = (value: string): string[] => parseWith(listArgSchema, value, 'list');
 
-export const addConfigOption = (command: Command): Command => command.option('-c, --config <file>', 'path to a uiaudit config file');
+export const addConfigOption = (command: Command): Command =>
+  command.option('-c, --config <file>', 'path to a uiaudit config file');
 
 export const addTargetOptions = (command: Command): Command =>
   addConfigOption(command)
     .option('--rule <id>', 'run only this rule (repeatable)', collectValues)
-    .option('--ai', 'run AI rules (needs the AI plugin)')
-    .option('--no-ai', 'skip AI rules')
-    .option('--ai-explain', 'add a plain-language explanation to every issue (needs the AI plugin)')
     .option('--viewports <list>', 'viewports to capture, e.g. mobile,desktop', parseList)
     .option('--baseline <file>', 'report only issues not in this baseline file')
     .option('--context <file>', 'audit context file (uiaudit.context.yaml)')
@@ -35,8 +33,6 @@ export const lintOptionsFromFlags = (targets: string[], flags: ILintFlags, env: 
   ...(flags.config ? { configPath: flags.config } : {}),
   ...(flags.format ? { format: flags.format } : {}),
   ...(flags.rule?.length ? { rules: flags.rule } : {}),
-  ...(flags.ai !== undefined ? { ai: flags.ai } : {}),
-  ...(flags.aiExplain ? { aiExplain: true } : {}),
   ...(flags.viewports?.length ? { viewports: flags.viewports } : {}),
   ...(flags.baseline ? { baselinePath: flags.baseline } : {}),
   ...(flags.context ? { contextPath: flags.context } : {}),

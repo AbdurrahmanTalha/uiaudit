@@ -2,8 +2,13 @@ import pc from 'picocolors';
 import type { IRuleDescription, IRuleOptionInfo } from '../types/index';
 import { indentLines } from '../utils/index';
 
-const formatDefault = (option: IRuleOptionInfo): string =>
-  option.defaultValue === undefined ? (option.required ? 'required' : 'no default') : `default ${JSON.stringify(option.defaultValue)}`;
+const formatDefault = (option: IRuleOptionInfo): string => {
+  if (option.defaultValue !== undefined) {
+    return `default ${JSON.stringify(option.defaultValue)}`;
+  }
+
+  return option.required ? 'required' : 'no default';
+};
 
 const optionLine = (option: IRuleOptionInfo): string =>
   `  ${option.name}: ${option.type} (${formatDefault(option)})${option.description ? ` - ${option.description}` : ''}`;
@@ -14,13 +19,15 @@ const headerLines = (rule: IRuleDescription, bold: (text: string) => string): st
   '',
   `plugin: ${rule.plugin} · category: ${rule.category} · scope: ${rule.scope} · default: ${rule.defaultSeverity}`,
   ...(rule.fixable ? [`fixable: ${rule.fixable}`] : []),
-  ...(rule.ai ? ['uses AI: yes (runs only with the AI plugin and --ai)'] : []),
 ];
 
 const exampleSection = (title: string, example: string | undefined): string[] =>
   example ? ['', `${title}:`, indentLines(example, '  ')] : [];
 
-const listSection = (title: string, items: string[], empty: string): string[] => ['', `${title}: ${items.length > 0 ? items.join(', ') : empty}`];
+const listSection = (title: string, items: string[], empty: string): string[] => [
+  '',
+  `${title}: ${items.length > 0 ? items.join(', ') : empty}`,
+];
 
 export const renderExplain = (rule: IRuleDescription, color: boolean): string => {
   const colors = pc.createColors(color);

@@ -1,5 +1,4 @@
-import type { IRuleDocs, TRuleFixable, TRuleRequirement, TRuleScope, TSeverity } from '@uiaudit/core';
-import type { TRuleLevel } from '@uiaudit/core';
+import type { IRuleDocs, TRuleFixable, TRuleLevel, TRuleRequirement, TRuleScope, TSeverity } from '@uiaudit/core';
 
 export interface IRuleOptionInfo {
   name: string;
@@ -17,7 +16,6 @@ export interface IRuleDescription {
   scope: TRuleScope;
   defaultSeverity: TSeverity;
   fixable: TRuleFixable | null;
-  ai: boolean;
   docs: IRuleDocs;
   options: IRuleOptionInfo[];
   uses: string[];
@@ -32,7 +30,6 @@ export interface IRuleListing {
   scope: TRuleScope;
   defaultSeverity: TSeverity;
   status: TRuleLevel;
-  ai: boolean;
   fixable: TRuleFixable | null;
   requires: TRuleRequirement[];
 }
@@ -40,7 +37,6 @@ export interface IRuleListing {
 export interface IRulesQuery {
   cwd: string;
   configPath?: string;
-  ai?: boolean;
 }
 
 export interface IZodDefLike {
