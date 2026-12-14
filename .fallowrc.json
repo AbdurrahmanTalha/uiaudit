@@ -2,7 +2,7 @@
   "$schema": "./node_modules/fallow/schema.json",
   "entry": ["src/index.ts", "src/bin.ts", "docs/generate.ts"],
   "workspaces": {
-    "patterns": ["packages/*", "plugins/*", "formatters", "bench"]
+    "patterns": ["packages/*", "plugins/*", "tools/*"]
   },
   "duplicates": {
     "minOccurrences": 3

@@ -11,7 +11,7 @@ export default defineConfig({
       '@uiaudit/cli': r('./packages/cli/src/index.ts'),
       '@uiaudit/mcp': r('./packages/mcp/src/index.ts'),
       '@uiaudit/playwright': r('./packages/playwright/src/index.ts'),
-      '@uiaudit/formatters': r('./formatters/src/index.ts'),
+      '@uiaudit/formatters': r('./packages/formatters/src/index.ts'),
       '@uiaudit/plugin-visual': r('./plugins/visual/src/index.ts'),
       '@uiaudit/plugin-interaction': r('./plugins/interaction/src/index.ts'),
       '@uiaudit/plugin-a11y': r('./plugins/a11y/src/index.ts'),
@@ -20,12 +20,7 @@ export default defineConfig({
     },
   },
   test: {
-    include: [
-      'packages/*/test/**/*.test.ts',
-      'plugins/*/test/**/*.test.ts',
-      'formatters/test/**/*.test.ts',
-      'bench/test/**/*.test.ts',
-    ],
+    include: ['packages/*/test/**/*.test.ts', 'plugins/*/test/**/*.test.ts', 'tools/*/test/**/*.test.ts'],
     testTimeout: 60000,
     hookTimeout: 60000,
     pool: 'forks',

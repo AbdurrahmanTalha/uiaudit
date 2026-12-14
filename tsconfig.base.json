@@ -21,7 +21,7 @@
       "@uiaudit/cli": ["packages/cli/src/index.ts"],
       "@uiaudit/mcp": ["packages/mcp/src/index.ts"],
       "@uiaudit/playwright": ["packages/playwright/src/index.ts"],
-      "@uiaudit/formatters": ["formatters/src/index.ts"],
+      "@uiaudit/formatters": ["packages/formatters/src/index.ts"],
       "@uiaudit/plugin-visual": ["plugins/visual/src/index.ts"],
       "@uiaudit/plugin-interaction": ["plugins/interaction/src/index.ts"],
       "@uiaudit/plugin-a11y": ["plugins/a11y/src/index.ts"],

@@ -24,14 +24,14 @@
 |---|---|
 | core engine | `packages/core` |
 | capture + auth + crawl/sitemap sources | `packages/capture` |
-| formatters | `formatters` |
+| formatters | `packages/formatters` |
 | RuleTester | `packages/testing` |
 | visual plugin | `plugins/visual` |
 | interaction + a11y plugins | `plugins/interaction`, `plugins/a11y` |
 | content plugin | `plugins/content` |
 | AI plugin | `plugins/ai` |
 | CLI + MCP + Playwright matcher + Action | `packages/cli`, `packages/mcp`, `packages/playwright`, `packages/action` |
-| bench, docs generator, examples | `bench`, `docs`, `examples` |
+| bench, docs generator, examples | `tools/bench`, `docs`, `examples` |
 
 ## Cross-package exports (the contract)
 

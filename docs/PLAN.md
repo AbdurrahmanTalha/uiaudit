@@ -420,14 +420,15 @@ uiaudit/
     mcp/           MCP server: lets AI agents lint the pages and artifacts they generate
     playwright/    expect(page).toBeConsistent()
     action/        GitHub Action
+    formatters/    stylish, json, sarif, markdown, html, csv, github, junit
   plugins/
     visual/        tokens + component-clusters analyzers, physical rules
     interaction/   state, cursor, nav, page and flow rules
     a11y/          axe-core rules
     content/       text analysis, site-index + concepts + readability analyzers, content rules
     ai/            LLM service (OpenAI, Anthropic, Ollama), AI rules, prompts, cache
-  formatters/      stylish, json, sarif, markdown, html, csv, github, junit
-  bench/           seeded-defect pages + precision/recall scorer
+  tools/
+    bench/         seeded-defect pages + precision/recall scorer (dev only, not published)
   docs/            rule docs generated from rule metadata
 ```
 
@@ -1298,7 +1299,7 @@ site (5 pages)
 9. **The LLM is grounded and has to agree with itself.** No invented issues, and a confidence score on every finding.
 10. **Fixes are concrete.** Visual fixes point to tokens ("use `--space-4`"). Content fixes are ready-to-paste rewrites, exportable for writers.
 11. **It's private and open.** Self-hosted, works with local models, and has no data leaving your machine unless you choose a cloud LLM.
-12. **It's actually tested.** The `bench/` folder recreates the paper's experiment the right way: take clean pages, inject known physical, communicational, conceptual and content faults, and measure how many the tool finds (recall) and how many of its reports are real (precision).
+12. **It's actually tested.** The `tools/bench/` folder recreates the paper's experiment the right way: take clean pages, inject known physical, communicational, conceptual and content faults, and measure how many the tool finds (recall) and how many of its reports are real (precision).
 13. **Later:** an attention-heatmap model from the open UEyes dataset, a browser extension for one-click audits, and a Penpot plugin that reuses the same rules on design files.
 
 ---

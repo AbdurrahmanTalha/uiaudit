@@ -4,4 +4,4 @@ dist
 *.tsbuildinfo
 coverage
 .fallow/
-bench/.bench-cases/
+tools/bench/.bench-cases/

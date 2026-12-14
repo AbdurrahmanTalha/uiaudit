@@ -13,8 +13,8 @@
       "!**/node_modules",
       "!**/.uiaudit",
       "!**/.fallow",
-      "!bench/.bench-cases",
-      "!bench/results",
+      "!tools/bench/.bench-cases",
+      "!tools/bench/results",
       "!**/*.md"
     ]
   },
