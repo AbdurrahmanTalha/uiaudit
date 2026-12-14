@@ -42,10 +42,6 @@ export interface ICaptureConfig {
   states?: boolean;
 }
 
-export interface IAiConfig {
-  severityCeiling?: 'error' | 'warning' | 'info';
-}
-
 export interface IUiauditConfig {
   context?: string;
   baseUrl?: string;
@@ -61,6 +57,5 @@ export interface IUiauditConfig {
   baseline?: string;
   cacheDir?: string;
   maxWarnings?: number;
-  ai?: IAiConfig;
   capture?: ICaptureConfig;
 }

@@ -72,7 +72,6 @@ export const uiauditConfigSchema = z
     baseline: z.string().optional(),
     cacheDir: z.string().optional(),
     maxWarnings: z.number().int().min(0).optional(),
-    ai: z.object({ severityCeiling: z.enum(['error', 'warning', 'info']).optional() }).optional(),
     capture: z
       .object({
         concurrency: z.number().int().positive().optional(),

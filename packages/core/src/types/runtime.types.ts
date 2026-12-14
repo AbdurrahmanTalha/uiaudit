@@ -1,8 +1,7 @@
 import type { IAnalyzerOutcome } from './analyzer.types';
 import type { TProductContext } from './context.types';
 import type { ILintOptions } from './engine.types';
-import type { IIssue, IIssueInput, TIssueSource } from './issue.types';
-import type { ILlmService } from './llm.types';
+import type { IIssue, IIssueInput } from './issue.types';
 import type { TSeverity } from './node.types';
 import type { IPluginDefinition, IRuleDefinition, TVisitorFn } from './plugin.types';
 import type { IResolvedRule, IResolvedRuleSet } from './resolve.types';
@@ -45,7 +44,6 @@ export interface IRequirementEnv {
   context: boolean;
   flows: boolean;
   states: boolean;
-  llm: boolean;
   analyzers: ReadonlySet<string>;
 }
 
@@ -84,7 +82,6 @@ export interface IIssueIdentity {
   category: string;
   severity: TSeverity;
   why: string;
-  source: TIssueSource;
 }
 
 export interface IFingerprintInput {
@@ -99,7 +96,6 @@ export interface IFingerprintInput {
 export interface ITraversalEnv {
   session: IAuditSession;
   analyses: IAnalyzerOutcome;
-  llm?: ILlmService;
   sink: IIssueSink;
   coreRules: ICoreRuleIssuer;
 }

@@ -1,5 +1,5 @@
-import type { IPageSnapshot, IResolvedRule, IRuleInstance, TSeverity } from '../types/index';
-import { matchesPagePatterns, mildestSeverity } from '../utils/index';
+import type { IPageSnapshot, IResolvedRule, IRuleInstance } from '../types/index';
+import { matchesPagePatterns } from '../utils/index';
 
 export const governingVariantIndex = (resolved: IResolvedRule, pageId: string, url: string): number => {
   for (let index = resolved.variants.length - 1; index > 0; index--) {
@@ -14,10 +14,7 @@ export const governingVariantIndex = (resolved: IResolvedRule, pageId: string, u
 export const isInstanceActiveOn = (instance: IRuleInstance, page: IPageSnapshot): boolean =>
   governingVariantIndex(instance.resolved, page.pageId, page.url) === instance.variantIndex;
 
-const effectiveSeverity = (resolved: IResolvedRule, level: TSeverity, aiCeiling: TSeverity): TSeverity =>
-  resolved.rule.meta.ai ? mildestSeverity(level, aiCeiling) : level;
-
-export const createRuleInstances = (rules: IResolvedRule[], aiCeiling: TSeverity): IRuleInstance[] =>
+export const createRuleInstances = (rules: IResolvedRule[]): IRuleInstance[] =>
   rules.flatMap((resolved) =>
     resolved.variants.flatMap((variant, variantIndex): IRuleInstance[] =>
       variant.level === 'off'
@@ -29,7 +26,7 @@ export const createRuleInstances = (rules: IResolvedRule[], aiCeiling: TSeverity
               plugin: resolved.plugin,
               resolved,
               variantIndex,
-              severity: effectiveSeverity(resolved, variant.level, aiCeiling),
+              severity: variant.level,
               options: variant.options,
             },
           ],

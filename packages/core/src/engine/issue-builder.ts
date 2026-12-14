@@ -65,8 +65,6 @@ const buildLocation = (
   return snapshot?.file ? { ...location, file: snapshot.file } : location;
 };
 
-const clampConfidence = (value: number | undefined): number => Math.min(1, Math.max(0, value ?? 1));
-
 const anchorTexts = (nodes: IUINode[], texts: ITextUnit[]): string[] =>
   texts.length > 0 ? texts.map((text) => text.text) : nodes.map((node) => node.text);
 
@@ -100,8 +98,6 @@ export const buildIssue = (input: IIssueInput, identity: IIssueIdentity, env: II
     message: input.message,
     why: input.why ?? identity.why,
     location: buildLocation(input, pages, nodes, snapshot),
-    source: identity.source,
-    confidence: clampConfidence(input.confidence),
     fingerprint,
     ...optionalFields(input, env),
   };

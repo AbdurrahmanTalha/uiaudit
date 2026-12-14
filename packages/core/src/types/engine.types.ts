@@ -54,7 +54,6 @@ export interface ILintOptions {
   snapshots?: IPreCapturedSnapshots;
   onlyRules?: string[];
   onlyPlugins?: string[];
-  ai?: boolean;
   baselinePath?: string | false;
   outDir?: string;
   log?: (msg: string) => void;

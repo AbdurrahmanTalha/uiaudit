@@ -25,7 +25,7 @@ export const createCoreRuleIssuer = (rules: readonly IResolvedRule[]): ICoreRule
         return null;
       }
       const meta = resolved.rule.meta;
-      return buildIssue(input, { ruleId, category: meta.category, severity, why: meta.docs.why, source: 'rule' }, env);
+      return buildIssue(input, { ruleId, category: meta.category, severity, why: meta.docs.why }, env);
     },
   };
 };

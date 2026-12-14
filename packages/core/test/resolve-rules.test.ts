@@ -1,5 +1,4 @@
 import { describe, expect, it } from 'vitest';
-import type { ILlmService } from '../src/index';
 import { coreSourcesPlugin, parseRuleSetting, presetKey, resolveRules } from '../src/index';
 import { makePlugin, optionsRule, reportEveryNodeRule } from './helpers/index';
 
@@ -17,14 +16,6 @@ const testPlugin = makePlugin({
   rules: [optionsRule],
   presets: { recommended: { rules: { 'test/with-options': 'info' } } },
 });
-const fakeLlm = { provider: 'fake', model: 'x' } as unknown as ILlmService;
-const aiPlugin = makePlugin({
-  name: 'ai',
-  rules: [reportEveryNodeRule('ai/review', { ai: true })],
-  presets: { recommended: { rules: { 'ai/review': 'error' } } },
-  llm: fakeLlm,
-});
-
 const levels = (set: ReturnType<typeof resolveRules>): Record<string, string> =>
   Object.fromEntries(set.rules.map((rule) => [rule.rule.meta.id, rule.variants[0]?.level ?? '']));
 
@@ -44,10 +35,9 @@ describe('resolveRules', () => {
     expect(levels(set)).toEqual({ 'color/b': 'warning', 'spacing/c': 'warning' });
   });
 
-  it('enables every recommended preset in zero-config mode, without AI rules', () => {
-    const set = resolveRules({}, [visual, testPlugin, aiPlugin, coreSourcesPlugin]);
+  it('enables every recommended preset in zero-config mode', () => {
+    const set = resolveRules({}, [visual, testPlugin, coreSourcesPlugin]);
     expect(levels(set)).toMatchObject({ 'color/a': 'error', 'spacing/c': 'warning', 'test/with-options': 'info' });
-    expect(levels(set)['ai/review']).toBeUndefined();
     expect(levels(set)['core/rule-error']).toBe('error');
   });
 
@@ -87,16 +77,6 @@ describe('resolveRules', () => {
       onlyPlugins: ['test'],
     });
     expect(Object.keys(levels(plugins))).toEqual(['test/with-options']);
-  });
-
-  it('runs AI rules only when AI is enabled and an LLM exists', () => {
-    const config = { extends: ['ai/recommended'] };
-    expect(levels(resolveRules(config, [aiPlugin], { ai: true }))['ai/review']).toBe('error');
-    const disabled = resolveRules(config, [aiPlugin], { ai: false });
-    expect(disabled.rules).toHaveLength(0);
-    expect(disabled.notices[0]).toMatch(/AI rule/);
-    const noLlm = makePlugin({ name: 'ai', rules: aiPlugin.rules ?? [], presets: aiPlugin.presets ?? {} });
-    expect(resolveRules(config, [noLlm], { ai: true }).notices.join(' ')).toMatch(/no loaded plugin provides an LLM/);
   });
 
   it('creates override variants per page glob', () => {

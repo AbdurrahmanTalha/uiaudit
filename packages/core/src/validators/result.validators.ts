@@ -41,8 +41,6 @@ export const issueSchema = z.object({
   fix: fixSchema.optional(),
   rewrite: rewriteSchema.optional(),
   flow: z.string().optional(),
-  source: z.enum(['rule', 'ai']),
-  confidence: z.number().min(0).max(1),
   fingerprint: z.string(),
   data: z.record(z.unknown()).optional(),
 });

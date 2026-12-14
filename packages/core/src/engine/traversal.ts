@@ -1,4 +1,4 @@
-import { AI_RULE_CONCURRENCY, RULE_ERROR_RULE_ID } from '../constants/index';
+import { RULE_ERROR_RULE_ID } from '../constants/index';
 import type {
   IFlowRun,
   IIssueBuildEnv,
@@ -10,7 +10,7 @@ import type {
   ITraversalEnv,
   TVisitorTarget,
 } from '../types/index';
-import { errorMessage, mildestSeverity, runWithConcurrency } from '../utils/index';
+import { errorMessage, mildestSeverity } from '../utils/index';
 import { governingVariantIndex, isInstanceActiveOn } from './instances';
 import { buildIssue, primarySnapshot } from './issue-builder';
 import { selectorFiltersMatch } from './selector-keys';
@@ -51,7 +51,6 @@ const reportFrom = (runner: IRuleRunner, env: ITraversalEnv, input: IIssueInput)
     category: meta.category,
     severity,
     why: meta.docs.why,
-    source: meta.ai ? ('ai' as const) : ('rule' as const),
   };
   const buildEnv = buildEnvFor(runner, env);
   const issue = buildIssue(input, identity, buildEnv);
@@ -73,7 +72,6 @@ const readAnalysis = (env: ITraversalEnv, id: string): unknown => {
 
 const ruleContext = (runner: IRuleRunner, env: ITraversalEnv): IRuleContext<unknown> => {
   const { instance } = runner;
-  const wantsLlm = instance.rule.meta.ai || instance.rule.meta.requires?.includes('llm');
   return {
     ruleId: instance.ruleId,
     options: instance.options,
@@ -83,7 +81,6 @@ const ruleContext = (runner: IRuleRunner, env: ITraversalEnv): IRuleContext<unkn
     analysis: <T>(id: string) => readAnalysis(env, id) as T,
     report: (input) => reportFrom(runner, env, input),
     currentPage: () => runner.currentPage,
-    ...(wantsLlm && env.llm ? { llm: env.llm } : {}),
   };
 };
 
@@ -181,23 +178,13 @@ export const traverse = async (runners: IRuleRunner[], env: ITraversalEnv): Prom
   await finishSite(runners, env);
 };
 
-const runAiInstance = async (instance: IRuleInstance, env: ITraversalEnv): Promise<void> => {
-  const runner = await startRuleRunner(instance, env);
-  if (!runner.failed) {
-    await traverse([runner], env);
-  }
-};
-
 export const runRuleInstances = async (instances: IRuleInstance[], env: ITraversalEnv): Promise<void> => {
-  const deterministic = instances.filter((instance) => !instance.rule.meta.ai);
   const runners: IRuleRunner[] = [];
-  for (const instance of deterministic) {
+  for (const instance of instances) {
     runners.push(await startRuleRunner(instance, env));
   }
   await traverse(
     runners.filter((runner) => !runner.failed),
     env,
   );
-  const aiInstances = instances.filter((instance) => instance.rule.meta.ai);
-  await runWithConcurrency(aiInstances, AI_RULE_CONCURRENCY, (instance) => runAiInstance(instance, env));
 };

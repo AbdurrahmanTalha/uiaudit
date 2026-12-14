@@ -83,8 +83,6 @@ const fixIssue = (file: string, patch: IFixPatch): IIssue => ({
     file,
   },
   fix: { kind: 'html', text: 'fix', patch },
-  source: 'rule',
-  confidence: 1,
   fingerprint: 'f',
 });
 

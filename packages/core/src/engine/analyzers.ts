@@ -8,7 +8,6 @@ import type {
   IAnalyzerRunOptions,
   IAuditSession,
   ICacheLookup,
-  ILlmService,
   IPluginDefinition,
   IResolvedRule,
   TProductContext,
@@ -124,9 +123,8 @@ const computeAnalyzer = async (
   session: IAuditSession,
   results: Record<string, unknown>,
   settings: Record<string, unknown>,
-  llm: ILlmService | undefined,
 ): Promise<unknown> => {
-  const context = { context: session.context as TProductContext | null, settings, ...(llm ? { llm } : {}) };
+  const context = { context: session.context as TProductContext | null, settings };
   return analyzer.run(session, dependencyResults(analyzer, results), context);
 };
 
@@ -147,7 +145,6 @@ const runOneAnalyzer = async (
   analyzer: IAnalyzerDefinition<unknown>,
   session: IAuditSession,
   outcome: IAnalyzerOutcome,
-  llm: ILlmService | undefined,
   options: IAnalyzerRunOptions,
 ): Promise<void> => {
   const failedDependency = (analyzer.dependsOn ?? []).find((id) => outcome.failures[id]);
@@ -165,7 +162,7 @@ const runOneAnalyzer = async (
     return;
   }
   try {
-    const value = await computeAnalyzer(analyzer, session, outcome.results, settings, llm);
+    const value = await computeAnalyzer(analyzer, session, outcome.results, settings);
     outcome.results[analyzer.id] = value;
     rememberInMemory(key, value);
     await writeDisk(options.cacheDir, key, value);
@@ -177,12 +174,11 @@ const runOneAnalyzer = async (
 export const runAnalyzers = async (
   session: IAuditSession,
   ordered: readonly IAnalyzerDefinition<unknown>[],
-  llm: ILlmService | undefined,
   options: IAnalyzerRunOptions = {},
 ): Promise<IAnalyzerOutcome> => {
   const outcome: IAnalyzerOutcome = { results: {}, failures: {} };
   for (const analyzer of ordered) {
-    await runOneAnalyzer(analyzer, session, outcome, llm, options);
+    await runOneAnalyzer(analyzer, session, outcome, options);
   }
   return outcome;
 };

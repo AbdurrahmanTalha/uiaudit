@@ -1,4 +1,3 @@
-import type { ILlmService } from './llm.types';
 import type { TSeverity } from './node.types';
 import type { IPluginDefinition, IRuleDefinition } from './plugin.types';
 
@@ -22,7 +21,6 @@ export interface IResolvedRule {
 }
 
 export interface IResolveRulesOptions {
-  ai?: boolean;
   onlyRules?: string[];
   onlyPlugins?: string[];
 }
@@ -30,8 +28,6 @@ export interface IResolveRulesOptions {
 export interface IResolvedRuleSet {
   rules: IResolvedRule[];
   notices: string[];
-  aiEnabled: boolean;
-  llm?: ILlmService;
 }
 
 export interface IRuleEntry {

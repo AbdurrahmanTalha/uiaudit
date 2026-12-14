@@ -1,7 +1,7 @@
 import { resolve } from 'node:path';
 import { applyBaseline, loadBaseline } from '../baseline/index';
 import { loadContext } from '../config/index';
-import { AUTH_EXPIRED_RULE_ID, CORE_PLUGIN_NAME, CORE_VERSION, DEFAULT_AI_SEVERITY_CEILING } from '../constants/index';
+import { AUTH_EXPIRED_RULE_ID, CORE_PLUGIN_NAME, CORE_VERSION } from '../constants/index';
 import { createSession } from '../session/index';
 import { coreSourcesPlugin } from '../sources/index';
 import { applySuppressions } from '../suppressions/index';
@@ -47,7 +47,6 @@ const prepareRun = async (options: ILintOptions): Promise<IPreparedRun> => {
   const registry = buildPluginRegistry(withCorePlugin(options.config.plugins ?? []));
   const context = await resolveContextFor(options);
   const ruleSet = resolveRegistryRules(options.config, registry, {
-    ...(options.ai !== undefined ? { ai: options.ai } : {}),
     ...(options.onlyRules ? { onlyRules: options.onlyRules } : {}),
     ...(options.onlyPlugins ? { onlyPlugins: options.onlyPlugins } : {}),
   });
@@ -81,20 +80,18 @@ const executeRules = async (
     context: context !== null,
     flows: capture.flows.length > 0,
     states: hasInteractionStates(capture.pages),
-    llm: ruleSet.aiEnabled && ruleSet.llm !== undefined,
     analyzers: new Set(available.keys()),
   });
   const ordered = orderAnalyzers(analyzersUsedBy(runnable.rules), available);
   const config = options.config;
-  const analyses = await runAnalyzers(session, ordered, ruleSet.aiEnabled ? ruleSet.llm : undefined, {
+  const analyses = await runAnalyzers(session, ordered, {
     ...(config.cacheDir ? { cacheDir: resolve(options.cwd, config.cacheDir) } : {}),
     ...(config.settings ? { settings: config.settings } : {}),
   });
-  const instances = createRuleInstances(runnable.rules, config.ai?.severityCeiling ?? DEFAULT_AI_SEVERITY_CEILING);
+  const instances = createRuleInstances(runnable.rules);
   const coreRules = createCoreRuleIssuer(runnable.rules);
   const sink = createIssueSink();
-  const llm = ruleSet.aiEnabled ? ruleSet.llm : undefined;
-  await runRuleInstances(instances, { session, analyses, sink, coreRules, ...(llm ? { llm } : {}) });
+  await runRuleInstances(instances, { session, analyses, sink, coreRules });
   return { session, instances, issues: sink.issues(), coreRules, notices: runnable.notices };
 };
 
@@ -113,7 +110,7 @@ const captureNotices = (errors: ICaptureError[]): string[] =>
 
 const authExpiredRun = (prepared: IPreparedRun, errors: ICaptureError[]): IEngineRun => {
   const session = createSession([], [], prepared.context);
-  const instances = createRuleInstances(prepared.ruleSet.rules, DEFAULT_AI_SEVERITY_CEILING);
+  const instances = createRuleInstances(prepared.ruleSet.rules);
   const coreRules = createCoreRuleIssuer(prepared.ruleSet.rules);
   const issues = errors
     .map((error) =>

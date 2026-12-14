@@ -75,8 +75,6 @@ describe('visitor dispatch', () => {
       category: 'physical',
       severity: 'error',
       why: 'test/report matters',
-      source: 'rule',
-      confidence: 1,
       location: {
         pageId: 'home',
         url: 'http://localhost/home',
@@ -111,20 +109,6 @@ describe('visitor dispatch', () => {
       ['pay', 'error'],
       ['home', 'warning'],
     ]);
-  });
-
-  it('caps AI rule severity and marks the source', async () => {
-    const llm = { provider: 'fake', model: 'm', structured: async () => ({}), complete: async () => '' } as never;
-    const rule = makeRule('ai/check', (ctx) => ({ page: () => ctx.report({ message: 'ai says', confidence: 0.6 }) }), {
-      ai: true,
-      scope: 'page',
-    });
-    const config: IUiauditConfig = {
-      plugins: [makePlugin({ name: 'ai', rules: [rule], llm })],
-      rules: { 'ai/check': 'error' },
-    };
-    const { result } = await lint({ cwd: process.cwd(), config, ai: true, snapshots: { pages: [page] } });
-    expect(result.issues[0]).toMatchObject({ severity: 'warning', source: 'ai', confidence: 0.6 });
   });
 
   it('skips rules with unmet requirements with one notice', async () => {

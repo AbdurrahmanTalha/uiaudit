@@ -19,8 +19,6 @@ const issue = (severity: IIssue['severity'], pageId: string, y: number, ruleId =
     selectors: [],
     boxes: [{ x: 0, y, w: 1, h: 1 }],
   },
-  source: 'rule',
-  confidence: 1,
   fingerprint: `${severity}${pageId}${y}`,
 });
 
