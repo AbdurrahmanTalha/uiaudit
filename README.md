@@ -10,7 +10,7 @@ A linter for rendered interfaces (HTML files and live sites). It checks visual c
 | `packages/capture`    | Opens pages in Playwright and records elements, styles, text, hover/focus states, screenshots and flows, including logged-in pages. |
 | `packages/testing`    | `RuleTester`, for testing rules against real HTML in a headless browser.                                                            |
 | `packages/cli`        | The `uiaudit` command.                                                                                                              |
-| `packages/formatters` | Output formats: terminal, JSON, SARIF, Markdown, HTML report, CSV, GitHub annotations and JUnit.                                    |
+| `packages/formatters` | Output formats: terminal, JSON, Markdown, HTML report and GitHub annotations.                                                       |
 | `packages/mcp`        | An MCP server, so AI agents can lint the pages they generate.                                                                       |
 | `packages/playwright` | A Playwright matcher, `expect(page).toBeConsistent()`.                                                                              |
 | `packages/action`     | A GitHub Action that lints preview deploys and comments on PRs.                                                                     |
