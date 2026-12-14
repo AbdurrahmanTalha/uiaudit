@@ -16,15 +16,21 @@ import { describeZodError, UiauditConfigError } from '../utils/index';
 import { buildPluginRegistry } from './plugin-registry';
 import { mergeRuleSetting, parseRuleSetting, presetKey, splitPresetKey } from './rule-setting';
 
-const isZeroConfig = (config: IUiauditConfig): boolean =>
+const throwUnknownRule = (ruleId: string, where: string): never => {
+  throw new UiauditConfigError(
+    `Unknown rule '${ruleId}' in ${where}. Check the spelling, or load the plugin that provides it.`,
+  );
+};
+
+const hasNoRuleConfig = (config: IUiauditConfig): boolean =>
   (config.extends ?? []).length === 0 && Object.keys(config.rules ?? {}).length === 0;
 
-const recommendedPresetKeys = (plugins: IPluginDefinition[]): string[] =>
+const getRecommendedPresets = (plugins: IPluginDefinition[]): string[] =>
   plugins
     .filter((plugin) => plugin.presets?.[ZERO_CONFIG_PRESET])
     .map((plugin) => presetKey(plugin.name, ZERO_CONFIG_PRESET));
 
-const findPreset = (registry: IPluginRegistry, key: string): Record<string, TRuleSetting> => {
+const getPresetRules = (registry: IPluginRegistry, key: string): Record<string, TRuleSetting> => {
   const { pluginName, presetName } = splitPresetKey(key);
   const plugin = registry.plugins.find((candidate) => candidate.name === pluginName);
 
@@ -41,46 +47,38 @@ const findPreset = (registry: IPluginRegistry, key: string): Record<string, TRul
   return preset.rules;
 };
 
-const applySettings = (
-  target: TRuleSettingMap,
-  settings: Record<string, TRuleSetting>,
+const addRuleSettings = (
+  settings: TRuleSettingMap,
+  rules: Record<string, TRuleSetting>,
   registry: IPluginRegistry,
-  onUnknown: (ruleId: string) => void,
+  onUnknownRule: (ruleId: string) => void,
 ): void => {
-  for (const [ruleId, setting] of Object.entries(settings)) {
+  for (const [ruleId, setting] of Object.entries(rules)) {
     if (!registry.rules.has(ruleId)) {
-      onUnknown(ruleId);
+      onUnknownRule(ruleId);
       continue;
     }
 
-    target.set(ruleId, mergeRuleSetting(target.get(ruleId), parseRuleSetting(setting)));
+    settings.set(ruleId, mergeRuleSetting(settings.get(ruleId), parseRuleSetting(setting)));
   }
 };
 
-const failUnknownRule =
-  (where: string) =>
-  (ruleId: string): never => {
-    throw new UiauditConfigError(
-      `Unknown rule '${ruleId}' in ${where}. Check the spelling, or load the plugin that provides it.`,
-    );
-  };
-
-const baseSettings = (config: IUiauditConfig, registry: IPluginRegistry, notices: string[]): TRuleSettingMap => {
+const collectRuleSettings = (config: IUiauditConfig, registry: IPluginRegistry, notices: string[]): TRuleSettingMap => {
   const settings: TRuleSettingMap = new Map();
-  const presetKeys = isZeroConfig(config) ? recommendedPresetKeys(registry.plugins) : (config.extends ?? []);
+  const presets = hasNoRuleConfig(config) ? getRecommendedPresets(registry.plugins) : (config.extends ?? []);
 
-  for (const key of presetKeys) {
-    applySettings(settings, findPreset(registry, key), registry, (ruleId) =>
-      notices.push(`Preset '${key}' mentions unknown rule '${ruleId}'; ignoring it.`),
+  for (const preset of presets) {
+    addRuleSettings(settings, getPresetRules(registry, preset), registry, (ruleId) =>
+      notices.push(`Preset '${preset}' mentions unknown rule '${ruleId}'; ignoring it.`),
     );
   }
 
-  applySettings(settings, config.rules ?? {}, registry, failUnknownRule('config.rules'));
+  addRuleSettings(settings, config.rules ?? {}, registry, (ruleId) => throwUnknownRule(ruleId, 'config.rules'));
 
   return settings;
 };
 
-const enableCoreRules = (settings: TRuleSettingMap, registry: IPluginRegistry): void => {
+const turnOnCoreRules = (settings: TRuleSettingMap, registry: IPluginRegistry): void => {
   for (const ruleId of CORE_RULE_IDS) {
     const entry = registry.rules.get(ruleId);
 
@@ -90,13 +88,9 @@ const enableCoreRules = (settings: TRuleSettingMap, registry: IPluginRegistry): 
   }
 };
 
-const restrictToOnlyRules = (
-  settings: TRuleSettingMap,
-  registry: IPluginRegistry,
-  onlyRules: readonly string[],
-): void => {
+const keepOnlyRules = (settings: TRuleSettingMap, registry: IPluginRegistry, onlyRules: readonly string[]): void => {
   for (const ruleId of onlyRules) {
-    const entry = registry.rules.get(ruleId) ?? failUnknownRule('the rule filter')(ruleId);
+    const entry = registry.rules.get(ruleId) ?? throwUnknownRule(ruleId, 'the rule filter');
     const current = settings.get(ruleId);
 
     if (!current || current.level === 'off') {
@@ -111,7 +105,17 @@ const restrictToOnlyRules = (
   }
 };
 
-const validateOptions = (entry: IRuleEntry, options: Record<string, unknown> | undefined): unknown => {
+const checkOverrideRulesExist = (config: IUiauditConfig, registry: IPluginRegistry): void => {
+  for (const override of config.overrides ?? []) {
+    for (const ruleId of Object.keys(override.rules)) {
+      if (!registry.rules.has(ruleId)) {
+        throwUnknownRule(ruleId, 'config.overrides');
+      }
+    }
+  }
+};
+
+const parseRuleOptions = (entry: IRuleEntry, options: Record<string, unknown> | undefined): unknown => {
   const schema = entry.rule.meta.options;
 
   if (!schema) {
@@ -127,87 +131,72 @@ const validateOptions = (entry: IRuleEntry, options: Record<string, unknown> | u
   return parsed.data;
 };
 
-const toVariant = (entry: IRuleEntry, setting: IParsedRuleSetting, pages: string[] | null): IRuleVariant => ({
+const createVariant = (entry: IRuleEntry, setting: IParsedRuleSetting, pages: string[] | null): IRuleVariant => ({
   level: setting.level,
-  options: validateOptions(entry, setting.options),
+  options: parseRuleOptions(entry, setting.options),
   pages,
 });
 
-const overrideVariants = (
+const getOverrideVariants = (
   config: IUiauditConfig,
-  registry: IPluginRegistry,
-  ruleId: string,
-  base: IParsedRuleSetting | undefined,
-): IRuleVariant[] => {
-  const entry = registry.rules.get(ruleId) as IRuleEntry;
-  return (config.overrides ?? []).flatMap((override) => {
-    const setting = override.rules[ruleId];
+  entry: IRuleEntry,
+  baseSetting: IParsedRuleSetting | undefined,
+): IRuleVariant[] =>
+  (config.overrides ?? []).flatMap((override) => {
+    const setting = override.rules[entry.rule.meta.id];
 
     if (setting === undefined) {
       return [];
     }
 
-    return [toVariant(entry, mergeRuleSetting(base, parseRuleSetting(setting)), override.pages)];
+    return [createVariant(entry, mergeRuleSetting(baseSetting, parseRuleSetting(setting)), override.pages)];
   });
+
+const getConfiguredRuleIds = (config: IUiauditConfig, settings: TRuleSettingMap, hasOnlyRules: boolean): string[] => {
+  const overrideRuleIds = hasOnlyRules
+    ? []
+    : (config.overrides ?? []).flatMap((override) => Object.keys(override.rules));
+
+  return [...new Set([...settings.keys(), ...overrideRuleIds])];
 };
 
-const validateOverrideRuleIds = (config: IUiauditConfig, registry: IPluginRegistry): void => {
-  for (const override of config.overrides ?? []) {
-    for (const ruleId of Object.keys(override.rules)) {
-      if (!registry.rules.has(ruleId)) {
-        failUnknownRule('config.overrides')(ruleId);
-      }
-    }
-  }
-};
-
-const candidateRuleIds = (config: IUiauditConfig, settings: TRuleSettingMap, hasOnlyRules: boolean): string[] => {
-  const fromOverrides = hasOnlyRules ? [] : (config.overrides ?? []).flatMap((override) => Object.keys(override.rules));
-
-  return [...new Set([...settings.keys(), ...fromOverrides])];
-};
-
-const resolveOne = (
+const resolveRule = (
   config: IUiauditConfig,
-  registry: IPluginRegistry,
-  ruleId: string,
-  base: IParsedRuleSetting | undefined,
-): IResolvedRule => {
-  const entry = registry.rules.get(ruleId) as IRuleEntry;
-  const baseVariant = toVariant(entry, base ?? { level: 'off' }, null);
+  entry: IRuleEntry,
+  setting: IParsedRuleSetting | undefined,
+): IResolvedRule => ({
+  rule: entry.rule,
+  plugin: entry.plugin,
+  variants: [createVariant(entry, setting ?? { level: 'off' }, null), ...getOverrideVariants(config, entry, setting)],
+});
 
-  return {
-    rule: entry.rule,
-    plugin: entry.plugin,
-    variants: [baseVariant, ...overrideVariants(config, registry, ruleId, base)],
-  };
-};
+const isTurnedOn = (resolved: IResolvedRule): boolean => resolved.variants.some((variant) => variant.level !== 'off');
 
-const isEnabledSomewhere = (resolved: IResolvedRule): boolean =>
-  resolved.variants.some((variant) => variant.level !== 'off');
-
-const keepCoreOrPlugin = (resolved: IResolvedRule, onlyPlugins?: readonly string[]): boolean =>
+const isFromAllowedPlugin = (resolved: IResolvedRule, onlyPlugins?: readonly string[]): boolean =>
   !onlyPlugins || CORE_RULE_IDS.includes(resolved.rule.meta.id) || onlyPlugins.includes(resolved.plugin.name);
 
-export const resolveRegistryRules = (
+export const resolveRulesFromRegistry = (
   config: IUiauditConfig,
   registry: IPluginRegistry,
   options: IResolveRulesOptions = {},
 ): IResolvedRuleSet => {
   const notices: string[] = [];
-  validateOverrideRuleIds(config, registry);
+  const hasOnlyRules = Boolean(options.onlyRules?.length);
 
-  const settings = baseSettings(config, registry, notices);
-  enableCoreRules(settings, registry);
+  checkOverrideRulesExist(config, registry);
 
-  if (options.onlyRules && options.onlyRules.length > 0) {
-    restrictToOnlyRules(settings, registry, options.onlyRules);
+  const settings = collectRuleSettings(config, registry, notices);
+
+  turnOnCoreRules(settings, registry);
+
+  if (hasOnlyRules) {
+    keepOnlyRules(settings, registry, options.onlyRules ?? []);
   }
 
-  const rules = candidateRuleIds(config, settings, Boolean(options.onlyRules?.length))
-    .map((ruleId) => resolveOne(config, registry, ruleId, settings.get(ruleId)))
-    .filter(isEnabledSomewhere)
-    .filter((rule) => keepCoreOrPlugin(rule, options.onlyPlugins));
+  const rules = getConfiguredRuleIds(config, settings, hasOnlyRules)
+    .map((ruleId) => resolveRule(config, registry.rules.get(ruleId) as IRuleEntry, settings.get(ruleId)))
+    .filter(isTurnedOn)
+    .filter((rule) => isFromAllowedPlugin(rule, options.onlyPlugins));
 
   return { rules, notices };
 };
@@ -216,4 +205,4 @@ export const resolveRules = (
   config: IUiauditConfig,
   plugins: readonly IPluginDefinition[],
   options: IResolveRulesOptions = {},
-): IResolvedRuleSet => resolveRegistryRules(config, buildPluginRegistry(plugins), options);
+): IResolvedRuleSet => resolveRulesFromRegistry(config, buildPluginRegistry(plugins), options);

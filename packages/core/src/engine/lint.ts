@@ -26,7 +26,7 @@ import { createRuleInstances, isInstanceActiveOn } from './instances';
 import { createIssueSink } from './issue-sink';
 import { buildPluginRegistry } from './plugin-registry';
 import { filterRunnableRules } from './requirements';
-import { resolveRegistryRules } from './resolve-rules';
+import { resolveRulesFromRegistry } from './resolve-rules';
 import { buildLintResult } from './result';
 import { obtainSnapshots } from './snapshots';
 import { sortIssues } from './sort-issues';
@@ -46,7 +46,7 @@ const prepareRun = async (options: ILintOptions): Promise<IPreparedRun> => {
   const startedAt = Date.now();
   const registry = buildPluginRegistry(withCorePlugin(options.config.plugins ?? []));
   const context = await resolveContextFor(options);
-  const ruleSet = resolveRegistryRules(options.config, registry, {
+  const ruleSet = resolveRulesFromRegistry(options.config, registry, {
     ...(options.onlyRules ? { onlyRules: options.onlyRules } : {}),
     ...(options.onlyPlugins ? { onlyPlugins: options.onlyPlugins } : {}),
   });
