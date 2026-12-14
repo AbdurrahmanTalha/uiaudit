@@ -1,8 +1,8 @@
 import { mkdir, writeFile } from 'node:fs/promises';
 import { join, resolve } from 'node:path';
-import { defineFormatter, type IBox, type IIssue, type ILintResult, type IFormatterContext } from '@uiaudit/core';
+import { defineFormatter, type IBox, type IFormatterContext, type IIssue, type ILintResult } from '@uiaudit/core';
 import { HTML_REPORT_FILENAME, HTML_REPORT_STYLES, HTML_SEVERITY_COLORS } from '../constants/index';
-import type { IEmbeddedImage, IIssueGroup, IImageSize } from '../types/index';
+import type { IEmbeddedImage, IImageSize, IIssueGroup } from '../types/index';
 import {
   embedImage,
   escapeHtml,
@@ -14,7 +14,8 @@ import {
   runFacts,
 } from '../utils/index';
 
-const severityStyle = (issue: IIssue): string => `--sev: ${HTML_SEVERITY_COLORS[issue.severity] ?? HTML_SEVERITY_COLORS.info}`;
+const severityStyle = (issue: IIssue): string =>
+  `--sev: ${HTML_SEVERITY_COLORS[issue.severity] ?? HTML_SEVERITY_COLORS.info}`;
 
 const percent = (value: number, total: number): string => `${((value / total) * 100).toFixed(4)}%`;
 
@@ -32,7 +33,9 @@ const issueBoxes = (issue: IIssue, number: number, size: IImageSize | null): str
   );
 
 const screenshotFigure = (image: IEmbeddedImage | null, issues: IIssue[]): string => {
-  if (!image) return '';
+  if (!image) {
+    return '';
+  }
   const boxes = issues.flatMap((issue, index) => issueBoxes(issue, index + 1, image.size));
   const sizing = image.size ? '' : ' fixed';
   return `<div class="shot${sizing}"><img src="${image.dataUri}" alt="Screenshot">${boxes.join('')}</div>`;

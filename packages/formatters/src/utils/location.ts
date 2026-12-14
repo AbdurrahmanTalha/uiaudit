@@ -2,7 +2,7 @@ import type { IIssue, ILintResult, ILintResultPage } from '@uiaudit/core';
 import { relativeToCwd } from './paths';
 
 export const findPage = (result: ILintResult, pageId: string | null): ILintResultPage | null =>
-  pageId === null ? null : result.pages.find((page) => page.pageId === pageId) ?? null;
+  pageId === null ? null : (result.pages.find((page) => page.pageId === pageId) ?? null);
 
 export const isSiteIssue = (issue: IIssue): boolean => issue.location.pageId === null;
 
@@ -24,8 +24,12 @@ export const pageLabel = (page: ILintResultPage, cwd: string): string => `${page
 
 export const issuePageLabel = (issue: IIssue, result: ILintResult, cwd: string): string => {
   const page = findPage(result, issue.location.pageId);
-  if (page) return pageLabel(page, cwd);
+  if (page) {
+    return pageLabel(page, cwd);
+  }
   const target = issueTarget(issue, result, cwd);
-  if (!target) return `site (${issue.location.pages.length} pages)`;
+  if (!target) {
+    return `site (${issue.location.pages.length} pages)`;
+  }
   return issue.location.viewport ? `${target} (${issue.location.viewport})` : target;
 };

@@ -3,18 +3,10 @@ import {
   CSV_NEEDS_QUOTES_PATTERN,
   GITHUB_DATA_ESCAPES,
   GITHUB_PROPERTY_ESCAPES,
+  HTML_ENTITIES,
+  INVALID_XML_CHARS,
 } from '../constants/index';
 import type { TCsvCell } from '../types/index';
-
-const HTML_ENTITIES: Record<string, string> = {
-  '&': '&amp;',
-  '<': '&lt;',
-  '>': '&gt;',
-  '"': '&quot;',
-  "'": '&#39;',
-};
-
-const INVALID_XML_CHARS = /[^\u0009\u000A\u000D\u0020-\uD7FF\uE000-\uFFFD\u{10000}-\u{10FFFF}]/gu;
 
 const applyEscapes = (value: string, escapes: [RegExp, string][]): string =>
   escapes.reduce((text, [pattern, replacement]) => text.replace(pattern, replacement), value);

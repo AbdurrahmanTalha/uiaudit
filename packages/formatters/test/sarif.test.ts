@@ -1,6 +1,6 @@
-import { describe, expect, it } from 'vitest';
 import { buildSarifLog, sarif } from '@uiaudit/formatters';
-import { FIXTURE_CWD, PLAIN_CONTEXT, createLintResult } from './fixtures/index';
+import { describe, expect, it } from 'vitest';
+import { createLintResult, FIXTURE_CWD, PLAIN_CONTEXT } from './fixtures/index';
 
 describe('sarif', () => {
   it('produces a valid SARIF 2.1.0 log', async () => {
@@ -15,7 +15,13 @@ describe('sarif', () => {
   it('lists every configured and reported rule once', () => {
     const run = buildSarifLog(createLintResult(), FIXTURE_CWD).runs[0];
     const ids = run?.tool.driver.rules.map((rule) => rule.id);
-    expect(ids).toEqual(['component/drift', 'spacing/off-scale', 'content/length', 'content/term-variants', 'a11y/contrast']);
+    expect(ids).toEqual([
+      'component/drift',
+      'spacing/off-scale',
+      'content/length',
+      'content/term-variants',
+      'a11y/contrast',
+    ]);
     expect(run?.tool.driver.rules[0]?.fullDescription?.text).toBe('Buttons that do the same job should look the same.');
     expect(run?.tool.driver.rules[4]?.defaultConfiguration.level).toBe('error');
   });
@@ -31,7 +37,11 @@ describe('sarif', () => {
     const drift = results.find((result) => result.ruleId === 'component/drift');
     expect(drift?.level).toBe('error');
     expect(drift?.locations[0]?.physicalLocation.artifactLocation.uri).toBe('artifacts/booking.html');
-    expect(drift?.locations[0]?.logicalLocations?.map((loc) => loc.name)).toEqual(['.confirm-btn', '.back-btn', '#retry']);
+    expect(drift?.locations[0]?.logicalLocations?.map((loc) => loc.name)).toEqual([
+      '.confirm-btn',
+      '.back-btn',
+      '#retry',
+    ]);
     expect(drift?.partialFingerprints).toEqual({ 'uiaudit/v1': 'a1b2c3d4e5' });
     expect(results.find((result) => result.ruleId === 'spacing/off-scale')?.level).toBe('warning');
     const rewrite = results.find((result) => result.ruleId === 'content/length');

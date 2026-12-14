@@ -4,7 +4,10 @@ import { escapeGithubData, escapeGithubProperty, issueFile, issuePageLabel } fro
 
 const annotationProperties = (issue: IIssue, result: ILintResult, cwd: string): string => {
   const file = issueFile(issue, result, cwd);
-  const properties = [file ? `file=${escapeGithubProperty(file)}` : null, `title=${escapeGithubProperty(issue.ruleId)}`];
+  const properties = [
+    file ? `file=${escapeGithubProperty(file)}` : null,
+    `title=${escapeGithubProperty(issue.ruleId)}`,
+  ];
   return properties.filter((property): property is string => property !== null).join(',');
 };
 

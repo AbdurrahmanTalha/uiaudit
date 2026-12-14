@@ -7,7 +7,9 @@ export const pluralize = (count: number, singular: string, plural: string): stri
 
 export const countSeverities = (issues: IIssue[]): TSeverityCounts => {
   const counts: TSeverityCounts = { error: 0, warning: 0, info: 0 };
-  for (const issue of issues) counts[issue.severity] += 1;
+  for (const issue of issues) {
+    counts[issue.severity] += 1;
+  }
   return counts;
 };
 

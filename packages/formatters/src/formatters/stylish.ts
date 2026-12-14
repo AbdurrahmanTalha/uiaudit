@@ -38,7 +38,9 @@ const groupLines = (group: IIssueGroup, width: number, colors: TColors): string[
 ];
 
 const noticeLines = (result: ILintResult, colors: TColors): string[] =>
-  result.notices.length === 0 ? [] : [...result.notices.map((notice) => colors.cyan(`${STYLISH_NOTICE_MARK} ${notice}`)), ''];
+  result.notices.length === 0
+    ? []
+    : [...result.notices.map((notice) => colors.cyan(`${STYLISH_NOTICE_MARK} ${notice}`)), ''];
 
 const summaryLine = (result: ILintResult, colors: TColors): string => {
   const facts = runFacts(result);

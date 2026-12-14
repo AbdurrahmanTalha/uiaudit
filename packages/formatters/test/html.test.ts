@@ -1,14 +1,16 @@
 import { mkdtempSync, readFileSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { afterEach, describe, expect, it } from 'vitest';
 import { html } from '@uiaudit/formatters';
-import { PLAIN_CONTEXT, createCleanLintResult, createLintResult } from './fixtures/index';
+import { afterEach, describe, expect, it } from 'vitest';
+import { createCleanLintResult, createLintResult, PLAIN_CONTEXT } from './fixtures/index';
 
 const tempDirs: string[] = [];
 
 afterEach(() => {
-  for (const dir of tempDirs.splice(0)) rmSync(dir, { recursive: true, force: true });
+  for (const dir of tempDirs.splice(0)) {
+    rmSync(dir, { recursive: true, force: true });
+  }
 });
 
 describe('html', () => {
@@ -27,7 +29,9 @@ describe('html', () => {
   it('escapes user content', async () => {
     const result = createLintResult();
     const first = result.issues[0];
-    if (!first) throw new Error('fixture has no issues');
+    if (!first) {
+      throw new Error('fixture has no issues');
+    }
     result.issues = [{ ...first, message: '<img src=x onerror=alert(1)>' }];
     const output = await html.format(result, PLAIN_CONTEXT);
     expect(output).toContain('&lt;img src=x onerror=alert(1)&gt;');

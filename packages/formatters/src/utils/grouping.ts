@@ -29,7 +29,12 @@ const orphanPageGroups = (result: ILintResult, cwd: string): IIssueGroup[] => {
     const label = issuePageLabel(issue, result, cwd);
     byLabel.set(label, [...(byLabel.get(label) ?? []), issue]);
   }
-  return [...byLabel].map(([label, issues]) => ({ kind: 'page' as const, label, page: null, issues: sortBySeverity(issues) }));
+  return [...byLabel].map(([label, issues]) => ({
+    kind: 'page' as const,
+    label,
+    page: null,
+    issues: sortBySeverity(issues),
+  }));
 };
 
 const siteGroup = (result: ILintResult): IIssueGroup => {
@@ -42,7 +47,11 @@ const siteGroup = (result: ILintResult): IIssueGroup => {
   };
 };
 
-export const groupIssues = (result: ILintResult, cwd: string): IIssueGroup[] =>
-  [...knownPageGroups(result, cwd), ...orphanPageGroups(result, cwd), siteGroup(result)];
+export const groupIssues = (result: ILintResult, cwd: string): IIssueGroup[] => [
+  ...knownPageGroups(result, cwd),
+  ...orphanPageGroups(result, cwd),
+  siteGroup(result),
+];
 
-export const nonEmptyGroups = (groups: IIssueGroup[]): IIssueGroup[] => groups.filter((group) => group.issues.length > 0);
+export const nonEmptyGroups = (groups: IIssueGroup[]): IIssueGroup[] =>
+  groups.filter((group) => group.issues.length > 0);

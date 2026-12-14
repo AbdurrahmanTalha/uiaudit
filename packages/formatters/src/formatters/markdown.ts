@@ -1,13 +1,6 @@
 import { defineFormatter, type IIssue, type ILintResult, type TSeverity } from '@uiaudit/core';
 import { SEVERITY_HEADINGS, SEVERITY_ORDER } from '../constants/index';
-import {
-  escapeMarkdownCell,
-  issueDetail,
-  issueCountText,
-  issuePageLabel,
-  pluralize,
-  runFacts,
-} from '../utils/index';
+import { escapeMarkdownCell, issueCountText, issueDetail, issuePageLabel, pluralize, runFacts } from '../utils/index';
 
 const tableRow = (cells: string[]): string => `| ${cells.join(' | ')} |`;
 
@@ -16,7 +9,9 @@ const tableHeader = (columns: string[]): string[] => [tableRow(columns), tableRo
 const codeCell = (value: string): string => `\`${value.replace(/`/g, "'")}\``;
 
 const severityTable = (severity: TSeverity, issues: IIssue[], result: ILintResult, cwd: string): string[] => {
-  if (issues.length === 0) return [];
+  if (issues.length === 0) {
+    return [];
+  }
   const rows = issues.map((issue) =>
     tableRow([
       codeCell(issue.ruleId),
@@ -25,12 +20,20 @@ const severityTable = (severity: TSeverity, issues: IIssue[], result: ILintResul
       escapeMarkdownCell(issueDetail(issue)),
     ]),
   );
-  return [`### ${SEVERITY_HEADINGS[severity]} (${issues.length})`, '', ...tableHeader(['Rule', 'Page', 'Issue', 'Details']), ...rows, ''];
+  return [
+    `### ${SEVERITY_HEADINGS[severity]} (${issues.length})`,
+    '',
+    ...tableHeader(['Rule', 'Page', 'Issue', 'Details']),
+    ...rows,
+    '',
+  ];
 };
 
 const rewriteTable = (result: ILintResult, cwd: string): string[] => {
   const rewrites = result.issues.filter((issue) => issue.rewrite);
-  if (rewrites.length === 0) return [];
+  if (rewrites.length === 0) {
+    return [];
+  }
   const rows = rewrites.map((issue) =>
     tableRow([
       escapeMarkdownCell(issuePageLabel(issue, result, cwd)),
@@ -39,7 +42,13 @@ const rewriteTable = (result: ILintResult, cwd: string): string[] => {
       codeCell(issue.ruleId),
     ]),
   );
-  return [`### Content rewrites (${rewrites.length})`, '', ...tableHeader(['Page', 'Before → After', 'Why', 'Rule']), ...rows, ''];
+  return [
+    `### Content rewrites (${rewrites.length})`,
+    '',
+    ...tableHeader(['Page', 'Before → After', 'Why', 'Rule']),
+    ...rows,
+    '',
+  ];
 };
 
 const headline = (result: ILintResult): string =>
@@ -60,7 +69,12 @@ export const renderMarkdown = (result: ILintResult, cwd: string): string => {
     '',
     ...noticeLines(result),
     ...SEVERITY_ORDER.flatMap((severity) =>
-      severityTable(severity, result.issues.filter((issue) => issue.severity === severity), result, cwd),
+      severityTable(
+        severity,
+        result.issues.filter((issue) => issue.severity === severity),
+        result,
+        cwd,
+      ),
     ),
     ...rewriteTable(result, cwd),
   ];

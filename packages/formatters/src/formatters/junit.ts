@@ -22,7 +22,9 @@ const testcase = (group: IIssueGroup, ruleId: string, result: ILintResult, cwd: 
   const errors = issues.filter((issue) => issue.severity === 'error');
   const others = issues.filter((issue) => issue.severity !== 'error');
   const head = `    <testcase ${attributes({ classname: group.label, name: ruleId, time: 0 })}`;
-  if (issues.length === 0) return `${head} />`;
+  if (issues.length === 0) {
+    return `${head} />`;
+  }
   const failure = errors.length
     ? [
         `      <failure ${attributes({ message: errors[0]?.message ?? '', type: 'error' })}>${escapeXml(
@@ -31,7 +33,9 @@ const testcase = (group: IIssueGroup, ruleId: string, result: ILintResult, cwd: 
       ]
     : [];
   const output = others.length
-    ? [`      <system-out>${escapeXml(others.map((issue) => issueReport(issue, result, cwd)).join('\n\n'))}</system-out>`]
+    ? [
+        `      <system-out>${escapeXml(others.map((issue) => issueReport(issue, result, cwd)).join('\n\n'))}</system-out>`,
+      ]
     : [];
   return [`${head}>`, ...failure, ...output, '    </testcase>'].join('\n');
 };
