@@ -1,4 +1,4 @@
-import { mkdtempSync, writeFileSync } from 'node:fs';
+import { mkdirSync, mkdtempSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
@@ -9,6 +9,17 @@ const tempDir = (): string => mkdtempSync(join(tmpdir(), 'uiaudit-config-'));
 describe('loadConfig', () => {
   it('returns an empty config when no file exists', async () => {
     expect(await loadConfig(tempDir())).toEqual({ config: {}, path: null });
+  });
+
+  it('walks up parent directories to the nearest config', async () => {
+    const root = tempDir();
+    const nested = join(root, 'apps', 'web', 'src');
+    mkdirSync(nested, { recursive: true });
+    writeFileSync(join(root, 'uiaudit.config.json'), JSON.stringify({ maxWarnings: 1 }));
+    writeFileSync(join(root, 'apps', 'web', 'uiaudit.config.json'), JSON.stringify({ maxWarnings: 2 }));
+    const loaded = await loadConfig(nested);
+    expect(loaded.path).toBe(join(root, 'apps', 'web', 'uiaudit.config.json'));
+    expect(loaded.config.maxWarnings).toBe(2);
   });
 
   it('loads JSON config', async () => {

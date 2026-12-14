@@ -1,14 +1,29 @@
 import { existsSync } from 'node:fs';
 import { readFile } from 'node:fs/promises';
-import { extname, resolve } from 'node:path';
+import { dirname, extname, resolve } from 'node:path';
 import { createJiti } from 'jiti';
 import { CONFIG_FILE_NAMES, JSON_CONFIG_EXTENSION } from '../constants/index';
 import type { ILoadedConfig, IUiauditConfig } from '../types/index';
 import { uiauditConfigSchema } from '../validators/index';
 import { UiauditConfigError, describeZodError, errorMessage } from '../utils/index';
 
-const findConfigFile = (cwd: string): string | null =>
-  CONFIG_FILE_NAMES.map((name) => resolve(cwd, name)).find((path) => existsSync(path)) ?? null;
+const configFileIn = (dir: string): string | null =>
+  CONFIG_FILE_NAMES.map((name) => resolve(dir, name)).find((path) => existsSync(path)) ?? null;
+
+const findConfigFile = (cwd: string): string | null => {
+  let dir = resolve(cwd);
+  while (true) {
+    const found = configFileIn(dir);
+    if (found) {
+      return found;
+    }
+    const parent = dirname(dir);
+    if (parent === dir) {
+      return null;
+    }
+    dir = parent;
+  }
+};
 
 const readJsonConfig = async (path: string): Promise<unknown> => JSON.parse(await readFile(path, 'utf8'));
 
