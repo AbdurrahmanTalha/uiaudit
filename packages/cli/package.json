@@ -29,7 +29,6 @@
     "@uiaudit/plugin-interaction": "workspace:*",
     "@uiaudit/plugin-a11y": "workspace:*",
     "@uiaudit/plugin-content": "workspace:*",
-    "@uiaudit/plugin-ai": "workspace:*",
     "commander": "^12.1.0",
     "picocolors": "^1.1.1"
   }

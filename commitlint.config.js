@@ -18,7 +18,6 @@ export default {
         'plugin-visual',
         'plugin-interaction',
         'plugin-a11y',
-        'plugin-ai',
         'plugin-content',
         'examples',
         'bench',

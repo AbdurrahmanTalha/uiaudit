@@ -1,4 +1,4 @@
-import type { IViewport, TViewportPreset } from '../types/index.js';
+import type { IViewport, TViewportPreset } from '../types/index';
 
 export const VIEWPORT_PRESETS: Record<TViewportPreset, IViewport> = {
   mobile: { name: 'mobile', width: 390, height: 844 },

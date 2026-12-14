@@ -1,5 +1,5 @@
-import type { IPageLike, IPluginDefinition, TRuleSetting } from './plugin.types.js';
-import type { IViewport } from './snapshot.types.js';
+import type { IPageLike, IPluginDefinition, TRuleSetting } from './plugin.types';
+import type { IViewport } from './snapshot.types';
 
 export type TViewportPreset = 'mobile' | 'tablet' | 'desktop';
 export type TViewportSpec = TViewportPreset | IViewport;
@@ -42,10 +42,6 @@ export interface ICaptureConfig {
   states?: boolean;
 }
 
-export interface IAiConfig {
-  severityCeiling?: 'error' | 'warning' | 'info';
-}
-
 export interface IUiauditConfig {
   context?: string;
   baseUrl?: string;
@@ -61,6 +57,5 @@ export interface IUiauditConfig {
   baseline?: string;
   cacheDir?: string;
   maxWarnings?: number;
-  ai?: IAiConfig;
   capture?: ICaptureConfig;
 }

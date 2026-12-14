@@ -29,7 +29,6 @@
 | visual plugin | `plugins/visual` |
 | interaction + a11y plugins | `plugins/interaction`, `plugins/a11y` |
 | content plugin | `plugins/content` |
-| AI plugin | `plugins/ai` |
 | CLI + MCP + Playwright matcher + Action | `packages/cli`, `packages/mcp`, `packages/playwright`, `packages/action` |
 | bench, docs generator, examples | `tools/bench`, `docs`, `examples` |
 
@@ -43,7 +42,7 @@ Contract types are already in `@uiaudit/core` (`packages/core/src/types`). Funct
 - `loadConfig(cwd: string, explicitPath?: string): Promise<{ config: IUiauditConfig; path: string | null }>`: `.ts`, `.mts`, `.js` or `.json` through jiti. With no config file it returns `{}`, and the CLI then applies the zero-config defaults.
 - `loadContext(path: string, cwd: string): Promise<TProductContext>`: YAML, parsed with `productContextSchema`.
 - `createSession(pages, flows, context): IAuditSession`
-- `resolveRules(config, plugins, { ai, onlyRules, onlyPlugins })`: the effective rules and their severities.
+- `resolveRules(config, plugins, { onlyRules, onlyPlugins })`: the effective rules and their severities.
 - `stableHash(input: string): string`: short sha1 hex.
 - `normalizeSeverity(level: TSeverityLevel): TSeverity | 'off'`
 - `fingerprintIssue(...)`, `loadBaseline(path)`, `saveBaseline(path, issues)`
@@ -63,17 +62,15 @@ Contract types are already in `@uiaudit/core` (`packages/core/src/types`). Funct
 
 ### `@uiaudit/testing`
 - `RuleTester`, as in plan 2.11: `new RuleTester({ viewports, css, plugins? }).run(rule, { valid, invalid })`. It registers vitest `describe`/`it`. It renders every fixture in a real browser through `snapshotPage`, then calls `lint({ snapshots })` with only that rule plus the analyzers it `uses`. The analyzers come from the `plugins` passed in.
-- `mockLlm(responses): ILlmService`
 
 ### `@uiaudit/formatters`
 - Exports `stylish`, `json`, `sarif`, `markdown`, `html`, `csv`, `github` and `junit` (each an `IFormatterDefinition`), plus `formattersPlugin` (prefix `fmt`).
 
 ### Plugins
 - `@uiaudit/plugin-visual`, `-interaction`, `-a11y` and `-content`: the default export is the `IPluginDefinition`, and each has a `recommended` preset.
-- `@uiaudit/plugin-ai`: the default export is a factory, `ai({ provider: 'anthropic'|'openai'|'ollama'|'recorded', model?, recordings? }) => IPluginDefinition`. It sets `plugin.llm`.
 - The analyzer IDs are `tokens` and `component-clusters` (visual), and `site-index`, `concepts` and `readability` (content).
 
 ### `@uiaudit/cli`
 - `runCli(argv: string[]): Promise<number>`
-- `lintTargets({ cwd, targets?, configPath?, format?, rules?, ai? }): Promise<IEngineRun>`: the programmatic API used by mcp, playwright and action.
+- `lintTargets({ cwd, targets?, configPath?, format?, rules? }): Promise<IEngineRun>`: the programmatic API used by mcp, playwright and action.
 - `defaultPlugins(): IPluginDefinition[]`: visual, interaction, a11y, content, formatters, core sources and capture sources.

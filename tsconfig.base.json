@@ -25,8 +25,7 @@
       "@uiaudit/plugin-visual": ["plugins/visual/src/index.ts"],
       "@uiaudit/plugin-interaction": ["plugins/interaction/src/index.ts"],
       "@uiaudit/plugin-a11y": ["plugins/a11y/src/index.ts"],
-      "@uiaudit/plugin-content": ["plugins/content/src/index.ts"],
-      "@uiaudit/plugin-ai": ["plugins/ai/src/index.ts"]
+      "@uiaudit/plugin-content": ["plugins/content/src/index.ts"]
     }
   }
 }

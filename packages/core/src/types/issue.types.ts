@@ -1,8 +1,7 @@
-import type { IBox, TCategory, TSeverity } from './node.types.js';
+import type { IBox, TCategory, TSeverity } from './node.types';
 
 export type TFixKind = 'suggestion' | 'html';
 export type TFixPatchOp = 'set-attr' | 'remove-attr' | 'set-style' | 'set-text' | 'replace-outer';
-export type TIssueSource = 'rule' | 'ai';
 
 export interface IFixPatch {
   selector: string;
@@ -32,7 +31,6 @@ export interface IIssueInput {
   rewrite?: IRewrite;
   why?: string;
   severity?: TSeverity;
-  confidence?: number;
   data?: Record<string, unknown>;
   key?: string;
 }
@@ -59,8 +57,6 @@ export interface IIssue {
   fix?: IFix;
   rewrite?: IRewrite;
   flow?: string;
-  source: TIssueSource;
-  confidence: number;
   fingerprint: string;
   data?: Record<string, unknown>;
 }
