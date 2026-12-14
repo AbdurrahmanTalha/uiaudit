@@ -32,24 +32,28 @@ import { obtainSnapshots } from './snapshots';
 import { sortIssues } from './sort-issues';
 import { runRuleInstances } from './traversal';
 
-const withCorePlugin = (plugins: readonly IPluginDefinition[]): IPluginDefinition[] =>
+const includeCorePlugin = (plugins: readonly IPluginDefinition[]): IPluginDefinition[] =>
   plugins.some((plugin) => plugin.name === CORE_PLUGIN_NAME) ? [...plugins] : [coreSourcesPlugin, ...plugins];
 
-const resolveContextFor = async (options: ILintOptions): Promise<TProductContext | null> => {
+const loadProductContext = async (options: ILintOptions): Promise<TProductContext | null> => {
   if (options.context !== undefined) {
     return options.context;
   }
+
   return options.config.context ? loadContext(options.config.context, options.cwd) : null;
 };
 
-const prepareRun = async (options: ILintOptions): Promise<IPreparedRun> => {
+const prepareLintRun = async (options: ILintOptions): Promise<IPreparedRun> => {
   const startedAt = Date.now();
-  const registry = buildPluginRegistry(withCorePlugin(options.config.plugins ?? []));
-  const context = await resolveContextFor(options);
+  const registry = buildPluginRegistry(includeCorePlugin(options.config.plugins ?? []));
+
+  const context = await loadProductContext(options);
+
   const ruleSet = resolveRulesFromRegistry(options.config, registry, {
     ...(options.onlyRules ? { onlyRules: options.onlyRules } : {}),
     ...(options.onlyPlugins ? { onlyPlugins: options.onlyPlugins } : {}),
   });
+
   return {
     plugins: registry.plugins,
     context,
@@ -60,15 +64,15 @@ const prepareRun = async (options: ILintOptions): Promise<IPreparedRun> => {
   };
 };
 
-const hasInteractionStates = (pages: IPageSnapshot[]): boolean =>
+const hasCapturedInteractionStates = (pages: IPageSnapshot[]): boolean =>
   pages.some((page) => page.nodes.some((node) => node.states !== undefined && Object.keys(node.states).length > 0));
 
-const isRuleActiveOn =
+const createRuleActivityCheck =
   (instances: IRuleInstance[]) =>
   (pattern: string, page: IPageSnapshot): boolean =>
     instances.some((instance) => ruleMatchesPattern(pattern, instance.ruleId) && isInstanceActiveOn(instance, page));
 
-const executeRules = async (
+const runRulesOnCapture = async (
   prepared: IPreparedRun,
   capture: ICaptureResult,
   options: ILintOptions,
@@ -76,42 +80,51 @@ const executeRules = async (
   const { ruleSet, plugins, context } = prepared;
   const session = createSession(capture.pages, capture.flows, context);
   const available = collectAnalyzers(plugins);
+
   const runnable = filterRunnableRules(ruleSet.rules, {
     context: context !== null,
     flows: capture.flows.length > 0,
-    states: hasInteractionStates(capture.pages),
+    states: hasCapturedInteractionStates(capture.pages),
     analyzers: new Set(available.keys()),
   });
+
   const ordered = orderAnalyzers(analyzersUsedBy(runnable.rules), available);
   const config = options.config;
+
   const analyses = await runAnalyzers(session, ordered, {
     ...(config.cacheDir ? { cacheDir: resolve(options.cwd, config.cacheDir) } : {}),
     ...(config.settings ? { settings: config.settings } : {}),
   });
+
   const instances = createRuleInstances(runnable.rules);
   const coreRules = createCoreRuleIssuer(runnable.rules);
   const sink = createIssueSink();
+
   await runRuleInstances(instances, { session, analyses, sink, coreRules });
+
   return { session, instances, issues: sink.issues(), coreRules, notices: runnable.notices };
 };
 
-const baselineFor = async (options: ILintOptions): Promise<Set<string>> => {
+const loadBaselineFingerprints = async (options: ILintOptions): Promise<Set<string>> => {
   if (options.baselinePath === false) {
     return new Set();
   }
+
   const path = options.baselinePath ?? options.config.baseline;
+
   return path ? loadBaseline(resolve(options.cwd, path)) : new Set();
 };
 
-const captureNotices = (errors: ICaptureError[]): string[] =>
+const captureErrorNotices = (errors: ICaptureError[]): string[] =>
   errors
     .filter((error) => error.code !== 'auth-expired')
     .map((error) => `Capture ${error.code}${error.target ? ` for ${error.target}` : ''}: ${error.message}`);
 
-const authExpiredRun = (prepared: IPreparedRun, errors: ICaptureError[]): IEngineRun => {
+const buildAuthExpiredRun = (prepared: IPreparedRun, errors: ICaptureError[]): IEngineRun => {
   const session = createSession([], [], prepared.context);
   const instances = createRuleInstances(prepared.ruleSet.rules);
   const coreRules = createCoreRuleIssuer(prepared.ruleSet.rules);
+
   const issues = errors
     .map((error) =>
       coreRules.issue(
@@ -121,23 +134,30 @@ const authExpiredRun = (prepared: IPreparedRun, errors: ICaptureError[]): IEngin
       ),
     )
     .filter((issue): issue is IIssue => issue !== null);
+
   const result = buildLintResult({ ...prepared, issues, session, instances, suppressed: 0, baselined: 0 });
+
   return { result, exitCode: 2 };
 };
 
 export const lint = async (options: ILintOptions): Promise<IEngineRun> => {
-  const prepared = await prepareRun(options);
+  const prepared = await prepareLintRun(options);
+
   const capture = await obtainSnapshots({
     options,
     plugins: prepared.plugins,
     context: prepared.context,
     enabledRules: prepared.ruleSet.rules,
   });
+
   const authErrors = capture.errors.filter((error) => error.code === 'auth-expired');
+
   if (authErrors.length > 0) {
-    return authExpiredRun(prepared, authErrors);
+    return buildAuthExpiredRun(prepared, authErrors);
   }
-  const execution = await executeRules(prepared, capture, options);
+
+  const execution = await runRulesOnCapture(prepared, capture, options);
+
   const suppression = applySuppressions({
     issues: execution.issues,
     pages: [
@@ -146,15 +166,18 @@ export const lint = async (options: ILintOptions): Promise<IEngineRun> => {
     ],
     ignore: options.config.ignore ?? [],
     coreRules: execution.coreRules,
-    isRuleActiveOn: isRuleActiveOn(execution.instances),
+    isRuleActiveOn: createRuleActivityCheck(execution.instances),
     session: execution.session,
   });
-  const baseline = applyBaseline([...suppression.kept, ...suppression.unused], await baselineFor(options));
+
+  const baseline = applyBaseline([...suppression.kept, ...suppression.unused], await loadBaselineFingerprints(options));
   const issues = sortIssues(baseline.kept, execution.session.pageIds());
-  const notices = [...prepared.notices, ...execution.notices, ...captureNotices(capture.errors)];
+  const notices = [...prepared.notices, ...execution.notices, ...captureErrorNotices(capture.errors)];
+
   for (const notice of notices) {
     options.log?.(notice);
   }
+
   const result = buildLintResult({
     issues,
     session: execution.session,
@@ -165,5 +188,6 @@ export const lint = async (options: ILintOptions): Promise<IEngineRun> => {
     startedAt: prepared.startedAt,
     version: prepared.version,
   });
+
   return { result, exitCode: computeExitCode(issues, options.config.maxWarnings) };
 };
