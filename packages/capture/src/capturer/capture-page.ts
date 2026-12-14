@@ -18,7 +18,9 @@ const sourceHashOf = async (
   if (task.resolved.file) {
     return hashFileContents(resolve(run.options.cwd, task.resolved.file));
   }
+
   const body = response ? await response.text().catch(() => null) : null;
+
   return hashText(body ?? (await page.content()), 40);
 };
 
@@ -37,12 +39,17 @@ const cacheKeyOf = (run: ICaptureRun, task: ICaptureTask, sourceHash: string): s
 
 const freshSnapshot = async (run: ICaptureRun, task: ICaptureTask, page: Page): Promise<IPageSnapshot | null> => {
   const { target } = task.resolved;
+
   await waitForSelectorIfAny(page, target.waitFor, timeoutOf(run.options));
+
   const actions = await runActions(page, target.do ?? []);
+
   if (actions.error) {
     run.errors.push({ code: 'capture-failed', message: actions.error, target: target.id });
+
     return null;
   }
+
   return snapshotPage(page, {
     pageId: target.id,
     viewport: task.viewport,
@@ -63,6 +70,7 @@ const navigate = async (run: ICaptureRun, task: ICaptureTask, page: Page): Promi
     return await gotoAndSettle(page, task.resolved.url, timeoutOf(run.options));
   } catch (error) {
     run.errors.push({ code: 'navigation-failed', message: errorMessage(error), target: task.resolved.target.id });
+
     return undefined;
   }
 };
@@ -70,29 +78,38 @@ const navigate = async (run: ICaptureRun, task: ICaptureTask, page: Page): Promi
 const captureOnPage = async (run: ICaptureRun, task: ICaptureTask, page: Page): Promise<void> => {
   const { target, profile } = task.resolved;
   const response = await navigate(run, task, page);
+
   if (response === undefined) {
     return;
   }
+
   if (profile && landedOnLoginPage(run, page, profile)) {
     return reportLoginRedirect(run, profile, target.id);
   }
+
   const key = cacheKeyOf(run, task, await sourceHashOf(run, task, response, page));
   const cached = await run.cache?.read(profile, key);
+
   if (cached) {
     run.options.log?.(`Cache hit: ${target.id} @ ${task.viewport.name}`);
     run.pages.push(cached);
+
     return;
   }
+
   const snapshot = await freshSnapshot(run, task, page);
+
   if (!snapshot) {
     return;
   }
+
   await run.cache?.write(profile, key, snapshot);
   run.pages.push(snapshot);
 };
 
 export const capturePageTask = async (run: ICaptureRun, task: ICaptureTask): Promise<void> => {
   const { context, page } = await openTaskPage(run, task.viewport, task.resolved.profile);
+
   try {
     await captureOnPage(run, task, page);
   } catch (error) {

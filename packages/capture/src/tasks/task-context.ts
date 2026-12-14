@@ -12,11 +12,13 @@ export const openTaskPage = async (
 ): Promise<{ context: BrowserContext; page: Page }> => {
   const session = profile ? (run.sessions.get(profile)?.data ?? null) : null;
   const context = await openSessionContext(run.browser, contextOptionsFor(viewport, baseUrlOf(run.options)), session);
+
   return { context, page: await context.newPage() };
 };
 
 export const landedOnLoginPage = (run: ICaptureRun, page: Page, profile: string | null): boolean => {
   const authProfile = profile ? run.options.auth?.profiles[profile] : undefined;
+
   return authProfile ? isOnLoginUrl(page.url(), authProfile, baseUrlOf(run.options)) : false;
 };
 

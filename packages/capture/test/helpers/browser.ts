@@ -10,13 +10,16 @@ export const createFixtureHarness = async (): Promise<IFixtureHarness> => {
   const browser = await chromium.launch();
   const server = await startStaticServer(FIXTURES_DIR);
   const pages: Page[] = [];
+
   return {
     browser,
     server,
     async open(name) {
       const page = await browser.newPage({ viewport: { width: 1000, height: 800 } });
+
       pages.push(page);
       await page.goto(`${server.url}/${name}`);
+
       return page;
     },
     async close() {

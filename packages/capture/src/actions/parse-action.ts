@@ -5,8 +5,10 @@ import { unquote } from '../utils/index';
 const isTopLevelAt = (text: string, position: number): boolean => {
   let quote: string | null = null;
   let depth = 0;
+
   for (let index = 0; index < position; index++) {
     const character = text[index];
+
     if (quote) {
       if (character === quote) {
         quote = null;
@@ -19,11 +21,13 @@ const isTopLevelAt = (text: string, position: number): boolean => {
       depth--;
     }
   }
+
   return quote === null && depth === 0;
 };
 
 export const splitTargetAndValue = (rest: string): { target: string; value: string } | null => {
   let position = rest.indexOf(ACTION_VALUE_KEYWORD);
+
   while (position !== -1) {
     if (isTopLevelAt(rest, position)) {
       return {
@@ -31,8 +35,10 @@ export const splitTargetAndValue = (rest: string): { target: string; value: stri
         value: unquote(rest.slice(position + ACTION_VALUE_KEYWORD.length)),
       };
     }
+
     position = rest.indexOf(ACTION_VALUE_KEYWORD, position + 1);
   }
+
   return null;
 };
 
@@ -43,21 +49,28 @@ export const parseAction = (raw: string): IParsedAction => {
   const [firstWord, ...restWords] = trimmed.split(/\s+/);
   const verb = (firstWord ?? '').toLowerCase();
   const rest = restWords.join(' ');
+
   if (!isVerb(verb)) {
     throw new Error(`Unknown action '${firstWord}' in "${raw}"`);
   }
+
   if (!rest && verb !== 'wait') {
     throw new Error(`Action "${raw}" needs a target`);
   }
+
   if (VALUE_ACTION_VERBS.includes(verb)) {
     const split = splitTargetAndValue(rest);
+
     if (!split) {
       throw new Error(`Action "${raw}" needs a value, like "${verb} label=Email with you@example.com"`);
     }
+
     return { verb, raw: trimmed, target: split.target, value: split.value };
   }
+
   if (verb === 'press' || verb === 'wait' || verb === 'goto') {
     return { verb, raw: trimmed, value: unquote(rest) };
   }
+
   return { verb, raw: trimmed, target: rest };
 };

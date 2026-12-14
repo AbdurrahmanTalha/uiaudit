@@ -21,5 +21,6 @@ const locatorByKind = (page: Page, kind: string, value: string): Locator | undef
 export const locatorFor = (page: Page, target: string): Locator => {
   const match = /^([a-z]+)=([\s\S]+)$/i.exec(target.trim());
   const locator = match ? locatorByKind(page, match[1].toLowerCase(), unquote(match[2])) : undefined;
+
   return (locator ?? page.locator(target.trim())).first();
 };

@@ -7,7 +7,9 @@ export const waitForQuiet = async (page: Page, timeoutMs = NETWORK_IDLE_TIMEOUT_
 
 export const gotoAndSettle = async (page: Page, url: string, timeoutMs: number): Promise<Response | null> => {
   const response = await page.goto(url, { waitUntil: 'load', timeout: timeoutMs });
+
   await waitForQuiet(page, Math.min(timeoutMs, NETWORK_IDLE_TIMEOUT_MS));
+
   return response;
 };
 
@@ -19,5 +21,6 @@ export const waitForSelectorIfAny = async (
   if (!selector) {
     return;
   }
+
   await page.waitForSelector(selector, { state: 'visible', timeout: timeoutMs });
 };

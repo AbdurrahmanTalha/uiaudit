@@ -14,13 +14,19 @@ export const runSetup = async (
   if (!profile.setup) {
     throw new Error(`Auth profile '${profileName}' has no setup function`);
   }
+
   const context = await openSessionContext(browser, { baseURL: options.baseUrl, ignoreHTTPSErrors: true }, null);
+
   try {
     const page = await context.newPage();
+
     await profile.setup(page, options.env ?? process.env);
     await waitForQuiet(page);
+
     const data = await captureSessionData(context, profile.persistSessionStorage);
+
     await writeSessionFile(sessionFilePath(options.cwd, profileName), data);
+
     return data;
   } finally {
     await context.close().catch(() => undefined);

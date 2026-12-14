@@ -18,11 +18,14 @@ const screenshotStillExists = (snapshot: IPageSnapshot): boolean =>
 export const createSnapshotCache = (cacheDir: string): ISnapshotCache => ({
   async read(profile, key) {
     const json = await readFile(cacheFile(cacheDir, profile, key), 'utf8').catch(() => null);
+
     if (!json) {
       return null;
     }
+
     try {
       const snapshot = JSON.parse(json) as IPageSnapshot;
+
       return screenshotStillExists(snapshot) ? snapshot : null;
     } catch {
       return null;

@@ -18,13 +18,18 @@ export const verifySession = async (
   options: IAuthRuntimeOptions,
 ): Promise<boolean> => {
   const url = verificationUrlFor(profile, options);
+
   if (!url) {
     return true;
   }
+
   const context = await openSessionContext(browser, { baseURL: options.baseUrl, ignoreHTTPSErrors: true }, session);
+
   try {
     const page = await context.newPage();
+
     await gotoAndSettle(page, url, options.timeoutMs ?? DEFAULT_TIMEOUT_MS);
+
     return await isLoggedIn(page, profile, options.baseUrl);
   } catch {
     return false;

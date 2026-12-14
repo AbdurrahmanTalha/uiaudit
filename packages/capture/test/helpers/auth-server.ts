@@ -29,6 +29,7 @@ const SESSION_STORAGE_DASHBOARD = page(`<h1 id="state">Checking</h1><script>
 const readBody = (request: IncomingMessage): Promise<string> =>
   new Promise((done) => {
     let body = '';
+
     request.on('data', (chunk) => (body += chunk));
     request.on('end', () => done(body));
   });
@@ -41,6 +42,7 @@ export const startAuthTestServer = async (): Promise<IAuthTestServer> => {
 
   const grant = (response: ServerResponse): void => {
     const token = randomUUID();
+
     validTokens.add(token);
     response.writeHead(302, { 'set-cookie': `session=${token}; Path=/; HttpOnly`, location: '/dashboard' }).end();
   };
@@ -56,34 +58,46 @@ export const startAuthTestServer = async (): Promise<IAuthTestServer> => {
   const handle = async (request: IncomingMessage, response: ServerResponse): Promise<void> => {
     const path = new URL(request.url ?? '/', 'http://localhost').pathname;
     const loggedIn = validTokens.has(cookieToken(request) ?? '');
+
     if (path === '/login' && request.method === 'POST') {
       const form = new URLSearchParams(await readBody(request));
+
       return form.get('password') === 'secret' ? grant(response) : html(response, LOGIN_PAGE);
     }
+
     if (path === '/login') {
       return html(response, LOGIN_PAGE);
     }
+
     if (path === '/login-auto') {
       return grant(response);
     }
+
     if (path === '/ss-login') {
       return html(response, SESSION_STORAGE_LOGIN);
     }
+
     if (path === '/ss-dashboard') {
       return html(response, SESSION_STORAGE_DASHBOARD);
     }
+
     if (path === '/admin-only') {
       return redirectToLogin(response);
     }
+
     if (path === '/dashboard' || path === '/') {
       return loggedIn ? html(response, DASHBOARD_PAGE) : redirectToLogin(response);
     }
+
     response.writeHead(404).end();
   };
 
   const server = createServer((request, response) => void handle(request, response));
+
   await new Promise<void>((done) => server.listen(0, '127.0.0.1', done));
+
   const { port } = server.address() as AddressInfo;
+
   return {
     url: `http://127.0.0.1:${port}`,
     revokeAll: () => validTokens.clear(),

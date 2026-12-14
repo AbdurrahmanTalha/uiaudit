@@ -16,10 +16,13 @@ const resolveOneProfile = async (
   options: ICaptureOptions,
 ): Promise<IResolvedSession> => {
   const profile = options.auth?.profiles[profileName];
+
   if (!profile) {
     throw new AuthExpiredError(profileName, `Unknown auth profile '${profileName}'.`);
   }
+
   const verifyUrl = targets.find((resolved) => resolved.profile === profileName)?.url;
+
   return resolveSession(browser, profileName, profile, {
     cwd: options.cwd,
     baseUrl: baseUrlOf(options),
@@ -35,6 +38,7 @@ export const resolveProfiles = async (
 ): Promise<{ sessions: Map<string, IResolvedSession>; failures: Map<string, ICaptureError> }> => {
   const sessions = new Map<string, IResolvedSession>();
   const failures = new Map<string, ICaptureError>();
+
   for (const profileName of profilesInUse(targets)) {
     try {
       sessions.set(profileName, await resolveOneProfile(browser, profileName, targets, options));
@@ -43,5 +47,6 @@ export const resolveProfiles = async (
       failures.set(profileName, { code: 'auth-expired', message: errorMessage(error) });
     }
   }
+
   return { sessions, failures };
 };

@@ -40,6 +40,7 @@ describe('createCapturer', () => {
       [{ id: 'basic', url: 'basic.html' }],
       optionsFor(cwd, { viewports: [DESKTOP, MOBILE], states: true }),
     );
+
     expect(result.errors).toEqual([]);
     expect(result.pages.map((page) => page.viewport.name).sort()).toEqual(['desktop', 'mobile']);
     expect(result.pages[0].url).toMatch(/^http:\/\/127\.0\.0\.1:\d+\/basic\.html$/);
@@ -58,8 +59,11 @@ describe('createCapturer', () => {
       ],
       optionsFor(cwd),
     );
+
     expect(result.errors).toEqual([]);
+
     const headings = result.pages[0].text.filter((unit) => unit.role === 'heading').map((unit) => unit.text);
+
     expect(headings).toEqual(['Pick a time']);
   });
 
@@ -68,6 +72,7 @@ describe('createCapturer', () => {
       [{ id: 'broken', url: 'flow.html', do: ['click text=Nope'] }],
       optionsFor(cwd),
     );
+
     expect(result.pages).toEqual([]);
     expect(result.errors[0]).toMatchObject({ code: 'capture-failed', target: 'broken' });
     expect(result.errors[0].message).toContain('click text=Nope');
@@ -82,15 +87,21 @@ describe('createCapturer', () => {
       },
       { page: 'confirm', do: [] },
     ]);
+
     const result = await capturer.capture([{ id: 'flow:book', url: 'flow.html', flow }], optionsFor(cwd));
+
     expect(result.errors).toEqual([]);
+
     const [run] = result.flows;
+
     expect(run.name).toBe('Book an appointment');
     expect(run.steps.map((step) => step.pageId)).toEqual(['home', 'pick-time', 'confirm']);
     expect(run.steps[0].actionTaken).toBe("click role=button[name='Book an appointment']");
     expect(run.steps[0].triggerLabel).toBe('Book an appointment');
     expect(run.steps[1].triggerLabel).toBe('Continue');
+
     const confirmText = run.steps[2].snapshot.text.map((unit) => unit.text);
+
     expect(confirmText).toContain('Confirm your booking');
     expect(confirmText).toContain('Booking for sam@example.com');
     expect(run.steps.every((step) => step.error === undefined)).toBe(true);
@@ -101,8 +112,10 @@ describe('createCapturer', () => {
       { page: 'home', do: ['click text=Does not exist'] },
       { page: 'pick-time', do: [] },
     ]);
+
     const result = await capturer.capture([{ id: 'flow:broken', url: 'flow.html', flow }], optionsFor(cwd));
     const [run] = result.flows;
+
     expect(run.steps).toHaveLength(1);
     expect(run.steps[0].error).toContain('Action "click text=Does not exist" failed');
   }, 30000);
@@ -111,20 +124,26 @@ describe('createCapturer', () => {
     const cacheDir = join(cwd, 'cache');
     const logs: string[] = [];
     const options = optionsFor(cwd, { cacheDir, log: (message) => logs.push(message) });
+
     writeFileSync(join(cwd, 'cached.html'), '<html><body><h1>Version one</h1></body></html>');
+
     const first = await capturer.capture([{ id: 'cached', url: 'cached.html' }], options);
     const second = await capturer.capture([{ id: 'cached', url: 'cached.html' }], options);
+
     expect(logs.filter((line) => line.startsWith('Cache hit'))).toHaveLength(1);
     expect(second.pages[0]).toEqual(first.pages[0]);
     expect(readdirSync(join(cacheDir, 'anonymous'))).toHaveLength(1);
     writeFileSync(join(cwd, 'cached.html'), '<html><body><h1>Version two</h1></body></html>');
+
     const third = await capturer.capture([{ id: 'cached', url: 'cached.html' }], options);
+
     expect(third.pages[0].nodes.some((node) => node.text === 'Version two')).toBe(true);
     expect(logs.filter((line) => line.startsWith('Cache hit'))).toHaveLength(1);
   });
 
   it('reports unresolvable targets', async () => {
     const result = await capturer.capture([{ id: 'nowhere', url: '/relative' }], optionsFor(cwd));
+
     expect(result.errors[0]).toMatchObject({ code: 'navigation-failed', target: 'nowhere' });
   });
 });

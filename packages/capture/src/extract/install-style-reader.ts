@@ -4,6 +4,7 @@ import type { IUiauditWindow } from '../types/index';
 export function installStyleReader(): void {
   const toPixels = (value: string): number => {
     const parsed = parseFloat(value);
+
     return Number.isFinite(parsed) ? parsed : 0;
   };
 
@@ -22,6 +23,7 @@ export function installStyleReader(): void {
 
   const readStyles = (element: Element): INodeStyles => {
     const style = getComputedStyle(element);
+
     return {
       color: style.color,
       background: style.backgroundColor,

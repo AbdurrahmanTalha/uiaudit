@@ -33,6 +33,7 @@ const analyzeWithBuilder = async (page: Page): Promise<IAxeRawResults> => new Ax
 
 const analyzeByInjection = async (page: Page): Promise<IAxeRawResults> => {
   await page.evaluate(await loadAxeSource());
+
   return (await page.evaluate(runInjectedAxe)) as IAxeRawResults;
 };
 

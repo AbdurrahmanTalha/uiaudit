@@ -37,6 +37,7 @@ const inPageInputFor = (options: ISnapshotPageOptions): IInPageInput => ({
 const screenshotFileName = (options: ISnapshotPageOptions): string => {
   const base =
     options.screenshotName ?? [options.pageId, options.viewport.name, options.profile].filter(Boolean).join('-');
+
   return `${fileSafeName(base)}.png`;
 };
 
@@ -44,10 +45,15 @@ const takeScreenshot = async (page: Page, options: ISnapshotPageOptions): Promis
   if (options.screenshots === false || !options.outDir) {
     return '';
   }
+
   const directory = join(options.outDir, SCREENSHOT_DIR);
+
   await mkdir(directory, { recursive: true });
+
   const path = join(directory, screenshotFileName(options));
+
   await page.screenshot({ path, fullPage: true, animations: 'disabled' });
+
   return path;
 };
 
@@ -55,10 +61,12 @@ const auditAccessibility = async (page: Page, options: ISnapshotPageOptions): Pr
   if (options.a11y === false) {
     return null;
   }
+
   try {
     return await runAxe(page);
   } catch (error) {
     options.log?.(`axe failed on ${options.pageId}: ${errorMessage(error)}`);
+
     return null;
   }
 };
@@ -67,7 +75,9 @@ export const snapshotPage = async (page: Page, options: ISnapshotPageOptions): P
   await ensureViewport(page, options.viewport);
   await installInPageHelpers(page);
   await waitForPageFonts(page);
+
   const html = await page.content();
+
   await disableAnimations(page);
 
   const raw = await page.evaluate(extractDom, inPageInputFor(options));
@@ -77,9 +87,11 @@ export const snapshotPage = async (page: Page, options: ISnapshotPageOptions): P
   const text = buildTextUnits(options.pageId, raw.text, nodeIds);
 
   const screenshot = await takeScreenshot(page, options);
+
   if (options.states !== false) {
     await captureInteractionStates(page, nodes);
   }
+
   const a11y = await auditAccessibility(page, options);
 
   const snapshot: Omit<IPageSnapshot, 'ext'> = {
@@ -96,9 +108,12 @@ export const snapshotPage = async (page: Page, options: ISnapshotPageOptions): P
     suppressions,
     profile: options.profile ?? null,
   };
+
   if (options.file) {
     snapshot.file = options.file;
   }
+
   const ext = await runExtractors(page, options.extractors ?? [], snapshot, options.log);
+
   return { ...snapshot, ext };
 };

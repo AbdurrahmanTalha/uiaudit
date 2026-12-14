@@ -17,7 +17,9 @@ describe('snapshotPage', () => {
 
   beforeAll(async () => {
     harness = await createFixtureHarness();
+
     const page = await harness.open('basic.html');
+
     snapshot = await snapshotPage(page, {
       pageId: 'home',
       viewport: VIEWPORT,
@@ -39,7 +41,9 @@ describe('snapshotPage', () => {
     expect(snapshot.title).toBe('Clinic home');
     expect(snapshot.nodes[0].tag).toBe('body');
     expect(snapshot.nodes[0].parentId).toBeNull();
+
     const heading = nodeByText('Book a clinic appointment')!;
+
     expect(heading.role).toBe('heading');
     expect(heading.parentId).toBe(snapshot.nodes.find((node) => node.tag === 'main')!.id);
     expect(heading.path).toBe('html[1]/body[1]/main[1]/h1[1]');
@@ -50,6 +54,7 @@ describe('snapshotPage', () => {
 
   it('infers roles, including padded links with a background as buttons', () => {
     const cta = nodeByText('Book an appointment')!;
+
     expect(cta.role).toBe('button');
     expect(cta.interactive).toBe(true);
     expect(cta.attrs.href).toBe('/book.html');
@@ -60,6 +65,7 @@ describe('snapshotPage', () => {
 
   it('builds unique selectors', async () => {
     const page = await harness.open('basic.html');
+
     for (const node of snapshot.nodes.slice(0, 25)) {
       expect(await page.locator(node.selector).count(), node.selector).toBe(1);
     }
@@ -92,9 +98,13 @@ describe('snapshotPage', () => {
 
   it('records suppression directives and marks suppressed subtrees', () => {
     expect(snapshot.suppressions).toHaveLength(2);
+
     const subtree = snapshot.suppressions.find((directive) => directive.kind === 'subtree')!;
+
     expect(subtree.rules).toEqual(['spacing/off-scale', 'component/drift']);
+
     const comment = snapshot.suppressions.find((directive) => directive.kind === 'next-element')!;
+
     expect(comment.rules).toEqual(['content/length']);
     expect(comment.reason).toBe('legal wording, approved by counsel');
     expect(comment.nodeId).toBe(snapshot.nodes.find((node) => node.attrs.id === 'next-suppressed')!.id);
@@ -105,8 +115,11 @@ describe('snapshotPage', () => {
 
   it('captures hover and focus state changes for interactive nodes', () => {
     const cta = nodeByText('Book an appointment')!;
+
     expect(cta.states!.hover!.background).toBe('rgb(0, 60, 150)');
+
     const button = snapshot.nodes.find((node) => node.tag === 'button')!;
+
     expect(button.states!.focus!.outline).toContain('rgb(255, 0, 0)');
     expect(button.states!.hover!.background).toBe('rgb(10, 80, 10)');
     expect(nodeByText('Read more')!.states!.hover).toEqual({});

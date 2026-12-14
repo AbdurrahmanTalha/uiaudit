@@ -10,6 +10,7 @@ export const sessionFilePath = (cwd: string, profile: string): string =>
 
 export const toSessionData = (file: ISessionFile): ISessionData => {
   const { sessionStorage, ...storageState } = file;
+
   return sessionStorage ? { storageState, sessionStorage } : { storageState };
 };
 
@@ -21,10 +22,13 @@ export const parseSessionJson = (json: string): ISessionData =>
 
 export const readSessionFile = async (path: string): Promise<{ data: ISessionData; ageMs: number } | null> => {
   const info = await stat(path).catch(() => null);
+
   if (!info) {
     return null;
   }
+
   const data = parseSessionJson(await readFile(path, 'utf8'));
+
   return { data, ageMs: Date.now() - info.mtimeMs };
 };
 
@@ -36,7 +40,9 @@ export const writeSessionFile = async (path: string, data: ISessionData): Promis
 
 export const deleteSessionFile = async (path: string): Promise<boolean> => {
   const existed = (await stat(path).catch(() => null)) !== null;
+
   await rm(path, { force: true });
+
   return existed;
 };
 

@@ -8,20 +8,25 @@ export const openSessionContext = async (
   session: ISessionData | null,
 ): Promise<BrowserContext> => {
   const context = await browser.newContext(session ? { ...options, storageState: session.storageState } : options);
+
   if (session?.sessionStorage) {
     await context.addInitScript(restoreSessionStorage, session.sessionStorage);
   }
+
   return context;
 };
 
 const collectSessionStorage = async (context: BrowserContext): Promise<TSessionStorageByOrigin> => {
   const byOrigin: TSessionStorageByOrigin = {};
+
   for (const page of context.pages()) {
     const snapshot = await page.evaluate(readSessionStorage).catch(() => null);
+
     if (snapshot && Object.keys(snapshot.items).length > 0) {
       byOrigin[snapshot.origin] = { ...byOrigin[snapshot.origin], ...snapshot.items };
     }
   }
+
   return byOrigin;
 };
 
@@ -30,9 +35,11 @@ export const captureSessionData = async (
   persistSessionStorage?: boolean,
 ): Promise<ISessionData> => {
   const storageState = await context.storageState();
+
   if (!persistSessionStorage) {
     return { storageState };
   }
+
   return { storageState, sessionStorage: await collectSessionStorage(context) };
 };
 

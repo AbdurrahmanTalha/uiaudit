@@ -23,16 +23,21 @@ const isSitemapIndex = (xml: string): boolean => /<sitemapindex[\s>]/i.test(xml)
 export const readSitemap = async (url: string, limit: number): Promise<string[]> => {
   const xml = await fetchText(url);
   const locations = parseSitemapLocations(xml);
+
   if (!isSitemapIndex(xml)) {
     return [...new Set(locations)].slice(0, limit);
   }
+
   const pages: string[] = [];
+
   for (const childSitemap of locations) {
     if (pages.length >= limit) {
       break;
     }
+
     pages.push(...(await readSitemap(childSitemap, limit - pages.length)));
   }
+
   return [...new Set(pages)].slice(0, limit);
 };
 
@@ -42,6 +47,7 @@ export const sitemapSource = defineSource<TSitemapOptionsInput>({
   async targets(options, context) {
     const parsed = sitemapOptionsSchema.parse(options);
     const url = resolveRootRelative(parsed.url, context.baseUrl ?? context.context?.baseUrl);
+
     return urlsToTargets(await readSitemap(url, parsed.limit), parsed.profile);
   },
 });

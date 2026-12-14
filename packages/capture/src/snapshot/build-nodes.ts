@@ -41,9 +41,11 @@ const buildNode = (pageId: string, raw: IRawNode, nodeIds: string[], directives:
     styles: raw.styles,
     interactive: raw.interactive,
   };
+
   if (raw.directiveIndexes.length > 0) {
     node.suppressed = raw.directiveIndexes.map((index) => toMark(directives[index]));
   }
+
   return node;
 };
 

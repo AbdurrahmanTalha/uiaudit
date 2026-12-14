@@ -9,19 +9,25 @@ const requireTarget = (action: IParsedAction): string => {
   if (!action.target) {
     throw new Error(`Action "${action.raw}" needs a target`);
   }
+
   return action.target;
 };
 
 const clickAndDescribe = async (page: Page, action: IParsedAction, timeout: number): Promise<IActionResult> => {
   const locator = locatorFor(page, requireTarget(action));
+
   await locator.waitFor({ state: 'visible', timeout });
+
   const triggerLabel = await locator.evaluate(describeElement).catch(() => undefined);
+
   await locator.click({ timeout });
+
   return { action: action.raw, triggerLabel: triggerLabel || undefined };
 };
 
 const performAction = async (page: Page, action: IParsedAction, timeout: number): Promise<void> => {
   const value = action.value ?? '';
+
   switch (action.verb) {
     case 'fill':
       return locatorFor(page, requireTarget(action)).fill(value, { timeout });
@@ -50,9 +56,12 @@ const performAction = async (page: Page, action: IParsedAction, timeout: number)
 
 export const runAction = async (page: Page, raw: string, timeout = ACTION_TIMEOUT_MS): Promise<IActionResult> => {
   const action = parseAction(raw);
+
   if (action.verb === 'click') {
     return clickAndDescribe(page, action, timeout);
   }
+
   await performAction(page, action, timeout);
+
   return { action: action.raw };
 };

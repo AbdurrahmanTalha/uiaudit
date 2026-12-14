@@ -10,15 +10,18 @@ describe('parseAction', () => {
       raw: "click role=button[name='Book an appointment']",
       target: "role=button[name='Book an appointment']",
     });
+
     expect(parseAction('fill label=Email with foo@bar.com')).toMatchObject({
       verb: 'fill',
       target: 'label=Email',
       value: 'foo@bar.com',
     });
+
     expect(parseAction('fill role=textbox[name=\'Sign in with code\'] with "1234"')).toMatchObject({
       target: "role=textbox[name='Sign in with code']",
       value: '1234',
     });
+
     expect(parseAction('press Enter')).toMatchObject({ verb: 'press', value: 'Enter' });
     expect(parseAction('wait 500')).toMatchObject({ verb: 'wait', value: '500' });
     expect(parseAction('click css=.x')).toMatchObject({ verb: 'click', target: 'css=.x' });
@@ -32,14 +35,17 @@ describe('parseAction', () => {
 
 describe('runAction', () => {
   let harness: IFixtureHarness;
+
   beforeAll(async () => {
     harness = await createFixtureHarness();
   });
+
   afterAll(async () => harness.close());
 
   it('maps locator syntaxes to Playwright and reports trigger labels', async () => {
     const page = await harness.open('flow.html');
     const result = await runAction(page, "click role=button[name='Book an appointment']");
+
     expect(result.triggerLabel).toBe('Book an appointment');
     await runAction(page, 'fill label=Email with x@y.z');
     expect(await page.inputValue('#email')).toBe('x@y.z');
@@ -53,11 +59,13 @@ describe('runAction', () => {
 
   it('stops at the first failing action', async () => {
     const page = await harness.open('flow.html');
+
     const result = await runActions(
       page,
       ["click role=button[name='Book an appointment']", 'click css=.missing', 'click text=6 June'],
       500,
     );
+
     expect(result.error).toContain('Action "click css=.missing" failed');
     expect(result.actionTaken).toBe("click role=button[name='Book an appointment']; click css=.missing");
   });

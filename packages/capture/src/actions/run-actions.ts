@@ -12,9 +12,11 @@ export const runActions = async (
 ): Promise<IStepActionsResult> => {
   const completed: string[] = [];
   let triggerLabel: string | undefined;
+
   for (const raw of actions) {
     try {
       const result = await runAction(page, raw, timeout);
+
       completed.push(result.action);
       triggerLabel = result.triggerLabel ?? triggerLabel;
     } catch (error) {
@@ -25,8 +27,10 @@ export const runActions = async (
       };
     }
   }
+
   if (actions.length > 0) {
     await waitForQuiet(page, SETTLE_AFTER_ACTIONS_MS);
   }
+
   return { actionTaken: completed.length > 0 ? completed.join(FLOW_STEP_SEPARATOR) : undefined, triggerLabel };
 };

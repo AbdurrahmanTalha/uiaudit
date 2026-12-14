@@ -7,6 +7,7 @@ export const isOnLoginUrl = (pageUrl: string, profile: IAuthProfile, baseUrl?: s
   if (!profile.loginUrl || !/^https?:/i.test(pageUrl)) {
     return false;
   }
+
   return samePath(pageUrl, new URL(profile.loginUrl, baseUrl ?? pageUrl).toString());
 };
 
@@ -22,12 +23,15 @@ const isSelectorVisible = (page: Page, selector: string): Promise<boolean> =>
 
 const passesLoggedInCheck = async (page: Page, profile: IAuthProfile): Promise<boolean> => {
   const check = profile.loggedInCheck;
+
   if (typeof check === 'function') {
     return Boolean(await check(page).catch(() => false));
   }
+
   if ('selector' in check) {
     return isSelectorVisible(page, check.selector);
   }
+
   return !page.url().includes(check.urlExcludes);
 };
 
