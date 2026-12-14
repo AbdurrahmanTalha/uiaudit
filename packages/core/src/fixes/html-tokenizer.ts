@@ -95,52 +95,55 @@ const readStartTag = (html: string, start: number): IHtmlElement | null => {
   return null;
 };
 
+const readCloseTag = (html: string, lt: number, tokens: IHtmlTokens): number => {
+  const end = skipPast(html, lt, '>');
+
+  const name = html
+    .slice(lt + 2, end - 1)
+    .trim()
+    .toLowerCase();
+
+  tokens.closes.push({ name, start: lt, end });
+
+  return end;
+};
+
+const readOpenTag = (html: string, lt: number, tokens: IHtmlTokens): number => {
+  const element = readStartTag(html, lt);
+
+  if (!element) {
+    return lt + 1;
+  }
+
+  tokens.opens.push(element);
+
+  if (!RAW_TEXT_ELEMENTS.has(element.name)) {
+    return element.startTagEnd;
+  }
+
+  const rawTextEnd = html.toLowerCase().indexOf(`</${element.name}`, element.startTagEnd);
+
+  return rawTextEnd === -1 ? html.length : rawTextEnd;
+};
+
+const readTagAt = (html: string, lt: number, tokens: IHtmlTokens): number => {
+  if (html.startsWith('<!--', lt)) {
+    return skipPast(html, lt, '-->');
+  }
+
+  if (html[lt + 1] === '!' || html[lt + 1] === '?') {
+    return skipPast(html, lt, '>');
+  }
+
+  return html[lt + 1] === '/' ? readCloseTag(html, lt, tokens) : readOpenTag(html, lt, tokens);
+};
+
 export const tokenizeHtml = (html: string): IHtmlTokens => {
   const tokens: IHtmlTokens = { opens: [], closes: [] };
-  let cursor = 0;
+  let cursor = html.indexOf('<');
 
-  while (cursor < html.length) {
-    const lt = html.indexOf('<', cursor);
-
-    if (lt === -1) {
-      break;
-    }
-
-    if (html.startsWith('<!--', lt)) {
-      cursor = skipPast(html, lt, '-->');
-    } else if (html[lt + 1] === '!' || html[lt + 1] === '?') {
-      cursor = skipPast(html, lt, '>');
-    } else if (html[lt + 1] === '/') {
-      const end = skipPast(html, lt, '>');
-
-      tokens.closes.push({
-        name: html
-          .slice(lt + 2, end - 1)
-          .trim()
-          .toLowerCase(),
-        start: lt,
-        end,
-      });
-
-      cursor = end;
-    } else {
-      const element = readStartTag(html, lt);
-
-      if (!element) {
-        cursor = lt + 1;
-        continue;
-      }
-
-      tokens.opens.push(element);
-
-      cursor = RAW_TEXT_ELEMENTS.has(element.name)
-        ? html.toLowerCase().indexOf(`</${element.name}`, element.startTagEnd)
-        : element.startTagEnd;
-
-      if (cursor === -1) {
-        cursor = html.length;
-      }
-    }
+  while (cursor !== -1 && cursor < html.length) {
+    cursor = html.indexOf('<', readTagAt(html, cursor, tokens));
   }
 
   return tokens;
