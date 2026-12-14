@@ -11,9 +11,10 @@
     "uiaudit": "tsx packages/cli/src/bin.ts",
     "prepare": "husky",
     "commitlint": "commitlint --from main",
-    "lint": "biome check .",
-    "lint:fix": "biome check --write .",
-    "format": "biome format --write .",
+    "lint": "biome check . && pnpm spacing",
+    "lint:fix": "pnpm spacing --write && biome check --write .",
+    "format": "pnpm spacing --write && biome format --write .",
+    "spacing": "tsx tools/spacing/src/bin.ts",
     "fallow": "fallow",
     "fallow:audit": "fallow audit",
     "check": "pnpm typecheck && pnpm lint && pnpm fallow"
