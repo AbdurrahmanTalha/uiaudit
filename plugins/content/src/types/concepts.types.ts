@@ -1,5 +1,3 @@
-import type { z } from 'zod';
-import type { conceptConfirmationSchema } from '../validators/concept-confirmation.validators';
 import type { ITermOccurrence } from './terms.types';
 
 export type TEvidenceKind =
@@ -13,8 +11,6 @@ export type TEvidenceKind =
   | 'semantic';
 
 export type TClusterStatus = 'candidate' | 'confirmed' | 'distinct';
-
-export type TConceptConfirmation = z.infer<typeof conceptConfirmationSchema>;
 
 export type TVariantMap = Record<string, ITermOccurrence[]>;
 
@@ -58,10 +54,4 @@ export interface IUnconfirmedCluster {
 export interface IClusteringResult {
   confirmed: IClusterDraft[];
   unconfirmed: IUnconfirmedCluster[];
-}
-
-export interface IConfirmationResult {
-  confirmed: IClusterDraft[];
-  candidates: IClusterDraft[];
-  distinct: IClusterDraft[];
 }
