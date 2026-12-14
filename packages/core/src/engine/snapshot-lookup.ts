@@ -8,21 +8,27 @@ const indexById = <T extends { id: string }>(items: T[]): Map<string, T> =>
 
 export const pageNodeIndex = (page: IPageSnapshot): Map<string, IUINode> => {
   const cached = nodeIndexes.get(page);
+
   if (cached) {
     return cached;
   }
+
   const index = indexById(page.nodes);
   nodeIndexes.set(page, index);
+
   return index;
 };
 
 const pageTextIndex = (page: IPageSnapshot): Map<string, ITextUnit> => {
   const cached = textIndexes.get(page);
+
   if (cached) {
     return cached;
   }
+
   const index = indexById(page.text);
   textIndexes.set(page, index);
+
   return index;
 };
 
@@ -36,9 +42,11 @@ export const ancestorsAndSelf = (page: IPageSnapshot, node: IUINode): IUINode[] 
   const index = pageNodeIndex(page);
   const chain: IUINode[] = [];
   let current: IUINode | undefined = node;
+
   while (current && !chain.includes(current)) {
     chain.push(current);
     current = current.parentId ? index.get(current.parentId) : undefined;
   }
+
   return chain;
 };

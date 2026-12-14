@@ -15,12 +15,15 @@ const firstBox = (issue: IIssue) =>
 const comparePosition = (a: IIssue, b: IIssue): number => {
   const boxA = firstBox(a);
   const boxB = firstBox(b);
+
   if (boxA.y !== boxB.y) {
     return boxA.y < boxB.y ? -1 : 1;
   }
+
   if (boxA.x !== boxB.x) {
     return boxA.x < boxB.x ? -1 : 1;
   }
+
   return 0;
 };
 
@@ -28,6 +31,7 @@ const compareIssues =
   (pageOrder: Map<string, number>) =>
   (a: IIssue, b: IIssue): number => {
     const rankOf = (issue: IIssue): number => pageOrder.get(issue.location.pageId ?? '') ?? Number.MAX_SAFE_INTEGER;
+
     return (
       compareSeverity(a.severity, b.severity) ||
       rankOf(a) - rankOf(b) ||
@@ -41,5 +45,6 @@ const compareIssues =
 
 export const sortIssues = (issues: readonly IIssue[], pageIds: readonly string[] = []): IIssue[] => {
   const pageOrder = new Map(pageIds.map((pageId, index) => [pageId, index]));
+
   return [...issues].sort(compareIssues(pageOrder));
 };

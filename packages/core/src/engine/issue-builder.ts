@@ -27,10 +27,13 @@ const issuePages = (input: IIssueInput, env: IIssueBuildEnv, nodes: IUINode[], t
   if (input.pageIds && input.pageIds.length > 0) {
     return unique(input.pageIds);
   }
+
   const fromAnchors = unique([...nodes.map((node) => node.pageId), ...texts.map((text) => text.pageId)]);
+
   if (fromAnchors.length > 0) {
     return fromAnchors;
   }
+
   return env.page ? [env.page.pageId] : [];
 };
 
@@ -38,11 +41,15 @@ export const primarySnapshot = (env: IIssueBuildEnv, pages: string[]): IPageSnap
   if (env.page && (pages.length === 0 || pages.includes(env.page.pageId))) {
     return env.page;
   }
+
   const firstPage = pages[0];
+
   if (firstPage === undefined) {
     return null;
   }
+
   const flowStep = env.flow?.steps.find((step) => step.pageId === firstPage)?.snapshot;
+
   return env.session.page(firstPage) ?? flowStep ?? null;
 };
 
@@ -62,6 +69,7 @@ const buildLocation = (
     selectors: nodes.map((node) => node.selector),
     boxes: nodes.map((node) => node.box),
   };
+
   return snapshot?.file ? { ...location, file: snapshot.file } : location;
 };
 
@@ -70,6 +78,7 @@ const anchorTexts = (nodes: IUINode[], texts: ITextUnit[]): string[] =>
 
 const optionalFields = (input: IIssueInput, env: IIssueBuildEnv): Partial<IIssue> => {
   const flow = input.flow ?? env.flow?.name;
+
   return {
     ...(input.fix ? { fix: input.fix } : {}),
     ...(input.rewrite ? { rewrite: input.rewrite } : {}),
@@ -83,6 +92,7 @@ export const buildIssue = (input: IIssueInput, identity: IIssueIdentity, env: II
   const nodes = resolveNodes(env, input.nodeIds ?? [], texts);
   const pages = issuePages(input, env, nodes, texts);
   const snapshot = primarySnapshot(env, pages);
+
   const fingerprint = fingerprintIssue({
     ruleId: identity.ruleId,
     pages,
@@ -91,6 +101,7 @@ export const buildIssue = (input: IIssueInput, identity: IIssueIdentity, env: II
     message: input.message,
     ...(input.key !== undefined ? { key: input.key } : {}),
   });
+
   return {
     ruleId: identity.ruleId,
     category: identity.category,

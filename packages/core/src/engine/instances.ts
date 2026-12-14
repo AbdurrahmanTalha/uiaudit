@@ -4,10 +4,12 @@ import { matchesPagePatterns } from '../utils/index';
 export const governingVariantIndex = (resolved: IResolvedRule, pageId: string, url: string): number => {
   for (let index = resolved.variants.length - 1; index > 0; index--) {
     const pages = resolved.variants[index]?.pages;
+
     if (pages && matchesPagePatterns(pages, pageId, url)) {
       return index;
     }
   }
+
   return 0;
 };
 

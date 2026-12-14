@@ -24,6 +24,7 @@ const buildEnvFor = (runner: IRuleRunner, env: ITraversalEnv): IIssueBuildEnv =>
 
 const recordCrash = (runner: IRuleRunner, env: ITraversalEnv, error: unknown): void => {
   runner.failed = true;
+
   const issue = env.coreRules.issue(
     RULE_ERROR_RULE_ID,
     {
@@ -33,6 +34,7 @@ const recordCrash = (runner: IRuleRunner, env: ITraversalEnv, error: unknown): v
     },
     buildEnvFor(runner, env),
   );
+
   if (issue) {
     env.sink.add(issue);
   }
@@ -46,14 +48,17 @@ const reportFrom = (runner: IRuleRunner, env: ITraversalEnv, input: IIssueInput)
   const { instance } = runner;
   const meta = instance.rule.meta;
   const severity = input.severity ? mildestSeverity(instance.severity, input.severity) : instance.severity;
+
   const identity = {
     ruleId: instance.ruleId,
     category: meta.category,
     severity,
     why: meta.docs.why,
   };
+
   const buildEnv = buildEnvFor(runner, env);
   const issue = buildIssue(input, identity, buildEnv);
+
   if (isGoverningInstance(runner, primarySnapshot(buildEnv, issue.location.pages))) {
     env.sink.add(issue);
   }
@@ -61,17 +66,21 @@ const reportFrom = (runner: IRuleRunner, env: ITraversalEnv, input: IIssueInput)
 
 const readAnalysis = (env: ITraversalEnv, id: string): unknown => {
   const failure = env.analyses.failures[id];
+
   if (failure) {
     throw new Error(`Analyzer '${id}' failed: ${failure.message}`);
   }
+
   if (!(id in env.analyses.results)) {
     throw new Error(`Analyzer '${id}' did not run. Add it to the rule's meta.uses.`);
   }
+
   return env.analyses.results[id];
 };
 
 const ruleContext = (runner: IRuleRunner, env: ITraversalEnv): IRuleContext<unknown> => {
   const { instance } = runner;
+
   return {
     ruleId: instance.ruleId,
     options: instance.options,
@@ -86,15 +95,18 @@ const ruleContext = (runner: IRuleRunner, env: ITraversalEnv): IRuleContext<unkn
 
 export const startRuleRunner = async (instance: IRuleInstance, env: ITraversalEnv): Promise<IRuleRunner> => {
   const runner: IRuleRunner = { instance, entries: [], failed: false, currentPage: null, currentFlow: null };
+
   try {
     const compiled = compileVisitors(await instance.rule.create(ruleContext(runner, env)));
     runner.entries = compiled.entries;
+
     if (compiled.siteEnd) {
       runner.siteEnd = compiled.siteEnd;
     }
   } catch (error) {
     recordCrash(runner, env, error);
   }
+
   return runner;
 };
 
@@ -108,9 +120,11 @@ const dispatch = async (
     if (runner.failed) {
       return;
     }
+
     if (entry.target !== target || !selectorFiltersMatch(subject, entry.filters)) {
       continue;
     }
+
     try {
       await entry.fn(subject);
     } catch (error) {
@@ -124,24 +138,31 @@ const hasTarget = (runner: IRuleRunner, target: TVisitorTarget): boolean =>
 
 const visitPage = async (runners: IRuleRunner[], env: ITraversalEnv, page: IPageSnapshot): Promise<void> => {
   const active = runners.filter((runner) => !runner.failed && isInstanceActiveOn(runner.instance, page));
+
   for (const runner of active) {
     runner.currentPage = page;
   }
+
   for (const runner of active) {
     await dispatch(runner, env, 'page', page);
   }
+
   const nodeRunners = active.filter((runner) => hasTarget(runner, 'node'));
+
   for (const node of page.nodes) {
     for (const runner of nodeRunners) {
       await dispatch(runner, env, 'node', node);
     }
   }
+
   const textRunners = active.filter((runner) => hasTarget(runner, 'text'));
+
   for (const text of page.text) {
     for (const runner of textRunners) {
       await dispatch(runner, env, 'text', text);
     }
   }
+
   for (const runner of active) {
     runner.currentPage = null;
   }
@@ -150,7 +171,9 @@ const visitPage = async (runners: IRuleRunner[], env: ITraversalEnv, page: IPage
 const visitFlow = async (runners: IRuleRunner[], env: ITraversalEnv, flow: IFlowRun): Promise<void> => {
   for (const runner of runners.filter((candidate) => hasTarget(candidate, 'flow'))) {
     runner.currentFlow = flow;
+
     await dispatch(runner, env, 'flow', flow);
+
     runner.currentFlow = null;
   }
 };
@@ -160,6 +183,7 @@ const finishSite = async (runners: IRuleRunner[], env: ITraversalEnv): Promise<v
     if (runner.failed || !runner.siteEnd) {
       continue;
     }
+
     try {
       await runner.siteEnd();
     } catch (error) {
@@ -172,17 +196,21 @@ export const traverse = async (runners: IRuleRunner[], env: ITraversalEnv): Prom
   for (const page of env.session.pages) {
     await visitPage(runners, env, page);
   }
+
   for (const flow of env.session.flows) {
     await visitFlow(runners, env, flow);
   }
+
   await finishSite(runners, env);
 };
 
 export const runRuleInstances = async (instances: IRuleInstance[], env: ITraversalEnv): Promise<void> => {
   const runners: IRuleRunner[] = [];
+
   for (const instance of instances) {
     runners.push(await startRuleRunner(instance, env));
   }
+
   await traverse(
     runners.filter((runner) => !runner.failed),
     env,

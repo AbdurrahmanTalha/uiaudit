@@ -18,6 +18,7 @@ export const captureOptionsFor = (request: ISnapshotRequest): ICaptureOptions =>
   const { options, plugins, context } = request;
   const config = options.config;
   const baseUrl = config.baseUrl ?? context?.baseUrl;
+
   return {
     cwd: options.cwd,
     viewports: resolveViewports(config.viewports),
@@ -38,30 +39,38 @@ export const captureOptionsFor = (request: ISnapshotRequest): ICaptureOptions =>
 
 const resolveTargets = async (request: ISnapshotRequest): Promise<ITarget[]> => {
   const { options, plugins, context } = request;
+
   if (options.targets && options.targets.length > 0) {
     return options.targets;
   }
+
   const baseUrl = options.config.baseUrl ?? context?.baseUrl;
+
   return targetsFromSources(options.config, plugins, { cwd: options.cwd, context, ...optional('baseUrl', baseUrl) });
 };
 
 const captureWith = async (capturer: ICapturer, request: ISnapshotRequest): Promise<ICaptureResult> => {
   const targets = await resolveTargets(request);
+
   if (targets.length === 0) {
     throw new UiauditConfigError(
       'Nothing to lint: pass files or URLs, or configure sources (or pages/flows in the context file).',
     );
   }
+
   return capturer.capture(targets, captureOptionsFor(request));
 };
 
 export const obtainSnapshots = async (request: ISnapshotRequest): Promise<ICaptureResult> => {
   const { snapshots, capturer } = request.options;
+
   if (snapshots) {
     return { pages: snapshots.pages, flows: snapshots.flows ?? [], errors: [] };
   }
+
   if (!capturer) {
     throw new UiauditConfigError('lint() needs either a capturer or pre-captured snapshots.');
   }
+
   return captureWith(capturer, request);
 };

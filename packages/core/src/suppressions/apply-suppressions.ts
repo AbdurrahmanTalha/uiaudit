@@ -17,6 +17,7 @@ const directiveKey = (pageId: string, directiveId: string): string => `${pageId}
 
 const collectDirectives = (pages: IPageSnapshot[]): Map<string, IDirectiveRecord> => {
   const records = new Map<string, IDirectiveRecord>();
+
   for (const page of pages) {
     for (const directive of page.suppressions) {
       const key = directiveKey(page.pageId, directive.id);
@@ -25,17 +26,21 @@ const collectDirectives = (pages: IPageSnapshot[]): Map<string, IDirectiveRecord
       }
     }
   }
+
   return records;
 };
 
 const matchingMarks = (input: ISuppressionInput, issue: IIssue): IInlineSuppressionMatch | null => {
   const page = issueSnapshot(input.session, issue);
+
   if (!page) {
     return null;
   }
+
   const marks = issueAnchorNodes(input.session, issue, page)
     .flatMap((node) => suppressionMarksFor(page, node.id))
     .filter((mark) => ruleMatchesAny(mark.rules, issue.ruleId));
+
   return marks.length > 0 ? { page, marks } : null;
 };
 
@@ -52,9 +57,11 @@ const recordMatches = (
 
 const unusedRulesOf = (record: IDirectiveRecord, input: ISuppressionInput): string[] => {
   const { directive, matchedRules, page } = record;
+
   if (directive.rules.length === 0) {
     return matchedRules.size === 0 ? [ALL_RULES_MARKER] : [];
   }
+
   return directive.rules.filter(
     (rule) => ![...matchedRules].some((matched) => ruleMatchesAny([rule], matched)) && input.isRuleActiveOn(rule, page),
   );
@@ -63,6 +70,7 @@ const unusedRulesOf = (record: IDirectiveRecord, input: ISuppressionInput): stri
 const unusedIssue = (record: IDirectiveRecord, rules: string[], input: ISuppressionInput): IIssue | null => {
   const { directive, page } = record;
   const label = rules.includes(ALL_RULES_MARKER) ? 'all rules' : rules.map((rule) => `'${rule}'`).join(', ');
+
   return input.coreRules.issue(
     UNUSED_SUPPRESSION_RULE_ID,
     {
@@ -85,10 +93,12 @@ const unusedIssue = (record: IDirectiveRecord, rules: string[], input: ISuppress
 const unusedSuppressionIssues = (records: Map<string, IDirectiveRecord>, input: ISuppressionInput): IIssue[] =>
   [...records.values()].flatMap((record) => {
     const rules = unusedRulesOf(record, input);
+
     if (rules.length === 0) {
       return [];
     }
     const issue = unusedIssue(record, rules, input);
+
     return issue ? [issue] : [];
   });
 
@@ -96,19 +106,24 @@ export const applySuppressions = (input: ISuppressionInput): ISuppressionOutcome
   const records = collectDirectives(input.pages);
   const kept: IIssue[] = [];
   let suppressed = 0;
+
   for (const issue of input.issues) {
     const inline = matchingMarks(input, issue);
+
     if (inline) {
       recordMatches(records, inline.page, inline.marks, issue.ruleId);
     }
+
     if (inline || isIgnoredByConfig(input.session, input.ignore, issue)) {
       suppressed++;
     } else {
       kept.push(issue);
     }
   }
+
   const unused = unusedSuppressionIssues(records, input).filter(
     (issue) => !isIgnoredByConfig(input.session, input.ignore, issue),
   );
+
   return { kept, suppressed, unused };
 };

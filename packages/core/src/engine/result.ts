@@ -19,11 +19,13 @@ const resultPage = (page: IPageSnapshot): ILintResultPage => ({
 
 const resultRules = (instances: IRuleInstance[]): ILintResultRule[] => {
   const byId = new Map<string, ILintResultRule>();
+
   for (const instance of instances) {
     if (!byId.has(instance.ruleId)) {
       byId.set(instance.ruleId, { id: instance.ruleId, severity: instance.severity, source: instance.plugin.name });
     }
   }
+
   return [...byId.values()];
 };
 
