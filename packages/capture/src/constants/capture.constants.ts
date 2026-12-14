@@ -7,7 +7,6 @@ export const STATE_ACTION_TIMEOUT_MS = 1500;
 export const ACTION_TIMEOUT_MS = 10000;
 export const SETTLE_AFTER_ACTIONS_MS = 2000;
 export const SCREENSHOT_DIR = 'screenshots';
-export const ANONYMOUS_PROFILE = 'anonymous';
 export const FLOW_STEP_SEPARATOR = '; ';
 export const ACTION_VERBS = [
   'click',

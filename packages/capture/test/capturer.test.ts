@@ -1,4 +1,4 @@
-import { copyFileSync, mkdtempSync, readdirSync, writeFileSync } from 'node:fs';
+import { copyFileSync, mkdtempSync, readdirSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import type { ICaptureOptions, ICapturer, TProductContext } from '@uiaudit/core';
@@ -119,27 +119,6 @@ describe('createCapturer', () => {
     expect(run.steps).toHaveLength(1);
     expect(run.steps[0].error).toContain('Action "click text=Does not exist" failed');
   }, 30000);
-
-  it('serves cached snapshots when the source file is unchanged', async () => {
-    const cacheDir = join(cwd, 'cache');
-    const logs: string[] = [];
-    const options = optionsFor(cwd, { cacheDir, log: (message) => logs.push(message) });
-
-    writeFileSync(join(cwd, 'cached.html'), '<html><body><h1>Version one</h1></body></html>');
-
-    const first = await capturer.capture([{ id: 'cached', url: 'cached.html' }], options);
-    const second = await capturer.capture([{ id: 'cached', url: 'cached.html' }], options);
-
-    expect(logs.filter((line) => line.startsWith('Cache hit'))).toHaveLength(1);
-    expect(second.pages[0]).toEqual(first.pages[0]);
-    expect(readdirSync(join(cacheDir, 'anonymous'))).toHaveLength(1);
-    writeFileSync(join(cwd, 'cached.html'), '<html><body><h1>Version two</h1></body></html>');
-
-    const third = await capturer.capture([{ id: 'cached', url: 'cached.html' }], options);
-
-    expect(third.pages[0].nodes.some((node) => node.text === 'Version two')).toBe(true);
-    expect(logs.filter((line) => line.startsWith('Cache hit'))).toHaveLength(1);
-  });
 
   it('reports unresolvable targets', async () => {
     const result = await capturer.capture([{ id: 'nowhere', url: '/relative' }], optionsFor(cwd));

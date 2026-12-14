@@ -1,7 +1,5 @@
 export * from './action.types';
 export * from './auth.types';
-export * from './cache.types';
-export * from './cache-store.types';
 export * from './capture.types';
 export * from './dom.types';
 export * from './pool.types';

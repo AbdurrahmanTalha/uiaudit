@@ -1,7 +1,6 @@
 import type { ICaptureError, ICaptureOptions, IFlowRun, IPageSnapshot, ITarget, IViewport } from '@uiaudit/core';
 import type { Browser } from 'playwright';
 import type { IResolvedSession } from './auth.types';
-import type { ISnapshotCache } from './cache-store.types';
 
 export interface IResolvedTarget {
   target: ITarget;
@@ -14,7 +13,6 @@ export interface ICaptureRun {
   browser: Browser;
   options: ICaptureOptions;
   sessions: Map<string, IResolvedSession>;
-  cache: ISnapshotCache | null;
   pages: IPageSnapshot[];
   flows: IFlowRun[];
   errors: ICaptureError[];

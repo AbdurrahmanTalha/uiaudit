@@ -1,5 +1,4 @@
 export * from './auth.constants';
-export * from './cache.constants';
 export * from './capture.constants';
 export * from './dom.constants';
 export * from './locator.constants';

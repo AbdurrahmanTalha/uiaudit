@@ -1,7 +1,6 @@
 export * from './a11y/index';
 export * from './actions/index';
 export * from './auth/index';
-export * from './cache/index';
 export * from './capturer/index';
 export * from './constants/index';
 export * from './flows/index';

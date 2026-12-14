@@ -1,41 +1,11 @@
-import { resolve } from 'node:path';
 import type { IPageSnapshot } from '@uiaudit/core';
-import type { Page, Response } from 'playwright';
+import type { Page } from 'playwright';
 import { runActions } from '../actions/index';
 import { gotoAndSettle, waitForSelectorIfAny } from '../browser/index';
-import { cacheKeyFor, extractorSignatures, hashFileContents } from '../cache/index';
 import { snapshotPage } from '../snapshot/index';
-import { landedOnLoginPage, openTaskPage, reportLoginRedirect, snapshotFlags, timeoutOf } from '../tasks/index';
+import { landedOnLoginPage, openTaskPage, reportLoginRedirect, timeoutOf } from '../tasks/index';
 import type { ICaptureRun, ICaptureTask } from '../types/index';
-import { errorMessage, hashText } from '../utils/index';
-
-const sourceHashOf = async (
-  run: ICaptureRun,
-  task: ICaptureTask,
-  response: Response | null,
-  page: Page,
-): Promise<string> => {
-  if (task.resolved.file) {
-    return hashFileContents(resolve(run.options.cwd, task.resolved.file));
-  }
-
-  const body = response ? await response.text().catch(() => null) : null;
-
-  return hashText(body ?? (await page.content()), 40);
-};
-
-const cacheKeyOf = (run: ICaptureRun, task: ICaptureTask, sourceHash: string): string =>
-  cacheKeyFor({
-    targetId: task.resolved.target.id,
-    url: task.resolved.target.url,
-    sourceHash,
-    viewport: task.viewport,
-    extractors: extractorSignatures(run.options.extractors),
-    profile: task.resolved.profile,
-    actions: task.resolved.target.do ?? [],
-    waitFor: task.resolved.target.waitFor,
-    flags: snapshotFlags(run.options),
-  });
+import { errorMessage } from '../utils/index';
 
 const freshSnapshot = async (run: ICaptureRun, task: ICaptureTask, page: Page): Promise<IPageSnapshot | null> => {
   const { target } = task.resolved;
@@ -65,21 +35,22 @@ const freshSnapshot = async (run: ICaptureRun, task: ICaptureTask, page: Page): 
   });
 };
 
-const navigate = async (run: ICaptureRun, task: ICaptureTask, page: Page): Promise<Response | null | undefined> => {
+const navigate = async (run: ICaptureRun, task: ICaptureTask, page: Page): Promise<boolean> => {
   try {
-    return await gotoAndSettle(page, task.resolved.url, timeoutOf(run.options));
+    await gotoAndSettle(page, task.resolved.url, timeoutOf(run.options));
+
+    return true;
   } catch (error) {
     run.errors.push({ code: 'navigation-failed', message: errorMessage(error), target: task.resolved.target.id });
 
-    return undefined;
+    return false;
   }
 };
 
 const captureOnPage = async (run: ICaptureRun, task: ICaptureTask, page: Page): Promise<void> => {
   const { target, profile } = task.resolved;
-  const response = await navigate(run, task, page);
 
-  if (response === undefined) {
+  if (!(await navigate(run, task, page))) {
     return;
   }
 
@@ -87,24 +58,11 @@ const captureOnPage = async (run: ICaptureRun, task: ICaptureTask, page: Page): 
     return reportLoginRedirect(run, profile, target.id);
   }
 
-  const key = cacheKeyOf(run, task, await sourceHashOf(run, task, response, page));
-  const cached = await run.cache?.read(profile, key);
-
-  if (cached) {
-    run.options.log?.(`Cache hit: ${target.id} @ ${task.viewport.name}`);
-    run.pages.push(cached);
-
-    return;
-  }
-
   const snapshot = await freshSnapshot(run, task, page);
 
-  if (!snapshot) {
-    return;
+  if (snapshot) {
+    run.pages.push(snapshot);
   }
-
-  await run.cache?.write(profile, key, snapshot);
-  run.pages.push(snapshot);
 };
 
 export const capturePageTask = async (run: ICaptureRun, task: ICaptureTask): Promise<void> => {
