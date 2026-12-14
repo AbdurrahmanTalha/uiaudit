@@ -1,6 +1,6 @@
-import { describe, expect, it } from 'vitest';
 import { stylish } from '@uiaudit/formatters';
-import { PLAIN_CONTEXT, createCleanLintResult, createLintResult } from './fixtures/index';
+import { describe, expect, it } from 'vitest';
+import { createCleanLintResult, createLintResult, PLAIN_CONTEXT } from './fixtures/index';
 
 describe('stylish', () => {
   it('renders the plan section 10 layout', async () => {
@@ -43,12 +43,16 @@ describe('stylish', () => {
 
   it('shows notices, info counts and truncates long selector lists', async () => {
     const result = createLintResult();
-    result.notices = ['AI rules skipped: no provider configured'];
+    result.notices = ['Skipped 1 rule(s) that need flows'];
     const first = result.issues[0];
-    if (!first) throw new Error('fixture has no issues');
-    result.issues = [{ ...first, severity: 'info', location: { ...first.location, selectors: ['.a', '.b', '.c', '.d', '.e'] } }];
+    if (!first) {
+      throw new Error('fixture has no issues');
+    }
+    result.issues = [
+      { ...first, severity: 'info', location: { ...first.location, selectors: ['.a', '.b', '.c', '.d', '.e'] } },
+    ];
     const output = await stylish.format(result, PLAIN_CONTEXT);
-    expect(output).toContain('ℹ AI rules skipped: no provider configured');
+    expect(output).toContain('ℹ Skipped 1 rule(s) that need flows');
     expect(output).toContain('.a, .b, .c +2 more');
     expect(output).toContain('✖ 1 issue (0 errors, 0 warnings, 1 info)');
   });

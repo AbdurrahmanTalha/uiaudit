@@ -15,9 +15,13 @@ const firstIssueFor = (result: ILintResult, ruleId: string): IIssue | undefined 
 
 const ruleSeverities = (result: ILintResult): Map<string, { severity: TSeverity; source?: string }> => {
   const severities = new Map<string, { severity: TSeverity; source?: string }>();
-  for (const rule of result.rules) severities.set(rule.id, { severity: rule.severity, source: rule.source });
+  for (const rule of result.rules) {
+    severities.set(rule.id, { severity: rule.severity, source: rule.source });
+  }
   for (const issue of result.issues) {
-    if (!severities.has(issue.ruleId)) severities.set(issue.ruleId, { severity: issue.severity, source: issue.source });
+    if (!severities.has(issue.ruleId)) {
+      severities.set(issue.ruleId, { severity: issue.severity });
+    }
   }
   return severities;
 };
@@ -66,8 +70,6 @@ const buildResult = (issue: IIssue, result: ILintResult, cwd: string, ruleIndex:
   partialFingerprints: { [SARIF_FINGERPRINT_KEY]: issue.fingerprint },
   properties: {
     category: issue.category,
-    source: issue.source,
-    confidence: issue.confidence,
     viewport: issue.location.viewport,
     url: issue.location.url,
     pages: issue.location.pages,
@@ -84,7 +86,9 @@ export const buildSarifLog = (result: ILintResult, cwd: string): ISarifLog => {
     version: SARIF_VERSION,
     runs: [
       {
-        tool: { driver: { name: result.tool.name, version: result.tool.version, informationUri: TOOL_INFORMATION_URI, rules } },
+        tool: {
+          driver: { name: result.tool.name, version: result.tool.version, informationUri: TOOL_INFORMATION_URI, rules },
+        },
         results: result.issues.map((issue) => buildResult(issue, result, cwd, indexById.get(issue.ruleId) ?? 0)),
       },
     ],

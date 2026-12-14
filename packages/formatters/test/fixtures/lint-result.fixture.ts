@@ -41,8 +41,6 @@ const componentDrift: IIssue = {
     ],
   }),
   fix: { kind: 'suggestion', text: 'radius 6px → 8px, height 38px → 40px' },
-  source: 'rule',
-  confidence: 1,
   fingerprint: 'a1b2c3d4e5',
 };
 
@@ -57,8 +55,6 @@ const spacingOffScale: IIssue = {
     selectors: ['.card-list > .card:nth-child(2)'],
     boxes: [{ x: 10, y: 10, w: 180, h: 30 }],
   }),
-  source: 'rule',
-  confidence: 1,
   fingerprint: 'f6e5d4c3b2',
 };
 
@@ -70,8 +66,6 @@ const contentLength: IIssue = {
   why: 'Short, specific labels are faster to scan.',
   location: bookingLocation({ textIds: ['t7'], selectors: ['.confirm-btn'], boxes: [{ x: 20, y: 60, w: 50, h: 20 }] }),
   rewrite: { before: 'Click here to confirm your booking', after: 'Confirm booking' },
-  source: 'rule',
-  confidence: 0.9,
   fingerprint: '0123456789',
   data: { role: 'button', criterion: 'concise' },
 };
@@ -84,8 +78,6 @@ const termVariants: IIssue = {
   why: 'One thing, one name.',
   location: location({ pages: ['booking@desktop', 'dashboard@desktop', 'settings@desktop'] }),
   fix: { kind: 'suggestion', text: '"Bulletin" in nav + 1 title · "OB" on dashboard (never defined)' },
-  source: 'rule',
-  confidence: 0.95,
   fingerprint: 'deadbeef00',
 };
 
