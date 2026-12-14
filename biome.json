@@ -1,0 +1,129 @@
+{
+  "$schema": "https://biomejs.dev/schemas/2.6.11/schema.json",
+  "vcs": {
+    "enabled": true,
+    "clientKind": "git",
+    "useIgnoreFile": true
+  },
+  "files": {
+    "ignoreUnknown": true,
+    "includes": [
+      "**",
+      "!**/dist",
+      "!**/node_modules",
+      "!**/.uiaudit",
+      "!**/.fallow",
+      "!tools/bench/.bench-cases",
+      "!tools/bench/results",
+      "!**/*.md"
+    ]
+  },
+  "plugins": [
+    "./biome-plugins/no-type-outside-types-file.grit",
+    "./biome-plugins/no-enum-outside-enums-file.grit",
+    "./biome-plugins/no-constant-outside-constants-file.grit",
+    "./biome-plugins/no-helper-in-declaration-files.grit",
+    "./biome-plugins/no-inline-object-type-assertion.grit"
+  ],
+  "formatter": {
+    "enabled": true,
+    "indentStyle": "space",
+    "indentWidth": 2,
+    "lineWidth": 120
+  },
+  "javascript": {
+    "formatter": {
+      "quoteStyle": "single",
+      "semicolons": "always",
+      "trailingCommas": "all",
+      "arrowParentheses": "always"
+    }
+  },
+  "linter": {
+    "enabled": true,
+    "rules": {
+      "preset": "recommended",
+      "complexity": {
+        "noUselessUndefinedInitialization": "error"
+      },
+      "correctness": {
+        "noInnerDeclarations": "error",
+        "noUndeclaredVariables": "error",
+        "noUnusedFunctionParameters": "error",
+        "noUnusedImports": "error",
+        "noUnusedPrivateClassMembers": "error",
+        "noUnusedVariables": "error"
+      },
+      "nursery": {
+        "noImpliedEval": "error"
+      },
+      "style": {
+        "useNamingConvention": {
+          "level": "error",
+          "options": {
+            "strictCase": false,
+            "conventions": [
+              {
+                "selector": {
+                  "kind": "interface"
+                },
+                "match": "I([A-Z].*)",
+                "formats": ["PascalCase"]
+              },
+              {
+                "selector": {
+                  "kind": "typeAlias"
+                },
+                "match": "T([A-Z].*)",
+                "formats": ["PascalCase"]
+              },
+              {
+                "selector": {
+                  "kind": "enum"
+                },
+                "match": "E([A-Z].*)",
+                "formats": ["PascalCase"]
+              }
+            ]
+          }
+        },
+        "noNamespace": "error",
+        "noNestedTernary": "error",
+        "useArrayLiterals": "error",
+        "useBlockStatements": "error",
+        "useConsistentArrowReturn": "error",
+        "useThrowOnlyError": "error"
+      },
+      "suspicious": {
+        "noDeprecatedImports": "error",
+        "noEmptyBlockStatements": "error",
+        "noExplicitAny": "error",
+        "noSkippedTests": "error"
+      }
+    },
+    "domains": {
+      "project": "recommended",
+      "test": "recommended"
+    }
+  },
+  "assist": {
+    "enabled": true,
+    "actions": {
+      "source": {
+        "organizeImports": "on"
+      }
+    }
+  },
+  "overrides": [
+    {
+      "includes": ["packages/core/src/types/snapshot.types.ts"],
+      "linter": {
+        "rules": {
+          "suspicious": {
+            "noEmptyInterface": "off"
+          }
+        }
+      }
+    }
+  ]
+}

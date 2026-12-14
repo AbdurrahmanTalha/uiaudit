@@ -1,0 +1,7 @@
+node_modules
+dist
+.uiaudit/
+*.tsbuildinfo
+coverage
+.fallow/
+tools/bench/.bench-cases/
