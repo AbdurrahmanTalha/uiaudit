@@ -74,9 +74,6 @@ importers:
       '@uiaudit/plugin-a11y':
         specifier: workspace:*
         version: link:../../plugins/a11y
-      '@uiaudit/plugin-ai':
-        specifier: workspace:*
-        version: link:../../plugins/ai
       '@uiaudit/plugin-content':
         specifier: workspace:*
         version: link:../../plugins/content
@@ -171,18 +168,6 @@ importers:
       zod:
         specifier: ^3.24.1
         version: 3.25.76
-
-  plugins/ai:
-    dependencies:
-      '@uiaudit/core':
-        specifier: workspace:*
-        version: link:../../packages/core
-      zod:
-        specifier: ^3.24.1
-        version: 3.25.76
-      zod-to-json-schema:
-        specifier: ^3.24.1
-        version: 3.25.2(zod@3.25.76)
 
   plugins/content:
     dependencies:

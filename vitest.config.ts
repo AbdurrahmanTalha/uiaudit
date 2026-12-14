@@ -16,7 +16,6 @@ export default defineConfig({
       '@uiaudit/plugin-interaction': r('./plugins/interaction/src/index.ts'),
       '@uiaudit/plugin-a11y': r('./plugins/a11y/src/index.ts'),
       '@uiaudit/plugin-content': r('./plugins/content/src/index.ts'),
-      '@uiaudit/plugin-ai': r('./plugins/ai/src/index.ts'),
     },
   },
   test: {

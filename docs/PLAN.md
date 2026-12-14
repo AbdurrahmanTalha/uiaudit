@@ -352,7 +352,6 @@ new RuleTester({ viewports: ['desktop'], css: BUTTON_CSS }).run(rule, {
   - `location`: `{ pageId, url, viewport, nodeIds, selectors, boxes }`
   - `fix?`
   - `fingerprint`
-  - `source` and `confidence`: always `rule` and `1` in v1, reserved so AI issues can be added later without a schema change
 - The plugin API follows semver, and plugins declare the `apiVersion` they were built for.
 
 ### 2.12 Engine run order
@@ -563,8 +562,6 @@ export interface Finding {
   fix?: string; // token or text suggestion
   nodeIds: string[]; // must refer to real nodes
   pages: string[];
-  source: 'rule'; // 'ai' is reserved for the deferred AI plugin
-  confidence: number; // always 1 in v1
   fingerprint: string; // stable ID for baselines and suppressions
 }
 
