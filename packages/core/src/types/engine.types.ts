@@ -9,7 +9,7 @@ export type TCaptureErrorCode = 'auth-expired' | 'capture-failed' | 'navigation-
 export interface ICaptureOptions {
   cwd: string;
   viewports: IViewport[];
-  extractors: IExtractorDefinition<any>[];
+  extractors: IExtractorDefinition<unknown>[];
   context: TProductContext | null;
   auth?: IAuthConfig;
   cacheDir?: string;

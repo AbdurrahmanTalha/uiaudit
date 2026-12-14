@@ -25,7 +25,7 @@ export interface IRuleMeta<O = Record<string, unknown>> {
   description: string;
   defaultSeverity: TSeverity;
   scope: TRuleScope;
-  options?: z.ZodType<O, z.ZodTypeDef, any>;
+  options?: z.ZodType<O, z.ZodTypeDef, unknown>;
   uses?: string[];
   requires?: TRuleRequirement[];
   fixable?: TRuleFixable;
@@ -51,10 +51,16 @@ export interface IVisitors {
   page?: TVisitorFn<IPageSnapshot>;
   flow?: TVisitorFn<IFlowRun>;
   siteEnd?: () => void | Promise<void>;
-  [selector: string]: TVisitorFn<any> | (() => void | Promise<void>) | undefined;
+  [selector: string]:
+    | TVisitorFn<IUINode>
+    | TVisitorFn<ITextUnit>
+    | TVisitorFn<IPageSnapshot>
+    | TVisitorFn<IFlowRun>
+    | (() => void | Promise<void>)
+    | undefined;
 }
 
-export interface IRuleDefinition<O = any> {
+export interface IRuleDefinition<O = Record<string, unknown>> {
   meta: IRuleMeta<O>;
   create(ctx: IRuleContext<O>): IVisitors | Promise<IVisitors>;
 }
@@ -69,13 +75,13 @@ export interface IAnalyzerDefinition<T = unknown> {
   id: string;
   dependsOn?: string[];
   version?: number;
-  run(session: IAuditSession, deps: Record<string, any>, ctx: IAnalyzerContext): T | Promise<T>;
+  run(session: IAuditSession, deps: Record<string, unknown>, ctx: IAnalyzerContext): T | Promise<T>;
 }
 
 export interface IPageLike {
   evaluate<R, A = unknown>(fn: (arg: A) => R | Promise<R>, arg?: A): Promise<R>;
   url(): string;
-  [k: string]: any;
+  [k: string]: unknown;
 }
 
 export interface IExtractorDefinition<T = unknown> {
@@ -101,9 +107,9 @@ export interface ISourceContext {
   baseUrl?: string;
 }
 
-export interface ISourceDefinition<O = any> {
+export interface ISourceDefinition<O = unknown> {
   id: string;
-  options?: z.ZodType<O, z.ZodTypeDef, any>;
+  options?: z.ZodType<O, z.ZodTypeDef, unknown>;
   targets(opts: O, ctx: ISourceContext): Promise<ITarget[]>;
 }
 
@@ -163,10 +169,10 @@ export interface IPluginDefinition {
   name: string;
   apiVersion: number;
   prefixes: string[];
-  rules?: IRuleDefinition<any>[];
-  analyzers?: IAnalyzerDefinition<any>[];
-  extractors?: IExtractorDefinition<any>[];
-  sources?: ISourceDefinition<any>[];
+  rules?: IRuleDefinition<unknown>[];
+  analyzers?: IAnalyzerDefinition<unknown>[];
+  extractors?: IExtractorDefinition<unknown>[];
+  sources?: ISourceDefinition<unknown>[];
   formatters?: IFormatterDefinition[];
   presets?: Record<string, IPreset>;
   llm?: ILlmService;

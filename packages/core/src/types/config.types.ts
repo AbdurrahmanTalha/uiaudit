@@ -1,14 +1,14 @@
-import type { IPluginDefinition, TRuleSetting } from './plugin.types.js';
+import type { IPageLike, IPluginDefinition, TRuleSetting } from './plugin.types.js';
 import type { IViewport } from './snapshot.types.js';
 
 export type TViewportPreset = 'mobile' | 'tablet' | 'desktop';
 export type TViewportSpec = TViewportPreset | IViewport;
-export type TLoggedInCheck = { selector: string } | { urlExcludes: string } | ((page: any) => Promise<boolean>);
+export type TLoggedInCheck = { selector: string } | { urlExcludes: string } | ((page: IPageLike) => Promise<boolean>);
 
 export interface IAuthProfile {
   loginUrl?: string;
   loggedInCheck: TLoggedInCheck;
-  setup?: (page: any, env: NodeJS.ProcessEnv) => Promise<void>;
+  setup?: (page: IPageLike, env: NodeJS.ProcessEnv) => Promise<void>;
   storageStateEnv?: string;
   maxAge?: string;
   persistSessionStorage?: boolean;

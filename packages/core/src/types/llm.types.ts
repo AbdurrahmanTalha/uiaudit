@@ -1,12 +1,12 @@
 import type { z } from 'zod';
 
-export interface ILlmStructuredOptions {
+export interface ILlmStructuredOptions<T = unknown> {
   prompt: string;
   pages?: string[];
   flow?: string;
   excerpts?: string[];
   runs?: number;
-  agreementKeys?: (result: any) => string[];
+  agreementKeys?: (result: T) => string[];
   cacheKey?: string;
 }
 
@@ -20,6 +20,6 @@ export interface ILlmStructuredResult<T> {
 export interface ILlmService {
   provider: string;
   model: string;
-  structured<S extends z.ZodTypeAny>(schema: S, opts: ILlmStructuredOptions): Promise<ILlmStructuredResult<z.infer<S>>>;
+  structured<S extends z.ZodTypeAny>(schema: S, opts: ILlmStructuredOptions<z.infer<S>>): Promise<ILlmStructuredResult<z.infer<S>>>;
   complete(prompt: string, opts?: { cacheKey?: string }): Promise<string>;
 }
