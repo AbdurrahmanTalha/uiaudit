@@ -11,7 +11,13 @@ export const gotoAndSettle = async (page: Page, url: string, timeoutMs: number):
   return response;
 };
 
-export const waitForSelectorIfAny = async (page: Page, selector: string | undefined, timeoutMs: number): Promise<void> => {
-  if (!selector) return;
+export const waitForSelectorIfAny = async (
+  page: Page,
+  selector: string | undefined,
+  timeoutMs: number,
+): Promise<void> => {
+  if (!selector) {
+    return;
+  }
   await page.waitForSelector(selector, { state: 'visible', timeout: timeoutMs });
 };

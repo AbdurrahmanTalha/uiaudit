@@ -1,9 +1,10 @@
+import { randomUUID } from 'node:crypto';
 import { createServer, type IncomingMessage, type ServerResponse } from 'node:http';
 import type { AddressInfo } from 'node:net';
-import { randomUUID } from 'node:crypto';
 import type { IAuthTestServer } from '../types/index';
 
-const page = (body: string): string => `<!doctype html><html><head><title>App</title></head><body>${body}</body></html>`;
+const page = (body: string): string =>
+  `<!doctype html><html><head><title>App</title></head><body>${body}</body></html>`;
 
 const LOGIN_PAGE = page(`
   <h1>Sign in</h1>
@@ -15,7 +16,9 @@ const LOGIN_PAGE = page(`
 
 const DASHBOARD_PAGE = page(`<h1>Dashboard</h1><nav data-testid="user-menu">Signed in</nav>`);
 
-const SESSION_STORAGE_LOGIN = page(`<script>sessionStorage.setItem('token', 'abc'); location.href = '/ss-dashboard';</script>`);
+const SESSION_STORAGE_LOGIN = page(
+  `<script>sessionStorage.setItem('token', 'abc'); location.href = '/ss-dashboard';</script>`,
+);
 
 const SESSION_STORAGE_DASHBOARD = page(`<h1 id="state">Checking</h1><script>
   const ok = sessionStorage.getItem('token') === 'abc';
@@ -57,12 +60,24 @@ export const startAuthTestServer = async (): Promise<IAuthTestServer> => {
       const form = new URLSearchParams(await readBody(request));
       return form.get('password') === 'secret' ? grant(response) : html(response, LOGIN_PAGE);
     }
-    if (path === '/login') return html(response, LOGIN_PAGE);
-    if (path === '/login-auto') return grant(response);
-    if (path === '/ss-login') return html(response, SESSION_STORAGE_LOGIN);
-    if (path === '/ss-dashboard') return html(response, SESSION_STORAGE_DASHBOARD);
-    if (path === '/admin-only') return redirectToLogin(response);
-    if (path === '/dashboard' || path === '/') return loggedIn ? html(response, DASHBOARD_PAGE) : redirectToLogin(response);
+    if (path === '/login') {
+      return html(response, LOGIN_PAGE);
+    }
+    if (path === '/login-auto') {
+      return grant(response);
+    }
+    if (path === '/ss-login') {
+      return html(response, SESSION_STORAGE_LOGIN);
+    }
+    if (path === '/ss-dashboard') {
+      return html(response, SESSION_STORAGE_DASHBOARD);
+    }
+    if (path === '/admin-only') {
+      return redirectToLogin(response);
+    }
+    if (path === '/dashboard' || path === '/') {
+      return loggedIn ? html(response, DASHBOARD_PAGE) : redirectToLogin(response);
+    }
     response.writeHead(404).end();
   };
 

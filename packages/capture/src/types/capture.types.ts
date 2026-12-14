@@ -1,5 +1,5 @@
-import type { Browser } from 'playwright';
 import type { ICaptureError, ICaptureOptions, IFlowRun, IPageSnapshot, ITarget, IViewport } from '@uiaudit/core';
+import type { Browser } from 'playwright';
 import type { IResolvedSession } from './auth.types';
 import type { ISnapshotCache } from './cache-store.types';
 

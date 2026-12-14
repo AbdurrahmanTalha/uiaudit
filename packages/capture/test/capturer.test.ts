@@ -1,8 +1,8 @@
-import { afterAll, beforeAll, describe, expect, it } from 'vitest';
-import { mkdtempSync, readdirSync, writeFileSync, copyFileSync } from 'node:fs';
+import { copyFileSync, mkdtempSync, readdirSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import type { ICaptureOptions, ICapturer, TProductContext } from '@uiaudit/core';
+import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { createCapturer } from '../src/index';
 import { FIXTURES_DIR } from './helpers/index';
 
@@ -49,7 +49,13 @@ describe('createCapturer', () => {
 
   it('runs page actions before snapshotting', async () => {
     const result = await capturer.capture(
-      [{ id: 'pick-time', url: 'flow.html', do: ["click role=button[name='Book an appointment']", 'fill label=Email with a@b.co'] }],
+      [
+        {
+          id: 'pick-time',
+          url: 'flow.html',
+          do: ["click role=button[name='Book an appointment']", 'fill label=Email with a@b.co'],
+        },
+      ],
       optionsFor(cwd),
     );
     expect(result.errors).toEqual([]);
@@ -58,7 +64,10 @@ describe('createCapturer', () => {
   });
 
   it('reports a failing page action as a capture error', async () => {
-    const result = await capturer.capture([{ id: 'broken', url: 'flow.html', do: ['click text=Nope'] }], optionsFor(cwd));
+    const result = await capturer.capture(
+      [{ id: 'broken', url: 'flow.html', do: ['click text=Nope'] }],
+      optionsFor(cwd),
+    );
     expect(result.pages).toEqual([]);
     expect(result.errors[0]).toMatchObject({ code: 'capture-failed', target: 'broken' });
     expect(result.errors[0].message).toContain('click text=Nope');
@@ -67,7 +76,10 @@ describe('createCapturer', () => {
   it('runs flows in one tab, snapshotting before each step', async () => {
     const flow = bookingFlow([
       { page: 'home', do: ["click role=button[name='Book an appointment']"] },
-      { page: 'pick-time', do: ['fill label=Email with sam@example.com', 'click text=6 June', "click role=button[name='Continue']"] },
+      {
+        page: 'pick-time',
+        do: ['fill label=Email with sam@example.com', 'click text=6 June', "click role=button[name='Continue']"],
+      },
       { page: 'confirm', do: [] },
     ]);
     const result = await capturer.capture([{ id: 'flow:book', url: 'flow.html', flow }], optionsFor(cwd));

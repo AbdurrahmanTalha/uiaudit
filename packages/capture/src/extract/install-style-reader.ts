@@ -8,9 +8,7 @@ export function installStyleReader(): void {
   };
 
   const lineHeightOf = (style: CSSStyleDeclaration): number =>
-    style.lineHeight === 'normal'
-      ? Math.round(toPixels(style.fontSize) * 1.2 * 100) / 100
-      : toPixels(style.lineHeight);
+    style.lineHeight === 'normal' ? Math.round(toPixels(style.fontSize) * 1.2 * 100) / 100 : toPixels(style.lineHeight);
 
   const sidesOf = (style: CSSStyleDeclaration, property: string): [number, number, number, number] => [
     toPixels(style.getPropertyValue(`${property}-top`)),

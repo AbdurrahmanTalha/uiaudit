@@ -1,3 +1,3 @@
 export * from './launch';
-export * from './prepare-page';
 export * from './navigate';
+export * from './prepare-page';

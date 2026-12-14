@@ -9,5 +9,16 @@ export const SETTLE_AFTER_ACTIONS_MS = 2000;
 export const SCREENSHOT_DIR = 'screenshots';
 export const ANONYMOUS_PROFILE = 'anonymous';
 export const FLOW_STEP_SEPARATOR = '; ';
-export const ACTION_VERBS = ['click', 'fill', 'press', 'wait', 'hover', 'check', 'uncheck', 'select', 'goto', 'waitfor'];
+export const ACTION_VERBS = [
+  'click',
+  'fill',
+  'press',
+  'wait',
+  'hover',
+  'check',
+  'uncheck',
+  'select',
+  'goto',
+  'waitfor',
+];
 export const VALUE_ACTION_VERBS = ['fill', 'select'];

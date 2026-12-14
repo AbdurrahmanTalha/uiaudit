@@ -1,5 +1,5 @@
-import { createServer, type IncomingMessage, type ServerResponse } from 'node:http';
 import { readFile, stat } from 'node:fs/promises';
+import { createServer, type IncomingMessage, type ServerResponse } from 'node:http';
 import type { AddressInfo } from 'node:net';
 import { extname, join, normalize, resolve, sep } from 'node:path';
 import { CONTENT_TYPES, DEFAULT_CONTENT_TYPE, STATIC_SERVER_HOST } from '../constants/index';
@@ -17,8 +17,12 @@ const requestedPath = (root: string, request: IncomingMessage): string | null =>
 
 const toServableFile = async (absolute: string): Promise<string | null> => {
   const info = await stat(absolute).catch(() => null);
-  if (!info) return null;
-  if (!info.isDirectory()) return absolute;
+  if (!info) {
+    return null;
+  }
+  if (!info.isDirectory()) {
+    return absolute;
+  }
   const indexFile = join(absolute, 'index.html');
   return (await stat(indexFile).catch(() => null))?.isFile() ? indexFile : null;
 };
@@ -39,7 +43,9 @@ export const startStaticServer = async (root: string): Promise<IStaticServer> =>
   const absoluteRoot = resolve(root);
   const server = createServer((request, response) => {
     respond(absoluteRoot, request, response).catch(() => {
-      if (!response.headersSent) response.writeHead(500);
+      if (!response.headersSent) {
+        response.writeHead(500);
+      }
       response.end();
     });
   });

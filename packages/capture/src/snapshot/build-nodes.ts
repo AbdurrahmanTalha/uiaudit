@@ -26,12 +26,7 @@ const toMark = (directive: ISuppressionDirective): ISuppressionMark => ({
   directiveId: directive.id,
 });
 
-const buildNode = (
-  pageId: string,
-  raw: IRawNode,
-  nodeIds: string[],
-  directives: ISuppressionDirective[],
-): IUINode => {
+const buildNode = (pageId: string, raw: IRawNode, nodeIds: string[], directives: ISuppressionDirective[]): IUINode => {
   const node: IUINode = {
     id: nodeIds[raw.index],
     pageId,
@@ -46,7 +41,9 @@ const buildNode = (
     styles: raw.styles,
     interactive: raw.interactive,
   };
-  if (raw.directiveIndexes.length > 0) node.suppressed = raw.directiveIndexes.map((index) => toMark(directives[index]));
+  if (raw.directiveIndexes.length > 0) {
+    node.suppressed = raw.directiveIndexes.map((index) => toMark(directives[index]));
+  }
   return node;
 };
 

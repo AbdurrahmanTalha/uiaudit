@@ -1,6 +1,6 @@
-import { chromium, type Page } from 'playwright';
-import { fileURLToPath } from 'node:url';
 import { dirname, join } from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { chromium, type Page } from 'playwright';
 import { startStaticServer } from '../../src/index';
 import type { IFixtureHarness } from '../types/index';
 

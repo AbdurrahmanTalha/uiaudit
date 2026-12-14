@@ -10,8 +10,12 @@ describe('parseAction', () => {
       raw: "click role=button[name='Book an appointment']",
       target: "role=button[name='Book an appointment']",
     });
-    expect(parseAction('fill label=Email with foo@bar.com')).toMatchObject({ verb: 'fill', target: 'label=Email', value: 'foo@bar.com' });
-    expect(parseAction("fill role=textbox[name='Sign in with code'] with \"1234\"")).toMatchObject({
+    expect(parseAction('fill label=Email with foo@bar.com')).toMatchObject({
+      verb: 'fill',
+      target: 'label=Email',
+      value: 'foo@bar.com',
+    });
+    expect(parseAction('fill role=textbox[name=\'Sign in with code\'] with "1234"')).toMatchObject({
       target: "role=textbox[name='Sign in with code']",
       value: '1234',
     });
@@ -49,7 +53,11 @@ describe('runAction', () => {
 
   it('stops at the first failing action', async () => {
     const page = await harness.open('flow.html');
-    const result = await runActions(page, ["click role=button[name='Book an appointment']", 'click css=.missing', 'click text=6 June'], 500);
+    const result = await runActions(
+      page,
+      ["click role=button[name='Book an appointment']", 'click css=.missing', 'click text=6 June'],
+      500,
+    );
     expect(result.error).toContain('Action "click css=.missing" failed');
     expect(result.actionTaken).toBe("click role=button[name='Book an appointment']; click css=.missing");
   });

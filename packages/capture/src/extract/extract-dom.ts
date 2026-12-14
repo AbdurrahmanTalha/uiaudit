@@ -10,7 +10,9 @@ import type {
 
 export function extractDom(input: IInPageInput): IInPageResult {
   const helpers = (window as unknown as IUiauditWindow).__uiaudit;
-  if (!helpers) throw new Error('uiaudit in-page helpers are not installed');
+  if (!helpers) {
+    throw new Error('uiaudit in-page helpers are not installed');
+  }
 
   const skippedTags = new Set(input.skippedTags);
   const interactiveRoles = new Set(input.interactiveRoles);
@@ -18,8 +20,7 @@ export function extractDom(input: IInPageInput): IInPageResult {
   const elementByIndex: Element[] = [];
   const indexByElement = new Map<Element, number>();
 
-  const normalizeText = (value: string | null | undefined): string =>
-    (value ?? '').replace(/\s+/g, ' ').trim();
+  const normalizeText = (value: string | null | undefined): string => (value ?? '').replace(/\s+/g, ' ').trim();
 
   const truncate = (value: string): string =>
     value.length > input.maxTextLength ? value.slice(0, input.maxTextLength) : value;
@@ -27,7 +28,7 @@ export function extractDom(input: IInPageInput): IInPageResult {
   const tagOf = (element: Element): string => element.tagName.toLowerCase();
 
   const innerTextOf = (element: Element): string =>
-    normalizeText(element instanceof HTMLElement ? element.innerText : element.textContent);
+    normalizeText(element instanceof HTMLElement ? element.textContent : element.textContent);
 
   const directTextOf = (element: Element): string =>
     normalizeText(
@@ -41,7 +42,9 @@ export function extractDom(input: IInPageInput): IInPageResult {
     let position = 1;
     let sibling = element.previousElementSibling;
     while (sibling) {
-      if (sibling.tagName === element.tagName) position++;
+      if (sibling.tagName === element.tagName) {
+        position++;
+      }
       sibling = sibling.previousElementSibling;
     }
     return position;
@@ -85,8 +88,7 @@ export function extractDom(input: IInPageInput): IInPageResult {
     return parts.join(' > ') || tagOf(element);
   };
 
-  const isTransparent = (color: string): boolean =>
-    color === 'transparent' || /rgba\([^)]*,\s*0\)$/.test(color);
+  const isTransparent = (color: string): boolean => color === 'transparent' || /rgba\([^)]*,\s*0\)$/.test(color);
 
   const looksLikeButtonLink = (element: Element): boolean => {
     const style = getComputedStyle(element);
@@ -100,15 +102,26 @@ export function extractDom(input: IInPageInput): IInPageResult {
 
   const inputRole = (element: HTMLInputElement): string => {
     const type = (element.getAttribute('type') ?? 'text').toLowerCase();
-    if (['button', 'submit', 'reset', 'image'].includes(type)) return 'button';
-    if (type === 'checkbox') return 'checkbox';
-    if (type === 'radio') return 'radio';
-    if (type === 'range') return 'slider';
-    if (type === 'number') return 'spinbutton';
-    if (type === 'search') return 'searchbox';
+    if (['button', 'submit', 'reset', 'image'].includes(type)) {
+      return 'button';
+    }
+    if (type === 'checkbox') {
+      return 'checkbox';
+    }
+    if (type === 'radio') {
+      return 'radio';
+    }
+    if (type === 'range') {
+      return 'slider';
+    }
+    if (type === 'number') {
+      return 'spinbutton';
+    }
+    if (type === 'search') {
+      return 'searchbox';
+    }
     return 'textbox';
   };
-
 
   const hasPositiveTabIndex = (element: Element): boolean => {
     const tabIndex = element.getAttribute('tabindex');
@@ -117,24 +130,40 @@ export function extractDom(input: IInPageInput): IInPageResult {
 
   const inferRole = (element: Element): string | null => {
     const explicit = element.getAttribute('role');
-    if (explicit && explicit.trim()) return explicit.trim().split(/\s+/)[0];
+    if (explicit?.trim()) {
+      return explicit.trim().split(/\s+/)[0];
+    }
     const tag = tagOf(element);
-    if (tag === 'a' && element.hasAttribute('href')) return looksLikeButtonLink(element) ? 'button' : 'link';
+    if (tag === 'a' && element.hasAttribute('href')) {
+      return looksLikeButtonLink(element) ? 'button' : 'link';
+    }
     if (tag === 'input' && element instanceof HTMLInputElement) {
       return element.type === 'hidden' ? null : inputRole(element);
     }
-    if (input.implicitRoles[tag]) return input.implicitRoles[tag];
+    if (input.implicitRoles[tag]) {
+      return input.implicitRoles[tag];
+    }
     const clickable = element.hasAttribute('onclick') || hasPositiveTabIndex(element);
     return clickable && getComputedStyle(element).cursor === 'pointer' ? 'button' : null;
   };
 
   const isInteractive = (element: Element, role: string | null): boolean => {
     const tag = tagOf(element);
-    if (tag === 'a' && element.hasAttribute('href')) return true;
-    if (['button', 'select', 'textarea', 'summary'].includes(tag)) return true;
-    if (tag === 'input') return (element as HTMLInputElement).type !== 'hidden';
-    if ((element as HTMLElement).isContentEditable && element.getAttribute('contenteditable') !== null) return true;
-    if (hasPositiveTabIndex(element) || element.hasAttribute('onclick')) return true;
+    if (tag === 'a' && element.hasAttribute('href')) {
+      return true;
+    }
+    if (['button', 'select', 'textarea', 'summary'].includes(tag)) {
+      return true;
+    }
+    if (tag === 'input') {
+      return (element as HTMLInputElement).type !== 'hidden';
+    }
+    if ((element as HTMLElement).isContentEditable && element.getAttribute('contenteditable') !== null) {
+      return true;
+    }
+    if (hasPositiveTabIndex(element) || element.hasAttribute('onclick')) {
+      return true;
+    }
     return role !== null && interactiveRoles.has(role);
   };
 
@@ -142,14 +171,18 @@ export function extractDom(input: IInPageInput): IInPageResult {
     const attrs: Record<string, string> = {};
     for (const name of input.attributeWhitelist) {
       const value = element.getAttribute(name);
-      if (value !== null) attrs[name] = value;
+      if (value !== null) {
+        attrs[name] = value;
+      }
     }
     return attrs;
   };
 
   const accessibleName = (element: Element): string => {
     const ariaLabel = normalizeText(element.getAttribute('aria-label'));
-    if (ariaLabel) return ariaLabel;
+    if (ariaLabel) {
+      return ariaLabel;
+    }
     const labelledBy = element.getAttribute('aria-labelledby');
     if (labelledBy) {
       const labelText = labelledBy
@@ -157,13 +190,17 @@ export function extractDom(input: IInPageInput): IInPageResult {
         .map((id) => innerTextOf(document.getElementById(id) ?? document.createElement('span')))
         .join(' ')
         .trim();
-      if (labelText) return labelText;
+      if (labelText) {
+        return labelText;
+      }
     }
     if (element instanceof HTMLInputElement && ['button', 'submit', 'reset'].includes(element.type)) {
       return normalizeText(element.value);
     }
     const text = innerTextOf(element);
-    if (text) return text;
+    if (text) {
+      return text;
+    }
     const image = element.querySelector('img[alt]');
     return normalizeText(image?.getAttribute('alt') ?? element.getAttribute('title'));
   };
@@ -172,7 +209,9 @@ export function extractDom(input: IInPageInput): IInPageResult {
     interactive || role === 'heading' || role === 'label' || element.children.length === 0;
 
   const nodeTextOf = (element: Element, role: string | null, interactive: boolean): string => {
-    if (interactive && (role === 'button' || role === 'link')) return truncate(accessibleName(element));
+    if (interactive && (role === 'button' || role === 'link')) {
+      return truncate(accessibleName(element));
+    }
     return truncate(textIsMeaningfulForNode(element, role, interactive) ? innerTextOf(element) : directTextOf(element));
   };
 
@@ -207,14 +246,20 @@ export function extractDom(input: IInPageInput): IInPageResult {
   };
 
   const walk = (element: Element, parentIndex: number | null, isRoot: boolean): void => {
-    if (skippedTags.has(tagOf(element))) return;
+    if (skippedTags.has(tagOf(element))) {
+      return;
+    }
     const style = getComputedStyle(element);
-    if (style.display === 'none' || style.opacity === '0') return;
+    if (style.display === 'none' || style.opacity === '0') {
+      return;
+    }
     const rect = element.getBoundingClientRect();
     const hidden = style.visibility === 'hidden' || style.visibility === 'collapse';
     const visible = !hidden && rect.width > 0 && rect.height > 0;
     const ownIndex = isRoot || visible ? addNode(element, parentIndex) : parentIndex;
-    for (const child of Array.from(element.children)) walk(child, ownIndex, false);
+    for (const child of Array.from(element.children)) {
+      walk(child, ownIndex, false);
+    }
   };
 
   walk(document.body, null, true);
@@ -226,7 +271,7 @@ export function extractDom(input: IInPageInput): IInPageResult {
   );
 
   const classNameOf = (element: Element): string =>
-    typeof element.className === 'string' ? element.className : element.getAttribute('class') ?? '';
+    typeof element.className === 'string' ? element.className : (element.getAttribute('class') ?? '');
 
   const isErrorLike = (element: Element): boolean => {
     const role = element.getAttribute('role');
@@ -245,17 +290,30 @@ export function extractDom(input: IInPageInput): IInPageResult {
     (element.id !== '' && describedByIds.has(element.id)) ||
     /(^|[\s_-])(help|hint|helper|description)([\s_-]|$)/i.test(classNameOf(element));
 
-  const isInsideNav = (element: Element): boolean =>
-    element.closest('nav, [role="navigation"]') !== null;
+  const isInsideNav = (element: Element): boolean => element.closest('nav, [role="navigation"]') !== null;
 
   const specialisedRole = (element: Element, role: string | null): TTextRole | null => {
-    if (isErrorLike(element)) return 'error';
-    if (isEmptyStateLike(element)) return 'empty-state';
-    if (isHelperLike(element)) return 'helper';
-    if (role === 'heading') return 'heading';
-    if (role === 'button') return 'button';
-    if (role === 'link') return isInsideNav(element) ? 'nav' : 'link';
-    if (tagOf(element) === 'label' || tagOf(element) === 'legend') return 'label';
+    if (isErrorLike(element)) {
+      return 'error';
+    }
+    if (isEmptyStateLike(element)) {
+      return 'empty-state';
+    }
+    if (isHelperLike(element)) {
+      return 'helper';
+    }
+    if (role === 'heading') {
+      return 'heading';
+    }
+    if (role === 'button') {
+      return 'button';
+    }
+    if (role === 'link') {
+      return isInsideNav(element) ? 'nav' : 'link';
+    }
+    if (tagOf(element) === 'label' || tagOf(element) === 'legend') {
+      return 'label';
+    }
     return null;
   };
 
@@ -277,7 +335,9 @@ export function extractDom(input: IInPageInput): IInPageResult {
 
   const destinationOf = (element: Element): string | undefined => {
     const anchor = element.closest('a[href]');
-    if (anchor instanceof HTMLAnchorElement) return anchor.href;
+    if (anchor instanceof HTMLAnchorElement) {
+      return anchor.href;
+    }
     const isSubmit =
       (element instanceof HTMLButtonElement && element.type === 'submit') ||
       (element instanceof HTMLInputElement && element.type === 'submit');
@@ -298,7 +358,9 @@ export function extractDom(input: IInPageInput): IInPageResult {
   const isClaimed = (element: Element): boolean => {
     let current: Element | null = element;
     while (current) {
-      if (bodyClaimRoots.has(current)) return true;
+      if (bodyClaimRoots.has(current)) {
+        return true;
+      }
       current = current.parentElement;
     }
     return false;
@@ -306,7 +368,9 @@ export function extractDom(input: IInPageInput): IInPageResult {
 
   const pushUnit = (nodeIndex: number, role: TTextRole, text: string, element: Element): void => {
     const cleaned = truncate(normalizeText(text));
-    if (!cleaned) return;
+    if (!cleaned) {
+      return;
+    }
     textUnits.push({
       nodeIndex,
       role,
@@ -319,29 +383,43 @@ export function extractDom(input: IInPageInput): IInPageResult {
 
   const pushAttributeUnits = (nodeIndex: number, element: Element): void => {
     const placeholder = element.getAttribute('placeholder');
-    if (placeholder) pushUnit(nodeIndex, 'placeholder', placeholder, element);
+    if (placeholder) {
+      pushUnit(nodeIndex, 'placeholder', placeholder, element);
+    }
     const alt = tagOf(element) === 'img' ? element.getAttribute('alt') : null;
-    if (alt) pushUnit(nodeIndex, 'alt', alt, element);
+    if (alt) {
+      pushUnit(nodeIndex, 'alt', alt, element);
+    }
     const title = element.getAttribute('title');
-    if (title) pushUnit(nodeIndex, 'tooltip', title, element);
+    if (title) {
+      pushUnit(nodeIndex, 'tooltip', title, element);
+    }
   };
 
   const pushContentUnit = (nodeIndex: number, element: Element, role: string | null): void => {
     const special = specialisedRole(element, role);
     if (special) {
       const text = special === 'button' ? accessibleName(element) : innerTextOf(element);
-      if (special === 'heading') currentSection = truncate(text) || currentSection;
+      if (special === 'heading') {
+        currentSection = truncate(text) || currentSection;
+      }
       pushUnit(nodeIndex, special, text, element);
       bodyClaimRoots.add(element);
       return;
     }
-    if (nodeIndex === 0 || isClaimed(element) || !directTextOf(element)) return;
+    if (nodeIndex === 0 || isClaimed(element) || !directTextOf(element)) {
+      return;
+    }
     const useWholeText = !hasBlockChildren(element);
     pushUnit(nodeIndex, 'body', useWholeText ? innerTextOf(element) : directTextOf(element), element);
-    if (useWholeText) bodyClaimRoots.add(element);
+    if (useWholeText) {
+      bodyClaimRoots.add(element);
+    }
   };
 
-  if (document.title.trim()) pushUnit(0, 'title', document.title, document.body);
+  if (document.title.trim()) {
+    pushUnit(0, 'title', document.title, document.body);
+  }
   for (const node of nodes) {
     const element = elementByIndex[node.index];
     pushContentUnit(node.index, element, node.role);
@@ -369,7 +447,9 @@ export function extractDom(input: IInPageInput): IInPageResult {
 
   const nextElementAfter = (comment: Node): Element | null => {
     let sibling = comment.nextSibling;
-    while (sibling && sibling.nodeType !== Node.ELEMENT_NODE) sibling = sibling.nextSibling;
+    while (sibling && sibling.nodeType !== Node.ELEMENT_NODE) {
+      sibling = sibling.nextSibling;
+    }
     return sibling as Element | null;
   };
 
@@ -378,7 +458,9 @@ export function extractDom(input: IInPageInput): IInPageResult {
   for (let comment = comments.nextNode(); comment; comment = comments.nextNode()) {
     const match = commentPattern.exec(comment.textContent ?? '');
     const target = match ? nextElementAfter(comment) : null;
-    if (!match || !target) continue;
+    if (!match || !target) {
+      continue;
+    }
     const reason = normalizeText(match[2]);
     addDirective(target, { kind: 'next-element', rules: splitRules(match[1]), reason: reason || undefined });
   }
@@ -386,7 +468,9 @@ export function extractDom(input: IInPageInput): IInPageResult {
   nodes.forEach((node) => {
     const element = elementByIndex[node.index];
     directiveElements.forEach((directiveElement, directiveIndex) => {
-      if (directiveElement.contains(element)) node.directiveIndexes.push(directiveIndex);
+      if (directiveElement.contains(element)) {
+        node.directiveIndexes.push(directiveIndex);
+      }
     });
   });
 

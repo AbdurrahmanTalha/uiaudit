@@ -6,7 +6,9 @@ import { locatorFor } from './locate';
 import { parseAction } from './parse-action';
 
 const requireTarget = (action: IParsedAction): string => {
-  if (!action.target) throw new Error(`Action "${action.raw}" needs a target`);
+  if (!action.target) {
+    throw new Error(`Action "${action.raw}" needs a target`);
+  }
   return action.target;
 };
 
@@ -48,7 +50,9 @@ const performAction = async (page: Page, action: IParsedAction, timeout: number)
 
 export const runAction = async (page: Page, raw: string, timeout = ACTION_TIMEOUT_MS): Promise<IActionResult> => {
   const action = parseAction(raw);
-  if (action.verb === 'click') return clickAndDescribe(page, action, timeout);
+  if (action.verb === 'click') {
+    return clickAndDescribe(page, action, timeout);
+  }
   await performAction(page, action, timeout);
   return { action: action.raw };
 };

@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
   <title>Booking app</title>
-  <style>[hidden] { display: none !important; } button { padding: 6px; }</style>
+  <style>[hidden] { display: none; } button { padding: 6px; }</style>
 </head>
 <body>
   <section id="home">
@@ -21,10 +21,10 @@
     <p id="summary"></p>
   </section>
   <script>
-    function show(id) {
+    window.show = (id) => {
       document.querySelectorAll('section').forEach((section) => { section.hidden = section.id !== id; });
-      document.getElementById('summary').textContent = 'Booking for ' + document.getElementById('email').value;
-    }
+      document.getElementById('summary').textContent = `Booking for ${document.getElementById('email').value}`;
+    };
   </script>
 </body>
 </html>

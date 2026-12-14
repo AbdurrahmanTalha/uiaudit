@@ -1,8 +1,8 @@
-import { afterAll, afterEach, beforeAll, describe, expect, it } from 'vitest';
 import { existsSync, mkdtempSync, readFileSync, statSync, utimesSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import type { IAuthConfig, IAuthProfile, ICaptureOptions, ICapturer, IUiauditConfig } from '@uiaudit/core';
+import { afterAll, afterEach, beforeAll, describe, expect, it } from 'vitest';
 import {
   authCheck,
   authExport,
@@ -52,7 +52,8 @@ describe('auth', () => {
   });
 
   const freshDir = () => mkdtempSync(join(tmpdir(), 'uiaudit-auth-'));
-  const headingsOf = (texts: { role: string; text: string }[]) => texts.filter((unit) => unit.role === 'heading').map((unit) => unit.text);
+  const headingsOf = (texts: { role: string; text: string }[]) =>
+    texts.filter((unit) => unit.role === 'heading').map((unit) => unit.text);
 
   beforeAll(async () => {
     server = await startAuthTestServer();
@@ -124,14 +125,20 @@ describe('auth', () => {
 
   it('uses a base64 session from storageStateEnv before anything else', async () => {
     const sourceDir = freshDir();
-    const config: IUiauditConfig = { baseUrl: server.url, auth: { default: 'member', profiles: { member: scriptedProfile() } } };
+    const config: IUiauditConfig = {
+      baseUrl: server.url,
+      auth: { default: 'member', profiles: { member: scriptedProfile() } },
+    };
     await capturer.capture([{ id: 'dashboard', url: '/dashboard' }], optionsFor(sourceDir, config.auth!));
     process.env[ENV_NAME] = await authExport('member', config, sourceDir);
     setupCalls = 0;
 
     const ciDir = freshDir();
     const ciProfile = { loginUrl: '/login', loggedInCheck: { urlExcludes: '/login' }, storageStateEnv: ENV_NAME };
-    const result = await capturer.capture([{ id: 'dashboard', url: '/dashboard' }], optionsFor(ciDir, { default: 'ci', profiles: { ci: ciProfile } }));
+    const result = await capturer.capture(
+      [{ id: 'dashboard', url: '/dashboard' }],
+      optionsFor(ciDir, { default: 'ci', profiles: { ci: ciProfile } }),
+    );
     expect(result.errors).toEqual([]);
     expect(setupCalls).toBe(0);
     expect(headingsOf(result.pages[0].text)).toEqual(['Dashboard']);
@@ -141,7 +148,10 @@ describe('auth', () => {
     const cwd = freshDir();
     const admin = { loginUrl: '/login', loggedInCheck: { urlExcludes: '/login' } };
     const result = await capturer.capture(
-      [{ id: 'dashboard', url: '/dashboard', profile: 'admin' }, { id: 'public', url: '/login', profile: null }],
+      [
+        { id: 'dashboard', url: '/dashboard', profile: 'admin' },
+        { id: 'public', url: '/login', profile: null },
+      ],
       optionsFor(cwd, { profiles: { admin } }),
     );
     expect(result.errors).toEqual([
@@ -153,11 +163,28 @@ describe('auth', () => {
   it('stops with auth-expired when a stored session is invalid and cannot be refreshed', async () => {
     const cwd = freshDir();
     const admin = { loginUrl: '/login', loggedInCheck: { selector: '[data-testid=user-menu]' } };
-    const stale = { cookies: [{ name: 'session', value: 'stale', domain: '127.0.0.1', path: '/', expires: -1, httpOnly: true, secure: false, sameSite: 'Lax' }], origins: [] };
+    const stale = {
+      cookies: [
+        {
+          name: 'session',
+          value: 'stale',
+          domain: '127.0.0.1',
+          path: '/',
+          expires: -1,
+          httpOnly: true,
+          secure: false,
+          sameSite: 'Lax',
+        },
+      ],
+      origins: [],
+    };
     const file = sessionFilePath(cwd, 'admin');
     await import('node:fs/promises').then((fs) => fs.mkdir(join(cwd, '.uiaudit', 'auth'), { recursive: true }));
     writeFileSync(file, JSON.stringify(stale));
-    const result = await capturer.capture([{ id: 'dashboard', url: '/dashboard', profile: 'admin' }], optionsFor(cwd, { profiles: { admin } }));
+    const result = await capturer.capture(
+      [{ id: 'dashboard', url: '/dashboard', profile: 'admin' }],
+      optionsFor(cwd, { profiles: { admin } }),
+    );
     expect(result.pages).toEqual([]);
     expect(result.errors[0].code).toBe('auth-expired');
     expect(result.errors[0].message).toContain('uiaudit auth login admin');
@@ -167,7 +194,10 @@ describe('auth', () => {
     const cwd = freshDir();
     const auth = { default: 'member', profiles: { member: scriptedProfile() } };
     const result = await capturer.capture(
-      [{ id: 'dashboard', url: '/dashboard' }, { id: 'admin', url: '/admin-only' }],
+      [
+        { id: 'dashboard', url: '/dashboard' },
+        { id: 'admin', url: '/admin-only' },
+      ],
       optionsFor(cwd, auth),
     );
     expect(result.pages.map((page) => page.pageId)).toEqual(['dashboard']);
@@ -184,7 +214,10 @@ describe('auth', () => {
         await page.waitForURL('**/ss-dashboard');
       },
     };
-    const result = await capturer.capture([{ id: 'ss', url: '/ss-dashboard' }], optionsFor(cwd, { default: 'ss', profiles: { ss: profile } }));
+    const result = await capturer.capture(
+      [{ id: 'ss', url: '/ss-dashboard' }],
+      optionsFor(cwd, { default: 'ss', profiles: { ss: profile } }),
+    );
     expect(result.errors).toEqual([]);
     expect(headingsOf(result.pages[0].text)).toEqual(['Session dashboard']);
     expect(JSON.parse(readFileSync(sessionFilePath(cwd, 'ss'), 'utf8')).sessionStorage[server.url].token).toBe('abc');
@@ -194,7 +227,11 @@ describe('auth', () => {
     const cwd = freshDir();
     const config: IUiauditConfig = {
       baseUrl: server.url,
-      auth: { profiles: { member: { loginUrl: '/login-auto', loggedInCheck: { selector: '[data-testid=user-menu]' }, maxAge: '12h' } } },
+      auth: {
+        profiles: {
+          member: { loginUrl: '/login-auto', loggedInCheck: { selector: '[data-testid=user-menu]' }, maxAge: '12h' },
+        },
+      },
     };
     const login = await authLogin('member', config, cwd, { headless: true, timeoutMs: 15000 });
     expect(existsSync(login.path)).toBe(true);

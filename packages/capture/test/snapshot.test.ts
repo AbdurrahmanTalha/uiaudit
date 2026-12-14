@@ -1,8 +1,8 @@
-import { afterAll, beforeAll, describe, expect, it } from 'vitest';
-import { mkdtempSync, existsSync } from 'node:fs';
+import { existsSync, mkdtempSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import type { IPageSnapshot, TProductContext } from '@uiaudit/core';
+import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { snapshotPage } from '../src/index';
 import { createFixtureHarness } from './helpers/index';
 import type { IFixtureHarness } from './types/index';

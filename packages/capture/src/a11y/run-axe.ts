@@ -1,12 +1,14 @@
 import { AxeBuilder } from '@axe-core/playwright';
-import type { Page } from 'playwright';
 import type { IAxeResults, IAxeViolation, TAxeImpact } from '@uiaudit/core';
+import type { Page } from 'playwright';
 import { runInjectedAxe } from '../extract/index';
 import type { IAxeRawResults, TAxeRawResult } from '../types/index';
 import { loadAxeSource } from './axe-source';
 
 const toTarget = (target: unknown): string[] =>
-  Array.isArray(target) ? target.map((part) => (Array.isArray(part) ? part.join(' ') : String(part))) : [String(target)];
+  Array.isArray(target)
+    ? target.map((part) => (Array.isArray(part) ? part.join(' ') : String(part)))
+    : [String(target)];
 
 const toViolation = (result: TAxeRawResult): IAxeViolation => ({
   id: result.id,

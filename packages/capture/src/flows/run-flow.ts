@@ -1,9 +1,9 @@
-import type { Page } from 'playwright';
 import type { IFlowRun, IFlowStep, TFlowDef } from '@uiaudit/core';
+import type { Page } from 'playwright';
 import { runActions } from '../actions/index';
 import { gotoAndSettle, waitForSelectorIfAny } from '../browser/index';
-import { landedOnLoginPage, openTaskPage, reportLoginRedirect, timeoutOf } from '../tasks/index';
 import { snapshotPage } from '../snapshot/index';
+import { landedOnLoginPage, openTaskPage, reportLoginRedirect, timeoutOf } from '../tasks/index';
 import type { ICaptureRun, ICaptureTask } from '../types/index';
 import { errorMessage } from '../utils/index';
 
@@ -35,8 +35,12 @@ const runSteps = async (run: ICaptureRun, task: ICaptureTask, page: Page, flow: 
     const step: IFlowStep = { pageId: definition.page, snapshot: await snapshotStep(run, task, page, flow, index) };
     steps.push(step);
     const outcome = await runActions(page, definition.do);
-    if (outcome.actionTaken) step.actionTaken = outcome.actionTaken;
-    if (outcome.triggerLabel) step.triggerLabel = outcome.triggerLabel;
+    if (outcome.actionTaken) {
+      step.actionTaken = outcome.actionTaken;
+    }
+    if (outcome.triggerLabel) {
+      step.triggerLabel = outcome.triggerLabel;
+    }
     if (outcome.error) {
       step.error = outcome.error;
       break;
@@ -47,7 +51,9 @@ const runSteps = async (run: ICaptureRun, task: ICaptureTask, page: Page, flow: 
 
 const flowOf = (task: ICaptureTask): TFlowDef => {
   const flow = task.resolved.target.flow;
-  if (!flow) throw new Error(`Target '${task.resolved.target.id}' is not a flow`);
+  if (!flow) {
+    throw new Error(`Target '${task.resolved.target.id}' is not a flow`);
+  }
   return flow;
 };
 
@@ -55,9 +61,16 @@ const runFlowOnPage = async (run: ICaptureRun, task: ICaptureTask, page: Page): 
   const flow = flowOf(task);
   const { target, profile } = task.resolved;
   await gotoAndSettle(page, task.resolved.url, timeoutOf(run.options));
-  if (profile && landedOnLoginPage(run, page, profile)) return reportLoginRedirect(run, profile, target.id);
+  if (profile && landedOnLoginPage(run, page, profile)) {
+    return reportLoginRedirect(run, profile, target.id);
+  }
   await waitForSelectorIfAny(page, target.waitFor, timeoutOf(run.options));
-  const flowRun: IFlowRun = { name: flow.name, goal: flow.goal, viewport: task.viewport, steps: await runSteps(run, task, page, flow) };
+  const flowRun: IFlowRun = {
+    name: flow.name,
+    goal: flow.goal,
+    viewport: task.viewport,
+    steps: await runSteps(run, task, page, flow),
+  };
   run.flows.push(flowRun);
 };
 

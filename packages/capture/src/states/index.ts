@@ -1,2 +1,2 @@
-export * from './style-diff';
 export * from './capture-states';
+export * from './style-diff';

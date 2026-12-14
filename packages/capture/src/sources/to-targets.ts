@@ -5,7 +5,9 @@ export const urlsToTargets = (urls: string[], profile: string | null | undefined
   const ids = uniqueIds(urls.map(pageIdFromUrl));
   return urls.map((url, index) => {
     const target: ITarget = { id: ids[index], url };
-    if (profile !== undefined) target.profile = profile;
+    if (profile !== undefined) {
+      target.profile = profile;
+    }
     return target;
   });
 };

@@ -1,5 +1,5 @@
-import type { BrowserContext, Page } from 'playwright';
 import type { ICaptureOptions, IViewport } from '@uiaudit/core';
+import type { BrowserContext, Page } from 'playwright';
 import { expiredSessionMessage, isOnLoginUrl, openSessionContext } from '../auth/index';
 import { contextOptionsFor } from '../browser/index';
 import { DEFAULT_TIMEOUT_MS } from '../constants/index';
@@ -10,7 +10,7 @@ export const openTaskPage = async (
   viewport: IViewport,
   profile: string | null,
 ): Promise<{ context: BrowserContext; page: Page }> => {
-  const session = profile ? run.sessions.get(profile)?.data ?? null : null;
+  const session = profile ? (run.sessions.get(profile)?.data ?? null) : null;
   const context = await openSessionContext(run.browser, contextOptionsFor(viewport, baseUrlOf(run.options)), session);
   return { context, page: await context.newPage() };
 };

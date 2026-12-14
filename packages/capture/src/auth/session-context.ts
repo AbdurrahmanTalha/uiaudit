@@ -8,7 +8,9 @@ export const openSessionContext = async (
   session: ISessionData | null,
 ): Promise<BrowserContext> => {
   const context = await browser.newContext(session ? { ...options, storageState: session.storageState } : options);
-  if (session?.sessionStorage) await context.addInitScript(restoreSessionStorage, session.sessionStorage);
+  if (session?.sessionStorage) {
+    await context.addInitScript(restoreSessionStorage, session.sessionStorage);
+  }
   return context;
 };
 
@@ -23,9 +25,14 @@ const collectSessionStorage = async (context: BrowserContext): Promise<TSessionS
   return byOrigin;
 };
 
-export const captureSessionData = async (context: BrowserContext, persistSessionStorage?: boolean): Promise<ISessionData> => {
+export const captureSessionData = async (
+  context: BrowserContext,
+  persistSessionStorage?: boolean,
+): Promise<ISessionData> => {
   const storageState = await context.storageState();
-  if (!persistSessionStorage) return { storageState };
+  if (!persistSessionStorage) {
+    return { storageState };
+  }
   return { storageState, sessionStorage: await collectSessionStorage(context) };
 };
 

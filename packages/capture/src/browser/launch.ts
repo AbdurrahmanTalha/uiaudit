@@ -1,5 +1,5 @@
-import { chromium, type Browser, type BrowserContext, type BrowserContextOptions } from 'playwright';
 import type { IViewport } from '@uiaudit/core';
+import { type Browser, type BrowserContext, type BrowserContextOptions, chromium } from 'playwright';
 
 export const launchBrowser = (headless = true): Promise<Browser> => chromium.launch({ headless });
 

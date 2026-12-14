@@ -3,12 +3,16 @@ import { HOME_PAGE_ID } from '../constants/index';
 export const hasScheme = (value: string): boolean => /^[a-z][a-z0-9+.-]*:/i.test(value);
 
 export const resolveAgainst = (value: string, base?: string): string => {
-  if (hasScheme(value) || !base) return value;
+  if (hasScheme(value) || !base) {
+    return value;
+  }
   return new URL(value, base.endsWith('/') ? base : `${base}/`).toString();
 };
 
 export const resolveRootRelative = (value: string, base?: string): string => {
-  if (hasScheme(value) || !base) return value;
+  if (hasScheme(value) || !base) {
+    return value;
+  }
   return new URL(value, base).toString();
 };
 

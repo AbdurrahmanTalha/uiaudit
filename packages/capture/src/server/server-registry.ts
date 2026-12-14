@@ -19,7 +19,9 @@ export class StaticServerRegistry {
 
   private serverFor(directory: string): Promise<IStaticServer> {
     const existing = this.servers.get(directory);
-    if (existing) return existing;
+    if (existing) {
+      return existing;
+    }
     const started = startStaticServer(directory);
     this.servers.set(directory, started);
     return started;

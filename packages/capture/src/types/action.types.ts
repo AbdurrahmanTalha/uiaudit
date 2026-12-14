@@ -1,4 +1,5 @@
-export type TActionVerb = 'click' | 'fill' | 'press' | 'wait' | 'hover' | 'check' | 'uncheck' | 'select' | 'goto' | 'waitfor';
+export type TActionVerb =
+  'click' | 'fill' | 'press' | 'wait' | 'hover' | 'check' | 'uncheck' | 'select' | 'goto' | 'waitfor';
 
 export interface IParsedAction {
   verb: TActionVerb;

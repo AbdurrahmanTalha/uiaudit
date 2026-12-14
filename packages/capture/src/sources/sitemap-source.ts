@@ -1,7 +1,7 @@
 import { defineSource } from '@uiaudit/core';
 import { SITEMAP_LOC_PATTERN, SITEMAP_SOURCE_ID } from '../constants/index';
-import { resolveRootRelative } from '../utils/index';
 import type { TSitemapOptionsInput } from '../types/index';
+import { resolveRootRelative } from '../utils/index';
 import { sitemapOptionsSchema } from '../validators/index';
 import { fetchText } from './fetch-text';
 import { urlsToTargets } from './to-targets';
@@ -23,10 +23,14 @@ const isSitemapIndex = (xml: string): boolean => /<sitemapindex[\s>]/i.test(xml)
 export const readSitemap = async (url: string, limit: number): Promise<string[]> => {
   const xml = await fetchText(url);
   const locations = parseSitemapLocations(xml);
-  if (!isSitemapIndex(xml)) return [...new Set(locations)].slice(0, limit);
+  if (!isSitemapIndex(xml)) {
+    return [...new Set(locations)].slice(0, limit);
+  }
   const pages: string[] = [];
   for (const childSitemap of locations) {
-    if (pages.length >= limit) break;
+    if (pages.length >= limit) {
+      break;
+    }
     pages.push(...(await readSitemap(childSitemap, limit - pages.length)));
   }
   return [...new Set(pages)].slice(0, limit);

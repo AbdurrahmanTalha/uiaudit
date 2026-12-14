@@ -11,9 +11,13 @@ export const sameOriginPageLinks = (html: string, pageUrl: string): string[] => 
   const links = new Set<string>();
   for (const match of html.matchAll(ANCHOR_HREF_PATTERN)) {
     const href = match[2].replace(/&amp;/g, '&');
-    if (!isNavigableHref(href)) continue;
+    if (!isNavigableHref(href)) {
+      continue;
+    }
     const absolute = new URL(href, pageUrl);
-    if (absolute.origin === origin && looksLikePage(absolute)) links.add(stripHash(absolute.toString()));
+    if (absolute.origin === origin && looksLikePage(absolute)) {
+      links.add(stripHash(absolute.toString()));
+    }
   }
   return [...links];
 };

@@ -5,7 +5,11 @@ import type { IStepActionsResult } from '../types/index';
 import { errorMessage } from '../utils/index';
 import { runAction } from './run-action';
 
-export const runActions = async (page: Page, actions: string[], timeout = ACTION_TIMEOUT_MS): Promise<IStepActionsResult> => {
+export const runActions = async (
+  page: Page,
+  actions: string[],
+  timeout = ACTION_TIMEOUT_MS,
+): Promise<IStepActionsResult> => {
   const completed: string[] = [];
   let triggerLabel: string | undefined;
   for (const raw of actions) {
@@ -21,6 +25,8 @@ export const runActions = async (page: Page, actions: string[], timeout = ACTION
       };
     }
   }
-  if (actions.length > 0) await waitForQuiet(page, SETTLE_AFTER_ACTIONS_MS);
+  if (actions.length > 0) {
+    await waitForQuiet(page, SETTLE_AFTER_ACTIONS_MS);
+  }
   return { actionTaken: completed.length > 0 ? completed.join(FLOW_STEP_SEPARATOR) : undefined, triggerLabel };
 };

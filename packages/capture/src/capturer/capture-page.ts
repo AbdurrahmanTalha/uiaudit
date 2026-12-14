@@ -1,16 +1,23 @@
 import { resolve } from 'node:path';
-import type { Page, Response } from 'playwright';
 import type { IPageSnapshot } from '@uiaudit/core';
+import type { Page, Response } from 'playwright';
 import { runActions } from '../actions/index';
 import { gotoAndSettle, waitForSelectorIfAny } from '../browser/index';
 import { cacheKeyFor, extractorSignatures, hashFileContents } from '../cache/index';
 import { snapshotPage } from '../snapshot/index';
+import { landedOnLoginPage, openTaskPage, reportLoginRedirect, snapshotFlags, timeoutOf } from '../tasks/index';
 import type { ICaptureRun, ICaptureTask } from '../types/index';
 import { errorMessage, hashText } from '../utils/index';
-import { landedOnLoginPage, openTaskPage, reportLoginRedirect, snapshotFlags, timeoutOf } from '../tasks/index';
 
-const sourceHashOf = async (run: ICaptureRun, task: ICaptureTask, response: Response | null, page: Page): Promise<string> => {
-  if (task.resolved.file) return hashFileContents(resolve(run.options.cwd, task.resolved.file));
+const sourceHashOf = async (
+  run: ICaptureRun,
+  task: ICaptureTask,
+  response: Response | null,
+  page: Page,
+): Promise<string> => {
+  if (task.resolved.file) {
+    return hashFileContents(resolve(run.options.cwd, task.resolved.file));
+  }
   const body = response ? await response.text().catch(() => null) : null;
   return hashText(body ?? (await page.content()), 40);
 };
@@ -63,8 +70,12 @@ const navigate = async (run: ICaptureRun, task: ICaptureTask, page: Page): Promi
 const captureOnPage = async (run: ICaptureRun, task: ICaptureTask, page: Page): Promise<void> => {
   const { target, profile } = task.resolved;
   const response = await navigate(run, task, page);
-  if (response === undefined) return;
-  if (profile && landedOnLoginPage(run, page, profile)) return reportLoginRedirect(run, profile, target.id);
+  if (response === undefined) {
+    return;
+  }
+  if (profile && landedOnLoginPage(run, page, profile)) {
+    return reportLoginRedirect(run, profile, target.id);
+  }
   const key = cacheKeyOf(run, task, await sourceHashOf(run, task, response, page));
   const cached = await run.cache?.read(profile, key);
   if (cached) {
@@ -73,7 +84,9 @@ const captureOnPage = async (run: ICaptureRun, task: ICaptureTask, page: Page): 
     return;
   }
   const snapshot = await freshSnapshot(run, task, page);
-  if (!snapshot) return;
+  if (!snapshot) {
+    return;
+  }
   await run.cache?.write(profile, key, snapshot);
   run.pages.push(snapshot);
 };

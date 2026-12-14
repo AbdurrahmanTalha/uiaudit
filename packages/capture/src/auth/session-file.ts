@@ -2,8 +2,8 @@ import { chmod, mkdir, readFile, rm, stat, writeFile } from 'node:fs/promises';
 import { dirname, join } from 'node:path';
 import { AUTH_DIR, SESSION_FILE_MODE } from '../constants/index';
 import type { ISessionData, ISessionFile } from '../types/index';
-import { sessionFileSchema } from '../validators/index';
 import { fileSafeName } from '../utils/index';
+import { sessionFileSchema } from '../validators/index';
 
 export const sessionFilePath = (cwd: string, profile: string): string =>
   join(cwd, AUTH_DIR, `${fileSafeName(profile)}.json`);
@@ -21,7 +21,9 @@ export const parseSessionJson = (json: string): ISessionData =>
 
 export const readSessionFile = async (path: string): Promise<{ data: ISessionData; ageMs: number } | null> => {
   const info = await stat(path).catch(() => null);
-  if (!info) return null;
+  if (!info) {
+    return null;
+  }
   const data = parseSessionJson(await readFile(path, 'utf8'));
   return { data, ageMs: Date.now() - info.mtimeMs };
 };

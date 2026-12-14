@@ -1,8 +1,8 @@
-import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { mkdtempSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { capturePlugin, crawlSource, sitemapSource, startStaticServer, type IStaticServer } from '../src/index';
+import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+import { capturePlugin, crawlSource, type IStaticServer, sitemapSource, startStaticServer } from '../src/index';
 import { FIXTURES_DIR } from './helpers/index';
 
 const SOURCE_CONTEXT = { cwd: process.cwd(), context: null };
@@ -47,7 +47,10 @@ describe('capture sources', () => {
   });
 
   it('respects the crawl limit', async () => {
-    const targets = await crawlSource.targets({ start: '/', limit: 2, profile: null }, { ...SOURCE_CONTEXT, baseUrl: site.url });
+    const targets = await crawlSource.targets(
+      { start: '/', limit: 2, profile: null },
+      { ...SOURCE_CONTEXT, baseUrl: site.url },
+    );
     expect(targets).toHaveLength(2);
     expect(targets[0].profile).toBeNull();
   });
@@ -63,7 +66,10 @@ describe('capture sources', () => {
   });
 
   it('limits sitemap results', async () => {
-    const targets = await sitemapSource.targets({ url: '/sitemap.xml', limit: 1 }, { ...SOURCE_CONTEXT, baseUrl: sitemapServer.url });
+    const targets = await sitemapSource.targets(
+      { url: '/sitemap.xml', limit: 1 },
+      { ...SOURCE_CONTEXT, baseUrl: sitemapServer.url },
+    );
     expect(targets).toHaveLength(1);
   });
 });
