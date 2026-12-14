@@ -8,6 +8,7 @@ export const isSiteIssue = (issue: IIssue): boolean => issue.location.pageId ===
 
 export const issueFile = (issue: IIssue, result: ILintResult, cwd: string): string | null => {
   const file = issue.location.file ?? findPage(result, issue.location.pageId)?.file;
+
   return file ? relativeToCwd(file, cwd) : null;
 };
 
@@ -24,12 +25,16 @@ export const pageLabel = (page: ILintResultPage, cwd: string): string => `${page
 
 export const issuePageLabel = (issue: IIssue, result: ILintResult, cwd: string): string => {
   const page = findPage(result, issue.location.pageId);
+
   if (page) {
     return pageLabel(page, cwd);
   }
+
   const target = issueTarget(issue, result, cwd);
+
   if (!target) {
     return `site (${issue.location.pages.length} pages)`;
   }
+
   return issue.location.viewport ? `${target} (${issue.location.viewport})` : target;
 };

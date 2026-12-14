@@ -7,17 +7,21 @@ import { idFromUrl, resolveUrl } from './url-resolution';
 
 const targetsForPath = async (arg: string, cwd: string): Promise<ITarget[]> => {
   const absolute = resolve(cwd, arg);
+
   if (existsSync(absolute) && statSync(absolute).isDirectory()) {
     return (await findFiles(['**/*.html'], absolute, ['**/node_modules/**'])).map((file) => fileTarget(file, cwd));
   }
+
   if (existsSync(absolute)) {
     return [fileTarget(absolute, cwd)];
   }
+
   return (await findFiles([arg], cwd)).map((file) => fileTarget(file, cwd));
 };
 
 export const resolveTargetArgs = async (args: readonly string[], cwd: string, baseUrl?: string): Promise<ITarget[]> => {
   const targets: ITarget[] = [];
+
   for (const arg of args) {
     if (URL_SCHEME_PATTERN.test(arg)) {
       targets.push({ id: idFromUrl(arg), url: arg });
@@ -27,5 +31,6 @@ export const resolveTargetArgs = async (args: readonly string[], cwd: string, ba
       targets.push(...(await targetsForPath(arg, cwd)));
     }
   }
+
   return targets;
 };

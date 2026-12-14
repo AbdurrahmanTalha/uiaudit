@@ -19,6 +19,7 @@ const page = makePage('home', {
 describe('visitor dispatch', () => {
   it('filters visitors by selector keys in a single traversal', async () => {
     const seen: string[] = [];
+
     const rule = makeRule('test/selectors', () => ({
       'node[role=button]': (node) => {
         seen.push(`role:${node.id}`);
@@ -39,11 +40,14 @@ describe('visitor dispatch', () => {
         seen.push('siteEnd');
       },
     }));
+
     const config: IUiauditConfig = {
       plugins: [makePlugin({ name: 'test', rules: [rule] })],
       rules: { 'test/selectors': 'warn' },
     };
+
     await lint({ cwd: process.cwd(), config, snapshots: { pages: [page] } });
+
     expect(seen).toEqual([
       'page:home',
       'role:btn',
@@ -60,16 +64,20 @@ describe('visitor dispatch', () => {
     const rule = makeRule('test/report', (ctx) => ({
       'node[role=button]': (node) => ctx.report({ message: 'bad button', nodeIds: [node.id], textIds: ['t-btn'] }),
     }));
+
     const config: IUiauditConfig = {
       plugins: [makePlugin({ name: 'test', rules: [rule] })],
       rules: { 'test/report': 'error' },
     };
+
     const { result } = await lint({
       cwd: process.cwd(),
       config,
       snapshots: { pages: [{ ...page, file: '/tmp/home.html' }] },
     });
+
     const issue = result.issues[0];
+
     expect(issue).toMatchObject({
       ruleId: 'test/report',
       category: 'physical',
@@ -83,6 +91,7 @@ describe('visitor dispatch', () => {
         file: '/tmp/home.html',
       },
     });
+
     expect(issue?.fingerprint).toMatch(/^[0-9a-f]{16}$/);
     expect(result.rules.map((r) => r.id)).toContain('test/report');
   });
@@ -91,6 +100,7 @@ describe('visitor dispatch', () => {
     const rule = makeRule('test/page', (ctx) => ({ page: () => ctx.report({ message: 'page issue' }) }), {
       scope: 'page',
     });
+
     const config: IUiauditConfig = {
       plugins: [makePlugin({ name: 'test', rules: [rule] })],
       rules: { 'test/page': 'warn' },
@@ -99,12 +109,15 @@ describe('visitor dispatch', () => {
         { pages: ['/checkout/**'], rules: { 'test/page': 'error' } },
       ],
     };
+
     const pages = [
       makePage('home'),
       makePage('legal/terms'),
       makePage('pay', { url: 'http://localhost/checkout/pay' }),
     ];
+
     const { result } = await lint({ cwd: process.cwd(), config, snapshots: { pages } });
+
     expect(result.issues.map((issue) => [issue.location.pageId, issue.severity])).toEqual([
       ['pay', 'error'],
       ['home', 'warning'],
@@ -114,11 +127,14 @@ describe('visitor dispatch', () => {
   it('skips rules with unmet requirements with one notice', async () => {
     const needsContext = makeRule('test/ctx', () => ({}), { requires: ['context'] });
     const needsFlows = makeRule('test/flows', () => ({}), { requires: ['flows'] });
+
     const config: IUiauditConfig = {
       plugins: [makePlugin({ name: 'test', rules: [needsContext, needsFlows] })],
       rules: { 'test/ctx': 'warn', 'test/flows': 'warn' },
     };
+
     const { result } = await lint({ cwd: process.cwd(), config, snapshots: { pages: [page] } });
+
     expect(result.notices).toEqual([
       'Skipped 1 rule(s) that need a context file (uiaudit.context.yaml): test/ctx.',
       'Skipped 1 rule(s) that need flows (define them in the context file): test/flows.',

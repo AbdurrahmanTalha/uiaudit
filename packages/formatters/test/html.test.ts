@@ -16,6 +16,7 @@ afterEach(() => {
 describe('html', () => {
   it('returns a self-contained report with an embedded screenshot and boxes', async () => {
     const output = await html.format(createLintResult(), PLAIN_CONTEXT);
+
     expect(output.startsWith('<!doctype html>')).toBe(true);
     expect(output.match(/data:image\/png;base64,/g)).toHaveLength(1);
     expect(output).toContain('left:10.0000%;top:60.0000%;width:25.0000%;height:20.0000%');
@@ -29,19 +30,26 @@ describe('html', () => {
   it('escapes user content', async () => {
     const result = createLintResult();
     const first = result.issues[0];
+
     if (!first) {
       throw new Error('fixture has no issues');
     }
+
     result.issues = [{ ...first, message: '<img src=x onerror=alert(1)>' }];
+
     const output = await html.format(result, PLAIN_CONTEXT);
+
     expect(output).toContain('&lt;img src=x onerror=alert(1)&gt;');
     expect(output).not.toContain('<img src=x');
   });
 
   it('writes report.html when outDir is given', async () => {
     const outDir = mkdtempSync(join(tmpdir(), 'uiaudit-html-'));
+
     tempDirs.push(outDir);
+
     const message = await html.format(createLintResult(), { ...PLAIN_CONTEXT, outDir });
+
     expect(message).toMatch(/^HTML report written to .*report\.html$/);
     expect(readFileSync(join(outDir, 'report.html'), 'utf8')).toContain('<h1>uiaudit report</h1>');
   });

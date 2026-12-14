@@ -14,6 +14,7 @@ export const fileTarget = (absolutePath: string, cwd: string): ITarget => ({
 
 export const findFiles = async (patterns: string[], cwd: string, ignore: string[] = []): Promise<string[]> => {
   const matches = await fg(patterns, { cwd, ignore, absolute: true, onlyFiles: true, dot: false });
+
   return matches.map((path) => resolve(path)).sort();
 };
 
@@ -22,6 +23,7 @@ export const filesSource = defineSource<TFilesSourceOptions>({
   options: filesSourceOptionsSchema,
   async targets(options, ctx) {
     const files = await findFiles(options.include, ctx.cwd, options.exclude);
+
     return files.map((file) => fileTarget(file, ctx.cwd));
   },
 });

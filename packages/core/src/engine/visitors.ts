@@ -11,6 +11,7 @@ export const compileVisitors = (visitors: IVisitors): ICompiledVisitors => {
     }
 
     const parsed = isVisitorTarget(key) ? { target: key, filters: [] } : parseSelectorKey(key);
+
     entries.push({ target: parsed.target, filters: parsed.filters, fn: fn as TVisitorFn<unknown> });
   }
 

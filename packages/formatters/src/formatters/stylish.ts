@@ -20,6 +20,7 @@ const severityPainter = (colors: TColors, severity: TSeverity): TPainter =>
 
 const messageColumnWidth = (groups: IIssueGroup[]): number => {
   const lengths = groups.flatMap((group) => group.issues.map((issue) => issue.message.length));
+
   return Math.min(STYLISH_MAX_MESSAGE_WIDTH, Math.max(0, ...lengths));
 };
 
@@ -28,6 +29,7 @@ const issueLines = (issue: IIssue, width: number, colors: TColors): string[] => 
   const message = issue.message.padEnd(width);
   const headline = `${STYLISH_INDENT}${severity}${message}${STYLISH_RULE_GAP}${colors.dim(issue.ruleId)}`;
   const detail = issueDetail(issue);
+
   return detail ? [headline, `${STYLISH_DETAIL_INDENT}${colors.dim(detail)}`] : [headline];
 };
 
@@ -44,11 +46,14 @@ const noticeLines = (result: ILintResult, colors: TColors): string[] =>
 
 const summaryLine = (result: ILintResult, colors: TColors): string => {
   const facts = runFacts(result);
+
   if (result.issues.length === 0) {
     return colors.green(colors.bold([`${STYLISH_PASS_MARK} ${STYLISH_CLEAN_TEXT}`, ...facts].join(STYLISH_SEPARATOR)));
   }
+
   const text = [`${STYLISH_FAIL_MARK} ${issueCountText(result.issues)}`, ...facts].join(STYLISH_SEPARATOR);
   const painter = countSeverities(result.issues).error > 0 ? colors.red : colors.yellow;
+
   return painter(colors.bold(text));
 };
 
@@ -56,11 +61,13 @@ export const renderStylish = (result: ILintResult, cwd: string, color: boolean):
   const colors = createColors(color);
   const groups = nonEmptyGroups(groupIssues(result, cwd));
   const width = messageColumnWidth(groups);
+
   const lines = [
     ...groups.flatMap((group) => groupLines(group, width, colors)),
     ...noticeLines(result, colors),
     summaryLine(result, colors),
   ];
+
   return `${lines.join('\n')}\n`;
 };
 

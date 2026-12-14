@@ -21,6 +21,7 @@ const collectDirectives = (pages: IPageSnapshot[]): Map<string, IDirectiveRecord
   for (const page of pages) {
     for (const directive of page.suppressions) {
       const key = directiveKey(page.pageId, directive.id);
+
       if (!records.has(key)) {
         records.set(key, { page, directive, matchedRules: new Set() });
       }
@@ -97,6 +98,7 @@ const unusedSuppressionIssues = (records: Map<string, IDirectiveRecord>, input: 
     if (rules.length === 0) {
       return [];
     }
+
     const issue = unusedIssue(record, rules, input);
 
     return issue ? [issue] : [];
