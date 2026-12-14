@@ -6,7 +6,7 @@ uiaudit is a linter for rendered interfaces: single-file HTML artifacts and live
 
 Inspired by:
 
-- Huynh & Pan, *"A Framework for Enhancing UI Consistency Through Artificial Intelligence"* (JESK 2025, 44(6): 747–759)
+- Huynh & Pan, _"A Framework for Enhancing UI Consistency Through Artificial Intelligence"_ (JESK 2025, 44(6): 747–759)
 - the Helper AI Design Review Figma plugin
 - the design of fallow: a deterministic core, one command per analysis, explainable rules, baselines, stale-suppression checks and stable machine-readable output
 
@@ -50,14 +50,14 @@ Built-in categories (plugins can add more). The first three follow the paper's t
 
 ### 2.1 What you can extend
 
-| You want to add… | Extension point | Example |
-|---|---|---|
-| a new check | **rule** | "only one primary button per page" |
-| a calculation several rules share | **analyzer** | inferred design tokens, concept clusters |
-| extra data pulled from the page during capture | **extractor** | read `data-component` attributes, collect `<meta>` tags, record image sizes |
-| a new kind of input | **source** | sitemap, Storybook stories, a folder of artifacts, later Figma/Penpot exports |
-| a new output | **formatter** | Slack message, Jira tickets, JUnit XML |
-| a bundle of the above, with default settings | **plugin** + **preset** | `@acme/uiaudit-plugin-brand` with a `recommended` preset |
+| You want to add…                               | Extension point         | Example                                                                       |
+| ---------------------------------------------- | ----------------------- | ----------------------------------------------------------------------------- |
+| a new check                                    | **rule**                | "only one primary button per page"                                            |
+| a calculation several rules share              | **analyzer**            | inferred design tokens, concept clusters                                      |
+| extra data pulled from the page during capture | **extractor**           | read `data-component` attributes, collect `<meta>` tags, record image sizes   |
+| a new kind of input                            | **source**              | sitemap, Storybook stories, a folder of artifacts, later Figma/Penpot exports |
+| a new output                                   | **formatter**           | Slack message, Jira tickets, JUnit XML                                        |
+| a bundle of the above, with default settings   | **plugin** + **preset** | `@acme/uiaudit-plugin-brand` with a `recommended` preset                      |
 
 All six are plain TypeScript objects created with `define*` helpers from `@uiaudit/core`.
 
@@ -68,25 +68,25 @@ Rules follow the ESLint pattern. A rule declares metadata and returns **visitors
 ```ts
 // packages/core/src/rule.ts
 export interface RuleMeta<O> {
-  id: string;                      // 'prefix/name', e.g. 'content/term-variants'
-  category: Category | string;     // plugins may add categories
+  id: string; // 'prefix/name', e.g. 'content/term-variants'
+  category: Category | string; // plugins may add categories
   description: string;
   defaultSeverity: Severity;
   scope: 'node' | 'text' | 'page' | 'flow' | 'site';
-  options?: z.ZodType<O>;          // validated rule options, with defaults
-  uses?: string[];                 // analyzers this rule needs, e.g. ['tokens', 'concepts']
-  requires?: ('context' | 'flows' | 'states' | 'llm')[];  // skipped with a one-line notice if missing
+  options?: z.ZodType<O>; // validated rule options, with defaults
+  uses?: string[]; // analyzers this rule needs, e.g. ['tokens', 'concepts']
+  requires?: ('context' | 'flows' | 'states' | 'llm')[]; // skipped with a one-line notice if missing
   fixable?: 'suggestion' | 'html'; // suggestion only, or a patch the engine can apply to local .html files
-  ai?: boolean;                    // uses an LLM; runs only when the AI plugin is enabled
-  docs: { why: string; good?: string; bad?: string; url?: string };   // shown by `uiaudit explain`
+  ai?: boolean; // uses an LLM; runs only when the AI plugin is enabled
+  docs: { why: string; good?: string; bad?: string; url?: string }; // shown by `uiaudit explain`
 }
 
 export interface RuleContext<O> {
   options: O;
   session: AuditSession;
   context: ProductContext | null;
-  analysis<T>(id: string): T;      // results of the analyzers listed in `uses`
-  llm?: LlmService;                // only for ai rules
+  analysis<T>(id: string): T; // results of the analyzers listed in `uses`
+  llm?: LlmService; // only for ai rules
   report(issue: IssueInput): void;
 }
 
@@ -95,7 +95,7 @@ export interface Visitors {
   text?(t: TextUnit): void;
   page?(p: PageSnapshot): void;
   flow?(f: FlowRun): void;
-  siteEnd?(): void | Promise<void>;   // after everything is visited: cross-page logic
+  siteEnd?(): void | Promise<void>; // after everything is visited: cross-page logic
   // Selector keys narrow what's visited, e.g. 'node[role=button]' or 'text[role=error]'.
   [selector: string]: ((x: any) => void | Promise<void>) | undefined;
 }
@@ -103,7 +103,9 @@ export interface Visitors {
 export function defineRule<O = {}>(rule: {
   meta: RuleMeta<O>;
   create(ctx: RuleContext<O>): Visitors;
-}) { return rule; }
+}) {
+  return rule;
+}
 ```
 
 A complete custom rule:
@@ -136,8 +138,11 @@ export default defineRule({
         if (primaries.length > ctx.options.max) {
           ctx.report({
             message: `${primaries.length} primary buttons on this page (max ${ctx.options.max})`,
-            nodeIds: primaries.map(n => n.id),
-            fix: { kind: 'suggestion', text: 'Keep one primary action; make the others secondary.' },
+            nodeIds: primaries.map((n) => n.id),
+            fix: {
+              kind: 'suggestion',
+              text: 'Keep one primary action; make the others secondary.',
+            },
           });
         }
       },
@@ -156,7 +161,7 @@ Analyzers do expensive work once, so many rules can reuse it.
 export const concepts = defineAnalyzer({
   id: 'concepts',
   dependsOn: ['site-index'],
-  run: (session, deps) => buildConceptClusters(session, deps['site-index']),   // section 8.3
+  run: (session, deps) => buildConceptClusters(session, deps['site-index']), // section 8.3
 });
 ```
 
@@ -170,15 +175,18 @@ export const concepts = defineAnalyzer({
 export const dataComponents = defineExtractor({
   id: 'data-components',
   // Runs inside the browser via page.evaluate, so it must be self-contained.
-  inPage: () => Array.from(document.querySelectorAll('[data-component]')).map(el => ({
-    name: el.getAttribute('data-component'),
-    id: el.id || null,
-  })),
+  inPage: () =>
+    Array.from(document.querySelectorAll('[data-component]')).map((el) => ({
+      name: el.getAttribute('data-component'),
+      id: el.id || null,
+    })),
   // Optional: onPage(page) gets the Playwright Page, for network data or interaction.
 });
 
 declare module '@uiaudit/core' {
-  interface SnapshotExt { 'data-components': { name: string | null; id: string | null }[] }
+  interface SnapshotExt {
+    'data-components': { name: string | null; id: string | null }[];
+  }
 }
 ```
 
@@ -190,7 +198,9 @@ The result is stored at `snapshot.ext['data-components']`. It's fully typed for 
 export const sitemap = defineSource({
   id: 'sitemap',
   options: z.object({ url: z.string().url(), limit: z.number().default(50) }),
-  async targets(opts) { /* read sitemap.xml → [{ id, url }] */ },
+  async targets(opts) {
+    /* read sitemap.xml → [{ id, url }] */
+  },
 });
 ```
 
@@ -200,21 +210,24 @@ export const sitemap = defineSource({
 ### 2.6 Formatters: where results go
 
 ```ts
-export const slack = defineFormatter({ id: 'slack', format: (result: LintResult) => toSlackBlocks(result) });
+export const slack = defineFormatter({
+  id: 'slack',
+  format: (result: LintResult) => toSlackBlocks(result),
+});
 ```
 
 Built-in formatters:
 
-| Formatter | Output |
-|---|---|
-| `stylish` | default terminal output |
-| `json` | the stable output contract (2.13) |
-| `sarif` | GitHub code scanning |
-| `markdown` | PR comments |
-| `html` | screenshots with issues boxed |
-| `csv` | content rewrites for writers |
-| `github` | inline annotations |
-| `junit` | test reports |
+| Formatter  | Output                            |
+| ---------- | --------------------------------- |
+| `stylish`  | default terminal output           |
+| `json`     | the stable output contract (2.13) |
+| `sarif`    | GitHub code scanning              |
+| `markdown` | PR comments                       |
+| `html`     | screenshots with issues boxed     |
+| `csv`      | content rewrites for writers      |
+| `github`   | inline annotations                |
+| `junit`    | test reports                      |
 
 ### 2.7 Plugins and presets
 
@@ -225,14 +238,19 @@ import { definePlugin } from '@uiaudit/core';
 export default definePlugin({
   name: 'brand',
   apiVersion: 1,
-  prefixes: ['acme'],                       // rule-ID prefixes this plugin owns
+  prefixes: ['acme'], // rule-ID prefixes this plugin owns
   rules: [onePrimaryButton, logoLinksHome, approvedFonts],
   analyzers: [],
   extractors: [dataComponents],
   sources: [],
   formatters: [],
   presets: {
-    recommended: { rules: { 'acme/one-primary-button': 'error', 'acme/approved-fonts': 'warn' } },
+    recommended: {
+      rules: {
+        'acme/one-primary-button': 'error',
+        'acme/approved-fonts': 'warn',
+      },
+    },
   },
 });
 ```
@@ -241,13 +259,13 @@ export default definePlugin({
 - `apiVersion` is checked at load time. A plugin built for a different API version fails with a clear message instead of breaking at runtime.
 - The first-party checks ship as plugins built exactly this way:
 
-| Plugin | Contains | Prefixes |
-|---|---|---|
-| `@uiaudit/plugin-visual` | `tokens` + `component-clusters` analyzers; physical rules (section 7) | `color`, `spacing`, `type`, `component`, `layout` |
-| `@uiaudit/plugin-interaction` | hover, focus, cursor, navigation and flow rules (section 7) | `state`, `affordance`, `nav`, `page`, `flow` |
-| `@uiaudit/plugin-a11y` | axe-core rules | `a11y` |
-| `@uiaudit/plugin-content` | `site-index`, `concepts`, `readability` analyzers; content rules (section 8) | `content` |
-| `@uiaudit/plugin-ai` | LLM service and AI rules (section 9); **opt-in** | `ai` |
+| Plugin                        | Contains                                                                     | Prefixes                                          |
+| ----------------------------- | ---------------------------------------------------------------------------- | ------------------------------------------------- |
+| `@uiaudit/plugin-visual`      | `tokens` + `component-clusters` analyzers; physical rules (section 7)        | `color`, `spacing`, `type`, `component`, `layout` |
+| `@uiaudit/plugin-interaction` | hover, focus, cursor, navigation and flow rules (section 7)                  | `state`, `affordance`, `nav`, `page`, `flow`      |
+| `@uiaudit/plugin-a11y`        | axe-core rules                                                               | `a11y`                                            |
+| `@uiaudit/plugin-content`     | `site-index`, `concepts`, `readability` analyzers; content rules (section 8) | `content`                                         |
+| `@uiaudit/plugin-ai`          | LLM service and AI rules (section 9); **opt-in**                             | `ai`                                              |
 
 ### 2.8 Config
 
@@ -265,21 +283,41 @@ import brand from '@acme/uiaudit-plugin-brand';
 
 export default defineConfig({
   context: './uiaudit.context.yaml',
-  sources: [{ use: 'files', include: ['artifacts/**/*.html'] }, { use: 'flows' }],
+  sources: [
+    { use: 'files', include: ['artifacts/**/*.html'] },
+    { use: 'flows' },
+  ],
   viewports: ['mobile', 'desktop'],
-  auth: { default: 'member', profiles: { member: { /* manual and/or scripted login, see 5.1 */ } } },
-  plugins: [visual, interaction, a11y, content, brand, ai({ provider: 'anthropic' })],
-  extends: ['visual/recommended', 'interaction/recommended', 'a11y/recommended',
-            'content/recommended', 'brand/recommended'],
+  auth: {
+    default: 'member',
+    profiles: {
+      member: {
+        /* manual and/or scripted login, see 5.1 */
+      },
+    },
+  },
+  plugins: [
+    visual,
+    interaction,
+    a11y,
+    content,
+    brand,
+    ai({ provider: 'anthropic' }),
+  ],
+  extends: [
+    'visual/recommended',
+    'interaction/recommended',
+    'a11y/recommended',
+    'content/recommended',
+    'brand/recommended',
+  ],
   rules: {
     'spacing/off-scale': ['error', { base: 8 }],
     'content/length': ['warn', { button: 3, heading: 8 }],
     'content/term-variants': ['error', { abbreviationPolicy: 'define-first' }],
     'type/scale-sprawl': 'off',
   },
-  overrides: [
-    { pages: ['legal/*'], rules: { 'content/readability': 'off' } },
-  ],
+  overrides: [{ pages: ['legal/*'], rules: { 'content/readability': 'off' } }],
   ignore: [{ selector: '.third-party-widget' }],
 });
 ```
@@ -291,7 +329,8 @@ export default defineConfig({
 **Inline suppressions in the HTML:**
 
 ```html
-<div data-uiaudit-disable="spacing/off-scale component/drift">…</div>   <!-- whole subtree -->
+<div data-uiaudit-disable="spacing/off-scale component/drift">…</div>
+<!-- whole subtree -->
 <!-- uiaudit-disable-next-element content/length -- legal wording, approved by counsel -->
 <p>…</p>
 ```
@@ -319,7 +358,9 @@ import rule from './one-primary-button';
 
 new RuleTester({ viewports: ['desktop'], css: BUTTON_CSS }).run(rule, {
   valid: [
-    { html: '<button class="primary">Publish</button><button class="secondary">Save</button>' },
+    {
+      html: '<button class="primary">Publish</button><button class="secondary">Save</button>',
+    },
   ],
   invalid: [
     {
@@ -392,16 +433,16 @@ uiaudit/
 
 **Stack**
 
-| Purpose | Library |
-|---|---|
-| Browser capture | `playwright` |
-| Accessibility | `@axe-core/playwright` |
-| Colour maths (ΔE colour distance) | `culori` |
-| Text analysis | `unified` + `retext-english` with `retext-readability`, `retext-passive`, `retext-simplify`, `retext-equality`, `retext-repeated-words`; `write-good`; `compromise` (noun phrases for term extraction) |
-| Config, context, schemas | `jiti` (load `.ts` config), `yaml`, `zod`, `zod-to-json-schema` |
-| CLI | `commander` |
-| MCP server | `@modelcontextprotocol/sdk` |
-| Build / tests | `tsup` / `vitest` |
+| Purpose                           | Library                                                                                                                                                                                                |
+| --------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Browser capture                   | `playwright`                                                                                                                                                                                           |
+| Accessibility                     | `@axe-core/playwright`                                                                                                                                                                                 |
+| Colour maths (ΔE colour distance) | `culori`                                                                                                                                                                                               |
+| Text analysis                     | `unified` + `retext-english` with `retext-readability`, `retext-passive`, `retext-simplify`, `retext-equality`, `retext-repeated-words`; `write-good`; `compromise` (noun phrases for term extraction) |
+| Config, context, schemas          | `jiti` (load `.ts` config), `yaml`, `zod`, `zod-to-json-schema`                                                                                                                                        |
+| CLI                               | `commander`                                                                                                                                                                                            |
+| MCP server                        | `@modelcontextprotocol/sdk`                                                                                                                                                                            |
+| Build / tests                     | `tsup` / `vitest`                                                                                                                                                                                      |
 
 ---
 
@@ -420,7 +461,7 @@ product:
 
 audience:
   who: Adult patients, many 60+, low-to-medium confidence with technology
-  readingLevel: 7            # target school grade
+  readingLevel: 7 # target school grade
   locale: en-GB
 
 voice:
@@ -430,25 +471,25 @@ voice:
     - Address the user as "you"
     - Explain any medical term the first time it appears
 
-glossary:                     # one concept → one name (see 8.3)
+glossary: # one concept → one name (see 8.3)
   - term: Book
     avoid: [Reserve, Schedule, Transmit]
   - term: Appointment
     avoid: [Slot, Session, Booking]
   - term: Operation bulletin
-    short: Bulletin           # allowed short form, only after the full term appears on the page
+    short: Bulletin # allowed short form, only after the full term appears on the page
     abbreviation: OB
-    abbreviationPolicy: define-first   # never | define-first | allowed
+    abbreviationPolicy: define-first # never | define-first | allowed
     avoid: [Ops bulletin, Notice]
 
-distinct:                     # look alike but are NOT the same thing (suppresses false matches)
+distinct: # look alike but are NOT the same thing (suppresses false matches)
   - [Bulletin, Safety bulletin]
 
-locked:                       # text that may be flagged but never rewritten
-  - selector: "[data-legal]"
+locked: # text that may be flagged but never rewritten
+  - selector: '[data-legal]'
   - pattern: "£\\d+"
 
-references:                   # extra documents given to the LLM
+references: # extra documents given to the LLM
   - ./docs/content-style-guide.md
   - ./docs/prd-booking.md
 
@@ -475,15 +516,20 @@ flows:
       - page: home
         do: ["click role=button[name='Book an appointment']"]
       - page: pick-time
-        do: ["click text=6 June", "click text=10:00", "click role=button[name='Continue']"]
+        do:
+          [
+            'click text=6 June',
+            'click text=10:00',
+            "click role=button[name='Continue']",
+          ]
       - page: confirm
   - name: Change an appointment
     goal: Move an existing booking to 8 June
     steps:
       - page: home
-        do: ["click text=My appointments"]
+        do: ['click text=My appointments']
       - page: my-appointments
-        do: ["click text=Change"]
+        do: ['click text=Change']
       - page: pick-time
 ```
 
@@ -508,18 +554,18 @@ It writes `uiaudit.context.yaml` for you to edit. From then on the context is **
 ```ts
 interface AuditSession {
   context: ProductContext;
-  pages: PageSnapshot[];        // every page/view × viewport
-  flows: FlowRun[];             // ordered captures from executing each flow
-  tokens: TokenSet;             // supplied or inferred across ALL pages
-  index: SiteIndex;             // cross-page lookups
+  pages: PageSnapshot[]; // every page/view × viewport
+  flows: FlowRun[]; // ordered captures from executing each flow
+  tokens: TokenSet; // supplied or inferred across ALL pages
+  index: SiteIndex; // cross-page lookups
 }
 
 interface SiteIndex {
-  components: Map<string, UINode[]>;   // role → nodes across all pages
-  terms: Map<string, TextUnit[]>;      // normalised term → every place it appears
-  concepts: ConceptCluster[];          // groups of names that refer to the same thing (see 8.3)
-  actions: Map<string, TextUnit[]>;    // action intent (e.g. "submit booking") → labels used for it
-  nav: Map<string, NavSnapshot>;       // pageId → header/nav structure and position
+  components: Map<string, UINode[]>; // role → nodes across all pages
+  terms: Map<string, TextUnit[]>; // normalised term → every place it appears
+  concepts: ConceptCluster[]; // groups of names that refer to the same thing (see 8.3)
+  actions: Map<string, TextUnit[]>; // action intent (e.g. "submit booking") → labels used for it
+  nav: Map<string, NavSnapshot>; // pageId → header/nav structure and position
 }
 ```
 
@@ -542,16 +588,16 @@ For **flows**, the LLM gets the step screenshots in order and does a cognitive w
 
 ### 3.5 Context makes fuzzy checks deterministic
 
-| Context field | Rule it enables |
-|---|---|
-| `glossary` | `content/glossary`: flags "Reserve" where the house term is "Book" |
+| Context field                                     | Rule it enables                                                                                              |
+| ------------------------------------------------- | ------------------------------------------------------------------------------------------------------------ |
+| `glossary`                                        | `content/glossary`: flags "Reserve" where the house term is "Book"                                           |
 | `glossary` (`short`, `abbreviation`) + `distinct` | `content/term-variants`: the same thing called "Operation bulletin", "Bulletin" and "OB" in different places |
-| `primaryAction` | `page/primary-action`: exactly one visually dominant button, labelled as expected |
-| `mustShow` | `content/missing-info`: the required information is present on the page |
-| `flows` | `flow/label-continuity`: "Continue to payment" leads to a page titled "Checkout"? Flagged |
-| `audience.readingLevel` | readability thresholds |
-| `voice.rules` | casing and person checks |
-| `locked` | content rewrites are suppressed for matching text |
+| `primaryAction`                                   | `page/primary-action`: exactly one visually dominant button, labelled as expected                            |
+| `mustShow`                                        | `content/missing-info`: the required information is present on the page                                      |
+| `flows`                                           | `flow/label-continuity`: "Continue to payment" leads to a page titled "Checkout"? Flagged                    |
+| `audience.readingLevel`                           | readability thresholds                                                                                       |
+| `voice.rules`                                     | casing and person checks                                                                                     |
+| `locked`                                          | content rewrites are suppressed for matching text                                                            |
 
 ---
 
@@ -559,30 +605,56 @@ For **flows**, the LLM gets the step screenshots in order and does a cognitive w
 
 ```ts
 // packages/core/src/types.ts
-export type Category = 'physical' | 'communicational' | 'conceptual' | 'content' | 'accessibility';
+export type Category =
+  | 'physical'
+  | 'communicational'
+  | 'conceptual'
+  | 'content'
+  | 'accessibility';
 export type Severity = 'error' | 'warning' | 'info';
 
 export interface UINode {
-  id: string;               // stable hash of page + selector + text
+  id: string; // stable hash of page + selector + text
   pageId: string;
-  parentId: string | null;  // keeps the tree, for sibling/containment rules
+  parentId: string | null; // keeps the tree, for sibling/containment rules
   selector: string;
   tag: string;
-  role: string | null;      // ARIA role or inferred ('button', 'link', 'heading', 'input'…)
+  role: string | null; // ARIA role or inferred ('button', 'link', 'heading', 'input'…)
   text: string;
   box: { x: number; y: number; w: number; h: number };
   styles: {
-    color: string; background: string; borderColor: string; borderRadius: string;
-    fontFamily: string; fontSize: number; fontWeight: number; lineHeight: number;
-    padding: [number, number, number, number]; gap: number; boxShadow: string;
+    color: string;
+    background: string;
+    borderColor: string;
+    borderRadius: string;
+    fontFamily: string;
+    fontSize: number;
+    fontWeight: number;
+    lineHeight: number;
+    padding: [number, number, number, number];
+    gap: number;
+    boxShadow: string;
     cursor: string;
   };
-  states?: Partial<Record<'hover' | 'focus' | 'disabled', Partial<UINode['styles']>>>;
+  states?: Partial<
+    Record<'hover' | 'focus' | 'disabled', Partial<UINode['styles']>>
+  >;
 }
 
 export type TextRole =
-  | 'title' | 'heading' | 'body' | 'button' | 'link' | 'nav' | 'label'
-  | 'placeholder' | 'helper' | 'error' | 'empty-state' | 'alt' | 'tooltip';
+  | 'title'
+  | 'heading'
+  | 'body'
+  | 'button'
+  | 'link'
+  | 'nav'
+  | 'label'
+  | 'placeholder'
+  | 'helper'
+  | 'error'
+  | 'empty-state'
+  | 'alt'
+  | 'tooltip';
 
 export interface TextUnit {
   id: string;
@@ -590,10 +662,10 @@ export interface TextUnit {
   pageId: string;
   role: TextRole;
   text: string;
-  section?: string;         // nearest heading
-  neighbours?: string[];    // nearby text, for context
-  destination?: string;     // for links/buttons: the page or view it leads to
-  locked: boolean;          // legal/safety/price text: flag only, never rewrite
+  section?: string; // nearest heading
+  neighbours?: string[]; // nearby text, for context
+  destination?: string; // for links/buttons: the page or view it leads to
+  locked: boolean; // legal/safety/price text: flag only, never rewrite
 }
 
 export interface PageSnapshot {
@@ -603,29 +675,34 @@ export interface PageSnapshot {
   screenshot: string;
   nodes: UINode[];
   text: TextUnit[];
-  a11y: unknown;            // axe results
+  a11y: unknown; // axe results
 }
 
 export interface FlowRun {
   name: string;
   goal: string;
-  steps: { pageId: string; snapshot: PageSnapshot; actionTaken?: string; error?: string }[];
+  steps: {
+    pageId: string;
+    snapshot: PageSnapshot;
+    actionTaken?: string;
+    error?: string;
+  }[];
 }
 
 export interface Finding {
   ruleId: string;
   category: Category;
   severity: Severity;
-  message: string;          // what's wrong
-  why: string;              // why it matters, ideally tied to the context
-  fix?: string;             // token or text suggestion
-  rewrite?: { before: string; after: string };   // content findings
-  nodeIds: string[];        // must refer to real nodes
+  message: string; // what's wrong
+  why: string; // why it matters, ideally tied to the context
+  fix?: string; // token or text suggestion
+  rewrite?: { before: string; after: string }; // content findings
+  nodeIds: string[]; // must refer to real nodes
   pages: string[];
   flow?: string;
   source: 'rule' | 'ai';
-  confidence: number;       // rules = 1; AI = how often it agreed with itself
-  fingerprint: string;      // stable ID for baselines and suppressions
+  confidence: number; // rules = 1; AI = how often it agreed with itself
+  fingerprint: string; // stable ID for baselines and suppressions
 }
 
 // Rules, analyzers, extractors, sources, formatters and plugins are defined in section 2.
@@ -641,23 +718,41 @@ export interface Finding {
 import { chromium } from 'playwright';
 import AxeBuilder from '@axe-core/playwright';
 
-export async function capturePage(browser: Browser, page: PageDef, vp: Viewport): Promise<PageSnapshot> {
+export async function capturePage(
+  browser: Browser,
+  page: PageDef,
+  vp: Viewport,
+): Promise<PageSnapshot> {
   const tab = await browser.newPage({ viewport: vp, reducedMotion: 'reduce' });
   await tab.goto(toUrl(page.url), { waitUntil: 'networkidle' });
-  await runActions(tab, page.do ?? []);                    // reach views behind interaction
+  await runActions(tab, page.do ?? []); // reach views behind interaction
   await tab.evaluate(() => document.fonts.ready);
-  await tab.addStyleTag({ content: '*{animation:none!important;transition:none!important}' });
+  await tab.addStyleTag({
+    content: '*{animation:none!important;transition:none!important}',
+  });
 
-  const nodes = await tab.evaluate(extractNodes);          // visible elements + computed styles
-  const text = await tab.evaluate(extractText);            // TextUnits with roles and neighbours
-  await captureStates(tab, nodes);                         // hover + focus on interactive nodes
+  const nodes = await tab.evaluate(extractNodes); // visible elements + computed styles
+  const text = await tab.evaluate(extractText); // TextUnits with roles and neighbours
+  await captureStates(tab, nodes); // hover + focus on interactive nodes
   const a11y = await new AxeBuilder({ page: tab }).analyze();
   const screenshot = await saveShot(tab, page.id, vp);
   await tab.close();
-  return { pageId: page.id, url: page.url, viewport: vp, screenshot, nodes, text, a11y };
+  return {
+    pageId: page.id,
+    url: page.url,
+    viewport: vp,
+    screenshot,
+    nodes,
+    text,
+    a11y,
+  };
 }
 
-export async function runFlow(browser: Browser, flow: FlowDef, vp: Viewport): Promise<FlowRun> {
+export async function runFlow(
+  browser: Browser,
+  flow: FlowDef,
+  vp: Viewport,
+): Promise<FlowRun> {
   // One tab for the whole flow, so state (form inputs, cookies) carries over.
   // Capture a snapshot at each step BEFORE its actions run, then perform the actions.
   // A failed action is itself a finding: the flow is broken.
@@ -682,10 +777,10 @@ export async function runFlow(browser: Browser, flow: FlowDef, vp: Viewport): Pr
 
 Most real products put their important pages behind a login, so uiaudit supports two ways to authenticate. One profile can use either or both.
 
-| Method | How it works | Best for |
-|---|---|---|
+| Method                   | How it works                                                                                                                     | Best for                                                                                      |
+| ------------------------ | -------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------- |
 | **Manual login, reused** | `uiaudit auth login <profile>` opens a visible browser. You log in yourself, and uiaudit saves the session. Later runs reuse it. | local use; any login, including SSO, two-factor and CAPTCHAs; uiaudit never sees the password |
-| **Scripted login** | a `setup` function in the config fills in the login form, using credentials from environment variables | CI and scheduled runs, where nobody is there to log in |
+| **Scripted login**       | a `setup` function in the config fills in the login form, using credentials from environment variables                           | CI and scheduled runs, where nobody is there to log in                                        |
 
 Both produce the same thing: a saved Playwright session (cookies and local storage) at `.uiaudit/auth/<profile>.json`, loaded into the browser before any page is captured.
 
@@ -735,15 +830,15 @@ pages:
 ```ts
 // packages/core/src/auth.ts
 export interface AuthProfile {
-  loginUrl?: string;              // where `auth login` starts; also used to detect being logged out
+  loginUrl?: string; // where `auth login` starts; also used to detect being logged out
   loggedInCheck:
-    | { selector: string }        // an element only logged-in users see
-    | { urlExcludes: string }     // not redirected to e.g. '/login'
+    | { selector: string } // an element only logged-in users see
+    | { urlExcludes: string } // not redirected to e.g. '/login'
     | ((page: Page) => Promise<boolean>);
-  setup?: (page: Page, env: NodeJS.ProcessEnv) => Promise<void>;   // scripted login
-  storageStateEnv?: string;       // env var holding a base64 session file (for CI secrets)
-  maxAge?: string;                // e.g. '12h'
-  persistSessionStorage?: boolean;   // also save/restore sessionStorage (see note below)
+  setup?: (page: Page, env: NodeJS.ProcessEnv) => Promise<void>; // scripted login
+  storageStateEnv?: string; // env var holding a base64 session file (for CI secrets)
+  maxAge?: string; // e.g. '12h'
+  persistSessionStorage?: boolean; // also save/restore sessionStorage (see note below)
 }
 ```
 
@@ -752,7 +847,7 @@ export interface AuthProfile {
 1. If `storageStateEnv` is set and that environment variable exists, decode the session from it.
 2. Otherwise, if `.uiaudit/auth/<profile>.json` exists and is younger than `maxAge`, use it.
 3. Otherwise, if the profile has `setup`, run it in a headless browser and save the result.
-4. Otherwise, stop with: *"No session for 'admin'. Run `uiaudit auth login admin`."*
+4. Otherwise, stop with: _"No session for 'admin'. Run `uiaudit auth login admin`."_
 
 Then **verify** the session: open a page, run `loggedInCheck`, and also check that the page wasn't redirected to `loginUrl`.
 
@@ -811,21 +906,21 @@ Inferring across the whole site matters. A value that looks normal on one page c
 
 These ship as `@uiaudit/plugin-visual`, `@uiaudit/plugin-interaction` and `@uiaudit/plugin-a11y`. They're built with the same public API as any third-party plugin (section 2).
 
-| Rule | Category | What it catches |
-|---|---|---|
-| `color/near-duplicate` | physical | `#3B82F6` and `#3A80F4` both used: same intent, off by a little |
-| `spacing/off-scale` | physical | 13px gap on an 8px grid |
-| `type/scale-sprawl` | physical | too many font sizes or families; sizes that are only 1px apart |
-| `component/drift` | physical | same component type differs in height, radius, padding or weight, **within or across pages** |
-| `layout/near-alignment` | physical | edges 1–3px apart: almost aligned, which looks like a mistake |
-| `layout/sibling-spacing` | physical | sibling cards/items with uneven gaps (uses `parentId`) |
-| `state/missing-focus` | communicational | interactive element with no visible focus change |
-| `state/inconsistent-hover` | communicational | same component type, different hover behaviour |
-| `affordance/cursor` | communicational | clickable element without `cursor:pointer`, or the reverse |
-| `nav/position-shift` | communicational | header or nav moves or changes between pages |
-| `page/primary-action` | communicational | no clear main action, or several competing ones; checks the label against the context |
-| `flow/broken-step` | communicational | a flow action fails: element missing, nothing happens |
-| `a11y/*` | accessibility | axe-core results: contrast, names, touch-target size |
+| Rule                       | Category        | What it catches                                                                              |
+| -------------------------- | --------------- | -------------------------------------------------------------------------------------------- |
+| `color/near-duplicate`     | physical        | `#3B82F6` and `#3A80F4` both used: same intent, off by a little                              |
+| `spacing/off-scale`        | physical        | 13px gap on an 8px grid                                                                      |
+| `type/scale-sprawl`        | physical        | too many font sizes or families; sizes that are only 1px apart                               |
+| `component/drift`          | physical        | same component type differs in height, radius, padding or weight, **within or across pages** |
+| `layout/near-alignment`    | physical        | edges 1–3px apart: almost aligned, which looks like a mistake                                |
+| `layout/sibling-spacing`   | physical        | sibling cards/items with uneven gaps (uses `parentId`)                                       |
+| `state/missing-focus`      | communicational | interactive element with no visible focus change                                             |
+| `state/inconsistent-hover` | communicational | same component type, different hover behaviour                                               |
+| `affordance/cursor`        | communicational | clickable element without `cursor:pointer`, or the reverse                                   |
+| `nav/position-shift`       | communicational | header or nav moves or changes between pages                                                 |
+| `page/primary-action`      | communicational | no clear main action, or several competing ones; checks the label against the context        |
+| `flow/broken-step`         | communicational | a flow action fails: element missing, nothing happens                                        |
+| `a11y/*`                   | accessibility   | axe-core results: contrast, names, touch-target size                                         |
 
 The most valuable visual rule is `component/drift`, written with the rule API:
 
@@ -838,20 +933,24 @@ export default defineRule({
     description: 'Components of the same type should share one style.',
     defaultSeverity: 'warning',
     scope: 'site',
-    options: z.object({ variantShare: z.number().default(0.3) }),  // groups bigger than this are real variants
+    options: z.object({ variantShare: z.number().default(0.3) }), // groups bigger than this are real variants
     uses: ['component-clusters'],
     fixable: 'suggestion',
-    docs: { why: 'Similar-looking controls that differ slightly make the interface feel unpolished and less predictable.' },
+    docs: {
+      why: 'Similar-looking controls that differ slightly make the interface feel unpolished and less predictable.',
+    },
   },
   create(ctx) {
     return {
       siteEnd() {
-        for (const cluster of ctx.analysis<ComponentClusters>('component-clusters').all()) {
+        for (const cluster of ctx
+          .analysis<ComponentClusters>('component-clusters')
+          .all()) {
           for (const group of cluster.outliers(ctx.options.variantShare)) {
             ctx.report({
               message: `${group.nodes.length} ${cluster.role}(s) differ from the dominant ${cluster.role} style`,
-              nodeIds: group.nodes.map(n => n.id),
-              fix: { kind: 'suggestion', text: group.diffFromCanonical() },  // "radius 6px → 8px, height 38px → 40px"
+              nodeIds: group.nodes.map((n) => n.id),
+              fix: { kind: 'suggestion', text: group.diffFromCanonical() }, // "radius 6px → 8px, height 38px → 40px"
             });
           }
         }
@@ -871,31 +970,31 @@ This checks what the text actually says. Every `TextUnit` is assessed against fi
 
 ### 8.1 The five questions
 
-| Question | Deterministic checks | LLM checks |
-|---|---|---|
-| **Is it useful?** | duplicate or repeated text; empty or generic headings; filler phrases ("Welcome to our website"); `mustShow` info missing | Does this text help the user do this page's purpose? Is key information missing (price, duration, what happens next)? Is anything said twice? |
-| **Is it easy to understand?** | grade level vs `audience.readingLevel`; long sentences; passive voice; complex words and jargon (`retext-simplify`); acronyms used before they're defined | Would *this* audience understand it? Are terms explained where needed? |
-| **Is it labelled properly?** | missing form labels (axe); placeholder used as the only label; vague links ("click here", "read more"); identical link text going to different places; link or button text that doesn't match the destination's title | Does the label say what actually happens? Does the error message say how to fix the problem? |
-| **Can it be simpler or shorter?** | word limits per role (e.g. button ≤ 4 words, heading ≤ 8, error ≤ 2 sentences); redundant phrases ("in order to", "please note that") | A shorter rewrite with the same meaning, with word counts before and after |
-| **Is it consistent?** | **one thing, one name:** the same concept called different things across the site, e.g. "Operation bulletin" / "Bulletin" / "OB" (see 8.3); glossary violations; casing per role (from `voice.rules`); one action labelled differently across pages (`SiteIndex.actions`); date, time and number formats | Confirms whether name variants really mean the same thing; finds synonyms that don't share words ("Bulletin" vs "Notice"); tone vs voice guide |
+| Question                          | Deterministic checks                                                                                                                                                                                                                                                                                     | LLM checks                                                                                                                                     |
+| --------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Is it useful?**                 | duplicate or repeated text; empty or generic headings; filler phrases ("Welcome to our website"); `mustShow` info missing                                                                                                                                                                                | Does this text help the user do this page's purpose? Is key information missing (price, duration, what happens next)? Is anything said twice?  |
+| **Is it easy to understand?**     | grade level vs `audience.readingLevel`; long sentences; passive voice; complex words and jargon (`retext-simplify`); acronyms used before they're defined                                                                                                                                                | Would _this_ audience understand it? Are terms explained where needed?                                                                         |
+| **Is it labelled properly?**      | missing form labels (axe); placeholder used as the only label; vague links ("click here", "read more"); identical link text going to different places; link or button text that doesn't match the destination's title                                                                                    | Does the label say what actually happens? Does the error message say how to fix the problem?                                                   |
+| **Can it be simpler or shorter?** | word limits per role (e.g. button ≤ 4 words, heading ≤ 8, error ≤ 2 sentences); redundant phrases ("in order to", "please note that")                                                                                                                                                                    | A shorter rewrite with the same meaning, with word counts before and after                                                                     |
+| **Is it consistent?**             | **one thing, one name:** the same concept called different things across the site, e.g. "Operation bulletin" / "Bulletin" / "OB" (see 8.3); glossary violations; casing per role (from `voice.rules`); one action labelled differently across pages (`SiteIndex.actions`); date, time and number formats | Confirms whether name variants really mean the same thing; finds synonyms that don't share words ("Bulletin" vs "Notice"); tone vs voice guide |
 
 ### 8.2 Deterministic content rules
 
-| Rule | What it catches |
-|---|---|
-| `content/term-variants` | one concept named several ways across the site ("Operation bulletin", "Bulletin", "OB"), even without a glossary |
-| `content/glossary` | an avoided term used ("Reserve" instead of "Book") |
-| `content/undefined-abbreviation` | an abbreviation ("OB") used on a page before, or without, its full form |
-| `content/action-label-drift` | the same action labelled differently across pages |
-| `content/readability` | text above the audience's target reading level (per unit and per page) |
-| `content/length` | text over the word limit for its role |
-| `content/vague-link` | "click here", "learn more", or the same text going to different destinations |
-| `content/label-destination` | link or button text that doesn't match the destination's title or heading |
-| `content/placeholder-label` | a placeholder used instead of a real label |
-| `content/casing` | casing that breaks the voice rules for its role |
-| `content/format` | inconsistent date, time, price or number formats |
-| `content/missing-info` | a `mustShow` item not found on the page |
-| `content/inclusive` | non-inclusive language (`retext-equality`) |
+| Rule                             | What it catches                                                                                                  |
+| -------------------------------- | ---------------------------------------------------------------------------------------------------------------- |
+| `content/term-variants`          | one concept named several ways across the site ("Operation bulletin", "Bulletin", "OB"), even without a glossary |
+| `content/glossary`               | an avoided term used ("Reserve" instead of "Book")                                                               |
+| `content/undefined-abbreviation` | an abbreviation ("OB") used on a page before, or without, its full form                                          |
+| `content/action-label-drift`     | the same action labelled differently across pages                                                                |
+| `content/readability`            | text above the audience's target reading level (per unit and per page)                                           |
+| `content/length`                 | text over the word limit for its role                                                                            |
+| `content/vague-link`             | "click here", "learn more", or the same text going to different destinations                                     |
+| `content/label-destination`      | link or button text that doesn't match the destination's title or heading                                        |
+| `content/placeholder-label`      | a placeholder used instead of a real label                                                                       |
+| `content/casing`                 | casing that breaks the voice rules for its role                                                                  |
+| `content/format`                 | inconsistent date, time, price or number formats                                                                 |
+| `content/missing-info`           | a `mustShow` item not found on the page                                                                          |
+| `content/inclusive`              | non-inclusive language (`retext-equality`)                                                                       |
 
 Readability formulas are tuned for English. For other locales, use the LLM checks only, or plug in a formula built for that language.
 
@@ -907,42 +1006,57 @@ Readability formulas are tuned for English. For other locales, use the LLM check
 
 **Step 2: find candidate variants with exact signals.** No LLM is needed for this step.
 
-| Signal | Example | Strength |
-|---|---|---|
-| Defined in the text | "Operation Bulletin (OB)" | very strong: the page says they're the same |
-| Abbreviation of | "OB" = initials of "Operation Bulletin" | strong |
-| Same destination | nav "Bulletins" and button "View OB" both link to `/bulletins` | strong |
-| Title vs label | the page at `/bulletins` has the heading "Operation Bulletins", but the nav calls it "Bulletins" | strong |
-| Shortened form | "Bulletin" is the last word (head noun) of "Operation bulletin" | medium: could be a different, more general thing |
-| Spelling/format | "e-mail" vs "email", "Sign-in" vs "Login" | medium |
-| Similar meaning | "bulletin" vs "notice" (term embeddings close together, in similar surrounding text) | weak: always needs LLM confirmation |
+| Signal              | Example                                                                                          | Strength                                         |
+| ------------------- | ------------------------------------------------------------------------------------------------ | ------------------------------------------------ |
+| Defined in the text | "Operation Bulletin (OB)"                                                                        | very strong: the page says they're the same      |
+| Abbreviation of     | "OB" = initials of "Operation Bulletin"                                                          | strong                                           |
+| Same destination    | nav "Bulletins" and button "View OB" both link to `/bulletins`                                   | strong                                           |
+| Title vs label      | the page at `/bulletins` has the heading "Operation Bulletins", but the nav calls it "Bulletins" | strong                                           |
+| Shortened form      | "Bulletin" is the last word (head noun) of "Operation bulletin"                                  | medium: could be a different, more general thing |
+| Spelling/format     | "e-mail" vs "email", "Sign-in" vs "Login"                                                        | medium                                           |
+| Similar meaning     | "bulletin" vs "notice" (term embeddings close together, in similar surrounding text)             | weak: always needs LLM confirmation              |
 
 ```ts
 // packages/content/src/terms.ts
-type Evidence = 'defined-inline' | 'abbreviation' | 'same-destination' | 'title-vs-label'
-              | 'shortened' | 'spelling' | 'semantic';
+type Evidence =
+  | 'defined-inline'
+  | 'abbreviation'
+  | 'same-destination'
+  | 'title-vs-label'
+  | 'shortened'
+  | 'spelling'
+  | 'semantic';
 
-interface TermOccurrence { text: string; norm: string; unitId: string; pageId: string; role: TextRole }
+interface TermOccurrence {
+  text: string;
+  norm: string;
+  unitId: string;
+  pageId: string;
+  role: TextRole;
+}
 
 interface ConceptCluster {
   id: string;
-  variants: Map<string, TermOccurrence[]>;   // "operation bulletin" → 12 occurrences, "ob" → 2 …
+  variants: Map<string, TermOccurrence[]>; // "operation bulletin" → 12 occurrences, "ob" → 2 …
   evidence: { a: string; b: string; kind: Evidence }[];
   status: 'candidate' | 'confirmed' | 'distinct';
-  canonical?: string;                        // suggested single name
+  canonical?: string; // suggested single name
 }
 
 const STOP = new Set(['of', 'the', 'and', 'for', 'to', 'a', 'an']);
 
 export function isAbbreviationOf(abbr: string, phrase: string): boolean {
-  const initials = phrase.split(/[\s-]+/)
-    .filter(w => w && !STOP.has(w.toLowerCase()))
-    .map(w => w[0]).join('');
-  return abbr.replace(/s$/, '').toUpperCase() === initials.toUpperCase();  // "OBs" → "OB"
+  const initials = phrase
+    .split(/[\s-]+/)
+    .filter((w) => w && !STOP.has(w.toLowerCase()))
+    .map((w) => w[0])
+    .join('');
+  return abbr.replace(/s$/, '').toUpperCase() === initials.toUpperCase(); // "OBs" → "OB"
 }
 
 export function isShortenedForm(short: string, full: string): boolean {
-  const s = short.split(' '), f = full.split(' ');
+  const s = short.split(' '),
+    f = full.split(' ');
   return s.length < f.length && f.slice(-s.length).join(' ') === s.join(' '); // head noun match
 }
 ```
@@ -967,12 +1081,13 @@ Severity goes up when the variants appear in navigation, page titles, or within 
 **Step 5: report one finding per concept,** not one per occurrence:
 
 > **"Operation bulletin" is called 3 different things across 5 pages**
-> - "Operation bulletin": 12 times, on 4 pages *(suggested name)*
+>
+> - "Operation bulletin": 12 times, on 4 pages _(suggested name)_
 > - "Bulletin": 5 times, on 3 pages: 2 uses are fine (after the full term); **3 are in the nav and a page title**
 > - "OB": 2 times, on the Dashboard page: **never defined on that page**
 >
-> *Why:* the audience is new staff (from context), who won't know "OB" means the same as "Operation bulletin".
-> *Fix:* use "Operation bulletin" in the nav and titles; write "Operation bulletin (OB)" the first time on Dashboard.
+> _Why:_ the audience is new staff (from context), who won't know "OB" means the same as "Operation bulletin".
+> _Fix:_ use "Operation bulletin" in the nav and titles; write "Operation bulletin (OB)" the first time on Dashboard.
 
 **Step 6: feed it back into the context.** Each confirmed cluster can be saved to the glossary with one command (`uiaudit glossary accept <cluster>`), and "not the same" answers are saved to `distinct`. After that, the check is fully deterministic for those terms and no longer needs the LLM. `uiaudit init` runs this detection on the first crawl, so the draft glossary already lists the variants found.
 
@@ -983,23 +1098,38 @@ Severity goes up when the variants appear in navigation, page titles, or within 
 Text units are reviewed **page by page**, not one by one, so the model sees each unit in context. Output schema:
 
 ```ts
-const Criterion = z.enum(['useful', 'clear', 'labeled', 'concise', 'consistent']);
+const Criterion = z.enum([
+  'useful',
+  'clear',
+  'labeled',
+  'concise',
+  'consistent',
+]);
 
 const ContentReview = z.object({
   pageId: z.string(),
-  units: z.array(z.object({
-    unitId: z.string(),                            // must exist in the session
-    scores: z.record(Criterion, z.number().int().min(1).max(5)),
-    issues: z.array(z.object({
-      criterion: Criterion,
+  units: z.array(
+    z.object({
+      unitId: z.string(), // must exist in the session
+      scores: z.record(Criterion, z.number().int().min(1).max(5)),
+      issues: z.array(
+        z.object({
+          criterion: Criterion,
+          problem: z.string(),
+          why: z.string(), // tied to the audience/purpose
+        }),
+      ),
+      rewrite: z.string().optional(),
+    }),
+  ),
+  pageIssues: z.array(
+    z.object({
+      // missing info, duplication, ordering
       problem: z.string(),
-      why: z.string(),                             // tied to the audience/purpose
-    })),
-    rewrite: z.string().optional(),
-  })),
-  pageIssues: z.array(z.object({                   // missing info, duplication, ordering
-    problem: z.string(), why: z.string(), relatedUnitIds: z.array(z.string()),
-  })),
+      why: z.string(),
+      relatedUnitIds: z.array(z.string()),
+    }),
+  ),
 });
 ```
 
@@ -1010,7 +1140,7 @@ Flows get a separate walkthrough review (see 3.4). It checks whether the wording
 - **Locked text is never rewritten.** Legal, safety, consent and pricing text (from `locked` in the context) can be flagged, but no rewrite is offered.
 - **Facts must survive.** Every number, date, price, name and glossary term in the original must appear in the rewrite. They're extracted automatically before and after. A rewrite that drops one is discarded.
 - **Rewrites must follow the rules:** use glossary terms, fit the role's word limit, and score at or below the target reading level when re-measured.
-- **Rewrites must agree with themselves:** the same 2-of-3 agreement used for other LLM checks applies to the *issue*. The rewrite comes from the highest-scoring run.
+- **Rewrites must agree with themselves:** the same 2-of-3 agreement used for other LLM checks applies to the _issue_. The rewrite comes from the highest-scoring run.
 - **Suggestions only.** Nothing is applied automatically.
 
 ### 8.6 Content output
@@ -1034,7 +1164,7 @@ The core and the default presets contain no AI, following fallow's "no AI inside
 ```ts
 const review = await ctx.llm.structured(ContentReview, {
   prompt: 'Review the text on this page against the audience and voice.',
-  pages: [p.pageId],          // screenshots + compact nodes/text are attached automatically
+  pages: [p.pageId], // screenshots + compact nodes/text are attached automatically
 });
 ```
 
@@ -1048,12 +1178,12 @@ const review = await ctx.llm.structured(ContentReview, {
 
 **Built-in AI rules**
 
-| Rule | What it does |
-|---|---|
-| `ai/concept-review` | icon meaning and terminology against domain conventions; user stories with acceptance criteria from screenshots (the paper's ChatGPT step) |
-| `ai/content-review` | the LLM content review (8.4) |
-| `ai/flow-walkthrough` | step-by-step cognitive walkthrough of each flow (3.4) |
-| `ai/heuristics` | critique against chosen guidelines, such as Nielsen's or your own (Duan et al., CHI 2024), with UICrit examples in the prompt |
+| Rule                  | What it does                                                                                                                               |
+| --------------------- | ------------------------------------------------------------------------------------------------------------------------------------------ |
+| `ai/concept-review`   | icon meaning and terminology against domain conventions; user stories with acceptance criteria from screenshots (the paper's ChatGPT step) |
+| `ai/content-review`   | the LLM content review (8.4)                                                                                                               |
+| `ai/flow-walkthrough` | step-by-step cognitive walkthrough of each flow (3.4)                                                                                      |
+| `ai/heuristics`       | critique against chosen guidelines, such as Nielsen's or your own (Duan et al., CHI 2024), with UICrit examples in the prompt              |
 
 **AI also strengthens deterministic rules.**
 
@@ -1123,17 +1253,17 @@ site (5 pages)
 
 **Exit codes**
 
-| Code | Meaning |
-|---|---|
-| 0 | no errors, and warnings within `--max-warnings` |
-| 1 | errors found, or too many warnings |
-| 2 | config error or run failure |
+| Code | Meaning                                         |
+| ---- | ----------------------------------------------- |
+| 0    | no errors, and warnings within `--max-warnings` |
+| 1    | errors found, or too many warnings              |
+| 2    | config error or run failure                     |
 
 **Integrations**
 
 - **Playwright matcher:**
   ```ts
-  await expect(page).toBeConsistent({ rules: { 'component/drift': 'off' } })
+  await expect(page).toBeConsistent({ rules: { 'component/drift': 'off' } });
   ```
 - **GitHub Action:** lints preview deploys, posts a Markdown summary on the PR (including content rewrites), and uploads SARIF so issues appear in code scanning.
 - **MCP server:** an AI agent that has just generated an HTML artifact can call `lint` and get the JSON issues back to fix its own output, before a person ever sees it. Tools: `lint`, `explain_rule`, `list_rules`.
@@ -1143,15 +1273,15 @@ site (5 pages)
 
 ## 11. Build phases
 
-| Phase | Scope | "Done" when |
-|---|---|---|
-| **0. Engine + API** | `define*` APIs, config loader, plugin resolution, visitor traversal, suppressions, `stylish` + `json` formatters, `RuleTester`, CLI skeleton (`uiaudit`, `rules`, `explain`, `new`) | a sample rule in a separate package is enabled via config, runs, and passes `RuleTester` |
-| **1. MVP** | single-page/file capture, `plugin-visual` (tokens analyzer + first 5 rules), `html` overlay formatter, exit codes | linting an artifact shows boxed issues and fails CI on errors |
-| **2. Real pages** | viewports, hover/focus capture, `plugin-interaction`, `plugin-a11y`, baselines, stale-suppression check, snapshot cache, `watch`, **auth profiles (manual + scripted login, session checks, `auth` commands)** | runs cleanly on 5 real sites with few false alarms, including logged-in pages via both login methods |
-| **3. Context + sessions** | context schema, multi-page sessions, `site-index`, flow runner, cross-page rules, `TextUnit` extraction, `plugin-content` deterministic rules, `concepts` analyzer (8.3 steps 1–2, 4–5) | one run lints a 3-page flow and reports "Operation bulletin / Bulletin / OB" as one issue |
-| **4. AI plugin** | `LlmService` + guardrails, AI rules, variant confirmation, `--ai-explain`, recorded-response testing, Ollama, `init`, `glossary` | identical output on repeat runs; no made-up IDs; no rewrite drops a fact |
-| **5. CI + agents** | more sources (crawl, sitemap), `audit --changed`, `sarif`/`github`/`markdown`/`csv` formatters, GitHub Action, Playwright matcher, MCP server | PR comments on a preview deploy; an agent fixes its own artifact via MCP |
-| **6. Benchmark** | seeded-defect pages (visual *and* content faults) + precision/recall scorer, published results | numbers in the README |
+| Phase                     | Scope                                                                                                                                                                                                          | "Done" when                                                                                          |
+| ------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------- |
+| **0. Engine + API**       | `define*` APIs, config loader, plugin resolution, visitor traversal, suppressions, `stylish` + `json` formatters, `RuleTester`, CLI skeleton (`uiaudit`, `rules`, `explain`, `new`)                            | a sample rule in a separate package is enabled via config, runs, and passes `RuleTester`             |
+| **1. MVP**                | single-page/file capture, `plugin-visual` (tokens analyzer + first 5 rules), `html` overlay formatter, exit codes                                                                                              | linting an artifact shows boxed issues and fails CI on errors                                        |
+| **2. Real pages**         | viewports, hover/focus capture, `plugin-interaction`, `plugin-a11y`, baselines, stale-suppression check, snapshot cache, `watch`, **auth profiles (manual + scripted login, session checks, `auth` commands)** | runs cleanly on 5 real sites with few false alarms, including logged-in pages via both login methods |
+| **3. Context + sessions** | context schema, multi-page sessions, `site-index`, flow runner, cross-page rules, `TextUnit` extraction, `plugin-content` deterministic rules, `concepts` analyzer (8.3 steps 1–2, 4–5)                        | one run lints a 3-page flow and reports "Operation bulletin / Bulletin / OB" as one issue            |
+| **4. AI plugin**          | `LlmService` + guardrails, AI rules, variant confirmation, `--ai-explain`, recorded-response testing, Ollama, `init`, `glossary`                                                                               | identical output on repeat runs; no made-up IDs; no rewrite drops a fact                             |
+| **5. CI + agents**        | more sources (crawl, sitemap), `audit --changed`, `sarif`/`github`/`markdown`/`csv` formatters, GitHub Action, Playwright matcher, MCP server                                                                  | PR comments on a preview deploy; an agent fixes its own artifact via MCP                             |
+| **6. Benchmark**          | seeded-defect pages (visual _and_ content faults) + precision/recall scorer, published results                                                                                                                 | numbers in the README                                                                                |
 
 ---
 
@@ -1175,13 +1305,13 @@ site (5 pages)
 
 ## References
 
-- Huynh, C.N. & Pan, Y. (2025). A Framework for Enhancing UI Consistency Through Artificial Intelligence. *Journal of the Ergonomics Society of Korea*, 44(6), 747–759. https://doi.org/10.5143/JESK.2025.44.6.747
-- Ozok, A.A. & Salvendy, G. (2000). Measuring consistency of web page design and its effects on performance and satisfaction. *Ergonomics*, 43(4), 443–460.
-- Duan, P., Warner, J., Li, Y. & Hartmann, B. (2024). Generating Automatic Feedback on UI Mockups with Large Language Models. *CHI 2024*. https://arxiv.org/abs/2403.13139
-- Duan, P. et al. (2024). UICrit: Enhancing Automated Design Evaluation with a UI Critique Dataset. *UIST 2024*. https://arxiv.org/abs/2407.08850
-- Yang, B. et al. (2021). Don't Do That! Hunting Down Visual Design Smells in Complex UIs against Design Guidelines. *ICSE 2021*.
-- Moran, K. et al. (2018). Automated Reporting of GUI Design Violations for Mobile Apps. *ICSE 2018*. https://arxiv.org/abs/1802.04732
-- Jiang, Y. et al. (2023). UEyes: Understanding Visual Saliency across User Interface Types. *CHI 2023*. https://userinterfaces.aalto.fi/ueyeschi23
+- Huynh, C.N. & Pan, Y. (2025). A Framework for Enhancing UI Consistency Through Artificial Intelligence. _Journal of the Ergonomics Society of Korea_, 44(6), 747–759. https://doi.org/10.5143/JESK.2025.44.6.747
+- Ozok, A.A. & Salvendy, G. (2000). Measuring consistency of web page design and its effects on performance and satisfaction. _Ergonomics_, 43(4), 443–460.
+- Duan, P., Warner, J., Li, Y. & Hartmann, B. (2024). Generating Automatic Feedback on UI Mockups with Large Language Models. _CHI 2024_. https://arxiv.org/abs/2403.13139
+- Duan, P. et al. (2024). UICrit: Enhancing Automated Design Evaluation with a UI Critique Dataset. _UIST 2024_. https://arxiv.org/abs/2407.08850
+- Yang, B. et al. (2021). Don't Do That! Hunting Down Visual Design Smells in Complex UIs against Design Guidelines. _ICSE 2021_.
+- Moran, K. et al. (2018). Automated Reporting of GUI Design Violations for Mobile Apps. _ICSE 2018_. https://arxiv.org/abs/1802.04732
+- Jiang, Y. et al. (2023). UEyes: Understanding Visual Saliency across User Interface Types. _CHI 2023_. https://userinterfaces.aalto.fi/ueyeschi23
 - Design Lint (MIT-licensed Figma linting plugin): https://github.com/destefanis/design-lint
 - retext (natural-language processing plugins for unified): https://github.com/retextjs/retext
 - fallow (deterministic codebase analyzer for TypeScript/JavaScript; model for the CLI, explain, baselines and stale-suppression design): https://docs.fallow.tools
