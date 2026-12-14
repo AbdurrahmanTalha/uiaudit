@@ -1,1 +1,1 @@
-export * from './context.validators.js';
+export * from './context.validators';

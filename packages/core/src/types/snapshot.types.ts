@@ -1,4 +1,4 @@
-import type { IUINode, TSuppressionKind } from './node.types.js';
+import type { IUINode, TSuppressionKind } from './node.types';
 
 export type TTextRole =
   | 'title'

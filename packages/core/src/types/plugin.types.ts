@@ -1,10 +1,10 @@
 import type { z } from 'zod';
-import type { TFlowDef, TProductContext } from './context.types.js';
-import type { IIssue, IIssueInput } from './issue.types.js';
-import type { ILlmService } from './llm.types.js';
-import type { IUINode, TCategory, TSeverity, TSeverityLevel } from './node.types.js';
-import type { IAuditSession } from './session.types.js';
-import type { IFlowRun, IPageSnapshot, ITextUnit } from './snapshot.types.js';
+import type { TFlowDef, TProductContext } from './context.types';
+import type { IIssue, IIssueInput } from './issue.types';
+import type { ILlmService } from './llm.types';
+import type { IUINode, TCategory, TSeverity, TSeverityLevel } from './node.types';
+import type { IAuditSession } from './session.types';
+import type { IFlowRun, IPageSnapshot, ITextUnit } from './snapshot.types';
 
 export type TRuleScope = 'node' | 'text' | 'page' | 'flow' | 'site';
 export type TRuleRequirement = 'context' | 'flows' | 'states' | 'llm';

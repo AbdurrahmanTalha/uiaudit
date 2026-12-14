@@ -1,4 +1,4 @@
-import type { IBox, TCategory, TSeverity } from './node.types.js';
+import type { IBox, TCategory, TSeverity } from './node.types';
 
 export type TFixKind = 'suggestion' | 'html';
 export type TFixPatchOp = 'set-attr' | 'remove-attr' | 'set-style' | 'set-text' | 'replace-outer';

@@ -6,7 +6,7 @@ import type {
   lockedRuleSchema,
   pageDefSchema,
   productContextSchema,
-} from '../validators/context.validators.js';
+} from '../validators/context.validators';
 
 export type TAbbreviationPolicy = z.infer<typeof abbreviationPolicySchema>;
 export type TGlossaryEntry = z.infer<typeof glossaryEntrySchema>;

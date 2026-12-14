@@ -1,1 +1,1 @@
-export * from './define.js';
+export * from './define';

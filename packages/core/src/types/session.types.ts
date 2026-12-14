@@ -1,6 +1,6 @@
-import type { TProductContext } from './context.types.js';
-import type { IUINode } from './node.types.js';
-import type { IFlowRun, IPageSnapshot, ITextUnit } from './snapshot.types.js';
+import type { TProductContext } from './context.types';
+import type { IUINode } from './node.types';
+import type { IFlowRun, IPageSnapshot, ITextUnit } from './snapshot.types';
 
 export interface IAuditSession {
   context: TProductContext | null;

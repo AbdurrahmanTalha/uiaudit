@@ -6,7 +6,7 @@ import type {
   IRuleDefinition,
   ISourceDefinition,
   IUiauditConfig,
-} from '../types/index.js';
+} from '../types/index';
 
 export const defineRule = <O = Record<string, never>>(rule: IRuleDefinition<O>): IRuleDefinition<O> => rule;
 export const defineAnalyzer = <T>(analyzer: IAnalyzerDefinition<T>): IAnalyzerDefinition<T> => analyzer;

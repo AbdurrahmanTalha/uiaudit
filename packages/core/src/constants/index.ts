@@ -1,2 +1,2 @@
-export * from './api.constants.js';
-export * from './viewport.constants.js';
+export * from './api.constants';
+export * from './viewport.constants';

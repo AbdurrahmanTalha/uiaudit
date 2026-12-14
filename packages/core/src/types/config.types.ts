@@ -1,5 +1,5 @@
-import type { IPageLike, IPluginDefinition, TRuleSetting } from './plugin.types.js';
-import type { IViewport } from './snapshot.types.js';
+import type { IPageLike, IPluginDefinition, TRuleSetting } from './plugin.types';
+import type { IViewport } from './snapshot.types';
 
 export type TViewportPreset = 'mobile' | 'tablet' | 'desktop';
 export type TViewportSpec = TViewportPreset | IViewport;
