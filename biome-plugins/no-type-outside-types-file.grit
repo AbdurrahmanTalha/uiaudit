@@ -1,0 +1,13 @@
+engine biome(1.0)
+language js(typescript)
+
+or {
+  TsTypeAliasDeclaration() as $declaration,
+  TsInterfaceDeclaration() as $declaration
+} where {
+  not $filename <: r".*\.types\.ts$",
+  not $filename <: r".*\.d\.ts$",
+  not $filename <: r".*/test/.*",
+  not $filename <: r".*\.test\.ts$",
+  register_diagnostic(span=$declaration, message="Types and interfaces must be declared only in .types.ts files.")
+}
