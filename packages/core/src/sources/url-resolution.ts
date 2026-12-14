@@ -1,5 +1,7 @@
 export const resolveUrl = (url: string, baseUrl?: string): string => {
-  if (!baseUrl) return url;
+  if (!baseUrl) {
+    return url;
+  }
   try {
     return new URL(url, baseUrl).href;
   } catch {

@@ -12,7 +12,9 @@ const requirementNotice = (requirement: TRuleRequirement, ruleIds: string[]): st
 
 const groupBy = <K, V>(entries: [K, V][]): Map<K, V[]> => {
   const groups = new Map<K, V[]>();
-  for (const [key, value] of entries) groups.set(key, [...(groups.get(key) ?? []), value]);
+  for (const [key, value] of entries) {
+    groups.set(key, [...(groups.get(key) ?? []), value]);
+  }
   return groups;
 };
 
@@ -27,7 +29,9 @@ export const filterRunnableRules = (rules: IResolvedRule[], env: IRequirementEnv
       return false;
     }
     const analyzer = missingAnalyzer(resolved, env);
-    if (analyzer) notices.push(`Skipped '${id}': it uses analyzer '${analyzer}', which no loaded plugin provides.`);
+    if (analyzer) {
+      notices.push(`Skipped '${id}': it uses analyzer '${analyzer}', which no loaded plugin provides.`);
+    }
     return analyzer === undefined;
   });
   const requirementNotices = [...groupBy(unmet)].map(([requirement, ids]) => requirementNotice(requirement, ids));

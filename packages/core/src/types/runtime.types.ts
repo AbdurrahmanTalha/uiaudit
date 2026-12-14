@@ -1,18 +1,19 @@
-import type { IResolvedRuleSet } from './resolve.types';
-import type { ILintOptions } from './engine.types';
-import type { TProductContext } from './context.types';
 import type { IAnalyzerOutcome } from './analyzer.types';
+import type { TProductContext } from './context.types';
+import type { ILintOptions } from './engine.types';
+import type { IIssue, IIssueInput, TIssueSource } from './issue.types';
 import type { ILlmService } from './llm.types';
-import type { IIssueInput } from './issue.types';
-import type { IAuditSession } from './session.types';
-import type { TIssueSource } from './issue.types';
-import type { IIssue } from './issue.types';
-import type { IFlowRun, IPageSnapshot } from './snapshot.types';
 import type { TSeverity } from './node.types';
 import type { IPluginDefinition, IRuleDefinition, TVisitorFn } from './plugin.types';
-import type { IResolvedRule } from './resolve.types';
+import type { IResolvedRule, IResolvedRuleSet } from './resolve.types';
+import type { IAuditSession } from './session.types';
+import type { IFlowRun, IPageSnapshot } from './snapshot.types';
 
 export type TVisitorTarget = 'node' | 'text' | 'page' | 'flow';
+
+export interface IAttributeCarrier {
+  attrs?: Record<string, string>;
+}
 
 export interface ISelectorFilter {
   key: string;
@@ -27,12 +28,12 @@ export interface IParsedSelectorKey {
 export interface IVisitorEntry {
   target: TVisitorTarget;
   filters: ISelectorFilter[];
-  fn: TVisitorFn<any>;
+  fn: TVisitorFn<unknown>;
 }
 
 export interface IRuleInstance {
   ruleId: string;
-  rule: IRuleDefinition<any>;
+  rule: IRuleDefinition<unknown>;
   plugin: IPluginDefinition;
   resolved: IResolvedRule;
   variantIndex: number;

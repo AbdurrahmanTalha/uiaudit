@@ -38,9 +38,9 @@ export const authExpiredRule = defineRule({
     description: 'A login session could not be resolved or verified, so logged-in pages were not audited.',
     defaultSeverity: 'error',
     scope: 'site',
-    docs: { why: 'Auditing the login page instead of the real page gives misleading results. Log in again with `uiaudit auth login <profile>`.' },
+    docs: {
+      why: 'Auditing the login page instead of the real page gives misleading results. Log in again with `uiaudit auth login <profile>`.',
+    },
   },
   create: reportedByEngine,
 });
-
-export const coreRules = [unusedSuppressionRule, ruleErrorRule, authExpiredRule];

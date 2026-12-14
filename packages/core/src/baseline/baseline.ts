@@ -3,18 +3,22 @@ import { mkdir, readFile, writeFile } from 'node:fs/promises';
 import { dirname } from 'node:path';
 import { BASELINE_SCHEMA_VERSION, NEVER_BASELINED_RULE_IDS } from '../constants/index';
 import type { IBaselineOutcome, IIssue, TBaselineFile } from '../types/index';
+import { describeZodError, errorMessage, UiauditConfigError } from '../utils/index';
 import { baselineFileSchema } from '../validators/index';
-import { UiauditConfigError, describeZodError, errorMessage } from '../utils/index';
 
 const parseBaseline = (raw: unknown, path: string): TBaselineFile => {
   const candidate = Array.isArray(raw) ? { schemaVersion: BASELINE_SCHEMA_VERSION, fingerprints: raw } : raw;
   const parsed = baselineFileSchema.safeParse(candidate);
-  if (!parsed.success) throw new UiauditConfigError(`Invalid baseline ${path}: ${describeZodError(parsed.error)}`);
+  if (!parsed.success) {
+    throw new UiauditConfigError(`Invalid baseline ${path}: ${describeZodError(parsed.error)}`);
+  }
   return parsed.data;
 };
 
 export const loadBaseline = async (path: string): Promise<Set<string>> => {
-  if (!existsSync(path)) return new Set();
+  if (!existsSync(path)) {
+    return new Set();
+  }
   let raw: unknown;
   try {
     raw = JSON.parse(await readFile(path, 'utf8'));

@@ -1,6 +1,6 @@
 import { join, resolve } from 'node:path';
-import { DEFAULT_OUT_DIR } from '../constants/index';
 import { resolveViewports } from '../config/index';
+import { DEFAULT_OUT_DIR } from '../constants/index';
 import type { ICaptureOptions, ICaptureResult, ICapturer, ISnapshotRequest, ITarget } from '../types/index';
 import { UiauditConfigError } from '../utils/index';
 import { targetsFromSources } from './targets';
@@ -38,7 +38,9 @@ export const captureOptionsFor = (request: ISnapshotRequest): ICaptureOptions =>
 
 const resolveTargets = async (request: ISnapshotRequest): Promise<ITarget[]> => {
   const { options, plugins, context } = request;
-  if (options.targets && options.targets.length > 0) return options.targets;
+  if (options.targets && options.targets.length > 0) {
+    return options.targets;
+  }
   const baseUrl = options.config.baseUrl ?? context?.baseUrl;
   return targetsFromSources(options.config, plugins, { cwd: options.cwd, context, ...optional('baseUrl', baseUrl) });
 };
@@ -46,14 +48,20 @@ const resolveTargets = async (request: ISnapshotRequest): Promise<ITarget[]> => 
 const captureWith = async (capturer: ICapturer, request: ISnapshotRequest): Promise<ICaptureResult> => {
   const targets = await resolveTargets(request);
   if (targets.length === 0) {
-    throw new UiauditConfigError('Nothing to lint: pass files or URLs, or configure sources (or pages/flows in the context file).');
+    throw new UiauditConfigError(
+      'Nothing to lint: pass files or URLs, or configure sources (or pages/flows in the context file).',
+    );
   }
   return capturer.capture(targets, captureOptionsFor(request));
 };
 
 export const obtainSnapshots = async (request: ISnapshotRequest): Promise<ICaptureResult> => {
   const { snapshots, capturer } = request.options;
-  if (snapshots) return { pages: snapshots.pages, flows: snapshots.flows ?? [], errors: [] };
-  if (!capturer) throw new UiauditConfigError('lint() needs either a capturer or pre-captured snapshots.');
+  if (snapshots) {
+    return { pages: snapshots.pages, flows: snapshots.flows ?? [], errors: [] };
+  }
+  if (!capturer) {
+    throw new UiauditConfigError('lint() needs either a capturer or pre-captured snapshots.');
+  }
   return captureWith(capturer, request);
 };

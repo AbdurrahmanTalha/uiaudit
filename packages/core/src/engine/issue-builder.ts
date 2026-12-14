@@ -24,21 +24,34 @@ const resolveNodes = (env: IIssueBuildEnv, nodeIds: string[], texts: ITextUnit[]
     .filter(isDefined);
 
 const issuePages = (input: IIssueInput, env: IIssueBuildEnv, nodes: IUINode[], texts: ITextUnit[]): string[] => {
-  if (input.pageIds && input.pageIds.length > 0) return unique(input.pageIds);
+  if (input.pageIds && input.pageIds.length > 0) {
+    return unique(input.pageIds);
+  }
   const fromAnchors = unique([...nodes.map((node) => node.pageId), ...texts.map((text) => text.pageId)]);
-  if (fromAnchors.length > 0) return fromAnchors;
+  if (fromAnchors.length > 0) {
+    return fromAnchors;
+  }
   return env.page ? [env.page.pageId] : [];
 };
 
 export const primarySnapshot = (env: IIssueBuildEnv, pages: string[]): IPageSnapshot | null => {
-  if (env.page && (pages.length === 0 || pages.includes(env.page.pageId))) return env.page;
+  if (env.page && (pages.length === 0 || pages.includes(env.page.pageId))) {
+    return env.page;
+  }
   const firstPage = pages[0];
-  if (firstPage === undefined) return null;
+  if (firstPage === undefined) {
+    return null;
+  }
   const flowStep = env.flow?.steps.find((step) => step.pageId === firstPage)?.snapshot;
   return env.session.page(firstPage) ?? flowStep ?? null;
 };
 
-const buildLocation = (input: IIssueInput, pages: string[], nodes: IUINode[], snapshot: IPageSnapshot | null): IIssueLocation => {
+const buildLocation = (
+  input: IIssueInput,
+  pages: string[],
+  nodes: IUINode[],
+  snapshot: IPageSnapshot | null,
+): IIssueLocation => {
   const location: IIssueLocation = {
     pageId: snapshot?.pageId ?? pages[0] ?? null,
     url: snapshot?.url ?? null,

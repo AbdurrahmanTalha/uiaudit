@@ -8,19 +8,29 @@ const mentionsButtons = (rule: string): boolean => /\bbuttons?\b|\bcta/i.test(ru
 const mentionsHeadings = (rule: string): boolean => /\bheadings?\b|\btitles?\b(?![\s-]case)/i.test(rule);
 
 const detectPerson = (rule: string): IVoicePolicy['person'] => {
-  if (/(address|refer to|speak to|talk to)[^.]*["'“]?\byou\b/i.test(rule) || /\buse ["'“]you["'”]/i.test(rule)) return 'you';
-  if (/(first[\s-]person plural|["'“]we["'”])/i.test(rule)) return 'we';
+  if (/(address|refer to|speak to|talk to)[^.]*["'“]?\byou\b/i.test(rule) || /\buse ["'“]you["'”]/i.test(rule)) {
+    return 'you';
+  }
+  if (/(first[\s-]person plural|["'“]we["'”])/i.test(rule)) {
+    return 'we';
+  }
   return undefined;
 };
 
 const applyCaseRule = (policy: IVoicePolicy, rule: string): void => {
   const textCase = detectCase(rule);
-  if (!textCase) return;
+  if (!textCase) {
+    return;
+  }
   const buttons = mentionsButtons(rule);
   const headings = mentionsHeadings(rule);
   const appliesToAll = !buttons && !headings;
-  if (buttons || appliesToAll) policy.buttonCase = textCase;
-  if (headings || appliesToAll) policy.headingCase = textCase;
+  if (buttons || appliesToAll) {
+    policy.buttonCase = textCase;
+  }
+  if (headings || appliesToAll) {
+    policy.headingCase = textCase;
+  }
 };
 
 export const parseVoiceRules = (rules: readonly string[]): IVoicePolicy => {
@@ -28,7 +38,9 @@ export const parseVoiceRules = (rules: readonly string[]): IVoicePolicy => {
   for (const rule of rules) {
     applyCaseRule(policy, rule);
     const person = detectPerson(rule);
-    if (person) policy.person = person;
+    if (person) {
+      policy.person = person;
+    }
   }
   return policy;
 };

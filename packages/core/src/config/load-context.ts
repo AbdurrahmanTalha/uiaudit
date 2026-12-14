@@ -2,8 +2,8 @@ import { readFile } from 'node:fs/promises';
 import { resolve } from 'node:path';
 import { parse } from 'yaml';
 import type { TProductContext } from '../types/index';
+import { describeZodError, errorMessage, UiauditConfigError } from '../utils/index';
 import { productContextSchema } from '../validators/index';
-import { UiauditConfigError, describeZodError, errorMessage } from '../utils/index';
 
 const readYaml = async (path: string): Promise<unknown> => {
   try {
@@ -15,7 +15,9 @@ const readYaml = async (path: string): Promise<unknown> => {
 
 export const parseContext = (raw: unknown, path: string): TProductContext => {
   const parsed = productContextSchema.safeParse(raw ?? {});
-  if (!parsed.success) throw new UiauditConfigError(`Invalid context file ${path}: ${describeZodError(parsed.error)}`);
+  if (!parsed.success) {
+    throw new UiauditConfigError(`Invalid context file ${path}: ${describeZodError(parsed.error)}`);
+  }
   return parsed.data;
 };
 

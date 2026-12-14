@@ -10,13 +10,27 @@ const allSnapshots = (pages: IPageSnapshot[], flows: IFlowRun[]): IPageSnapshot[
 
 const indexFirst = <T extends { id: string }>(items: T[]): Map<string, T> => {
   const index = new Map<string, T>();
-  for (const item of items) if (!index.has(item.id)) index.set(item.id, item);
+  for (const item of items) {
+    if (!index.has(item.id)) {
+      index.set(item.id, item);
+    }
+  }
   return index;
 };
 
 const sessionHash = (pages: IPageSnapshot[], flows: IFlowRun[], context: TProductContext | null): string => {
-  const pageKeys = pages.map((page) => [page.pageId, page.viewport.name, page.htmlHash, page.nodes.length, page.text.length]);
-  const flowKeys = flows.map((flow) => [flow.name, flow.viewport.name, flow.steps.map((step) => step.snapshot.htmlHash)]);
+  const pageKeys = pages.map((page) => [
+    page.pageId,
+    page.viewport.name,
+    page.htmlHash,
+    page.nodes.length,
+    page.text.length,
+  ]);
+  const flowKeys = flows.map((flow) => [
+    flow.name,
+    flow.viewport.name,
+    flow.steps.map((step) => step.snapshot.htmlHash),
+  ]);
   return stableHash(JSON.stringify({ pageKeys, flowKeys, context }));
 };
 

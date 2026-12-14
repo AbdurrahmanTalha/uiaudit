@@ -16,7 +16,7 @@ export interface IRuleVariant {
 }
 
 export interface IResolvedRule {
-  rule: IRuleDefinition<any>;
+  rule: IRuleDefinition<unknown>;
   plugin: IPluginDefinition;
   variants: IRuleVariant[];
 }
@@ -35,7 +35,7 @@ export interface IResolvedRuleSet {
 }
 
 export interface IRuleEntry {
-  rule: IRuleDefinition<any>;
+  rule: IRuleDefinition<unknown>;
   plugin: IPluginDefinition;
 }
 

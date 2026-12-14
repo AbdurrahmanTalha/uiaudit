@@ -2,8 +2,15 @@ import { mkdirSync, mkdtempSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
-import { coreSourcesPlugin, lint, lintResultJsonSchema, lintResultSchema, parseContext, resolveTargetArgs } from '../src/index';
 import type { ICaptureOptions, ICapturer, ITarget, IUiauditConfig } from '../src/index';
+import {
+  coreSourcesPlugin,
+  lint,
+  lintResultJsonSchema,
+  lintResultSchema,
+  parseContext,
+  resolveTargetArgs,
+} from '../src/index';
 import { makeNode, makePage, makePlugin, reportEveryNodeRule } from './helpers/index';
 
 const recordingCapturer = () => {
@@ -12,7 +19,14 @@ const recordingCapturer = () => {
     capture: async (targets, options) => {
       calls.push({ targets, options });
       const pages = targets.flatMap((target) =>
-        options.viewports.map((viewport) => makePage(target.id, { url: target.url, viewport, nodes: [makeNode(target.id, 'n')], ...(target.file ? { file: target.file } : {}) })),
+        options.viewports.map((viewport) =>
+          makePage(target.id, {
+            url: target.url,
+            viewport,
+            nodes: [makeNode(target.id, 'n')],
+            ...(target.file ? { file: target.file } : {}),
+          }),
+        ),
       );
       return { pages, flows: [], errors: [] };
     },
@@ -37,7 +51,12 @@ describe('core sources', () => {
   it('collects file targets via fast-glob and resolves viewports', async () => {
     const dir = project();
     const { capturer, calls } = recordingCapturer();
-    const config: IUiauditConfig = { plugins: [plugin], rules: { 'test/a': 'warn' }, sources: [{ use: 'files' }], viewports: ['mobile', 'desktop'] };
+    const config: IUiauditConfig = {
+      plugins: [plugin],
+      rules: { 'test/a': 'warn' },
+      sources: [{ use: 'files' }],
+      viewports: ['mobile', 'desktop'],
+    };
     const { result } = await lint({ cwd: dir, config, capturer });
     expect(calls[0]?.targets.map((target) => target.id)).toEqual(['artifacts/home', 'artifacts/nested/about']);
     expect(calls[0]?.targets[0]?.file).toBe(join(dir, 'artifacts', 'home.html'));
@@ -58,7 +77,10 @@ describe('core sources', () => {
     const context = parseContext(
       {
         baseUrl: 'http://clinic.test',
-        pages: [{ id: 'home', url: '/' }, { id: 'pick', url: '/book/time', profile: null }],
+        pages: [
+          { id: 'home', url: '/' },
+          { id: 'pick', url: '/book/time', profile: null },
+        ],
         flows: [{ name: 'Book', steps: [{ page: 'home' }, { page: 'pick' }] }],
       },
       'inline',
@@ -76,14 +98,21 @@ describe('core sources', () => {
 
   it('validates source options and rejects unknown sources', async () => {
     const { capturer } = recordingCapturer();
-    await expect(lint({ cwd: process.cwd(), config: { sources: [{ use: 'nope' }] }, capturer })).rejects.toThrow(/Unknown source 'nope'/);
-    await expect(lint({ cwd: process.cwd(), config: { sources: [{ use: 'urls', urls: [42] }] }, capturer })).rejects.toThrow(/Invalid options for source 'urls'/);
+    await expect(lint({ cwd: process.cwd(), config: { sources: [{ use: 'nope' }] }, capturer })).rejects.toThrow(
+      /Unknown source 'nope'/,
+    );
+    await expect(
+      lint({ cwd: process.cwd(), config: { sources: [{ use: 'urls', urls: [42] }] }, capturer }),
+    ).rejects.toThrow(/Invalid options for source 'urls'/);
     await expect(lint({ cwd: process.cwd(), config: {} })).rejects.toThrow(/capturer or pre-captured snapshots/);
   });
 
   it('resolves CLI target arguments to files, folders and urls', async () => {
     const dir = project();
-    const targets = await resolveTargetArgs(['artifacts/home.html', 'artifacts/nested', 'https://example.com/pricing'], dir);
+    const targets = await resolveTargetArgs(
+      ['artifacts/home.html', 'artifacts/nested', 'https://example.com/pricing'],
+      dir,
+    );
     expect(targets.map((target) => target.id)).toEqual(['artifacts/home', 'artifacts/nested/about', 'pricing']);
   });
 
@@ -96,9 +125,13 @@ describe('core sources', () => {
 describe('lint result schema', () => {
   it('validates real results and publishes a JSON schema', async () => {
     const pages = [makePage('home', { nodes: [makeNode('home', 'a')] })];
-    const { result } = await lint({ cwd: process.cwd(), config: { plugins: [plugin], rules: { 'test/a': 'warn' } }, snapshots: { pages } });
+    const { result } = await lint({
+      cwd: process.cwd(),
+      config: { plugins: [plugin], rules: { 'test/a': 'warn' } },
+      snapshots: { pages },
+    });
     expect(lintResultSchema.safeParse(result).success).toBe(true);
     const schema = lintResultJsonSchema as { definitions?: Record<string, { properties?: Record<string, unknown> }> };
-    expect(Object.keys(schema.definitions?.['ILintResult']?.properties ?? {})).toContain('schemaVersion');
+    expect(Object.keys(schema.definitions?.ILintResult?.properties ?? {})).toContain('schemaVersion');
   });
 });

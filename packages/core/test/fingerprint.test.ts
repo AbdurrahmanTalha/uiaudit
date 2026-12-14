@@ -1,10 +1,11 @@
 import { describe, expect, it } from 'vitest';
-import { fingerprintIssue, lint, stableHash } from '../src/index';
 import type { IPageSnapshot, IUiauditConfig } from '../src/index';
+import { fingerprintIssue, lint, stableHash } from '../src/index';
 import { makeNode, makePage, makePlugin, makeRule, makeText } from './helpers/index';
 
 const rule = makeRule('test/fp', (ctx) => ({
-  'node[role=button]': (node) => ctx.report({ message: `Button at ${node.box.x}`, nodeIds: [node.id], textIds: [`t-${node.id}`] }),
+  'node[role=button]': (node) =>
+    ctx.report({ message: `Button at ${node.box.x}`, nodeIds: [node.id], textIds: [`t-${node.id}`] }),
 }));
 const config: IUiauditConfig = { plugins: [makePlugin({ name: 'test', rules: [rule] })], rules: { 'test/fp': 'warn' } };
 

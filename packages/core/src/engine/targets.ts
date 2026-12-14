@@ -7,13 +7,15 @@ import type {
   IUiauditConfig,
   TProductContext,
 } from '../types/index';
-import { UiauditConfigError, describeZodError } from '../utils/index';
+import { describeZodError, UiauditConfigError } from '../utils/index';
 
-const collectSources = (plugins: readonly IPluginDefinition[]): Map<string, ISourceDefinition<any>> => {
-  const sources = new Map<string, ISourceDefinition<any>>();
+const collectSources = (plugins: readonly IPluginDefinition[]): Map<string, ISourceDefinition<unknown>> => {
+  const sources = new Map<string, ISourceDefinition<unknown>>();
   for (const plugin of plugins) {
     for (const source of plugin.sources ?? []) {
-      if (sources.has(source.id)) throw new UiauditConfigError(`Source '${source.id}' is defined by more than one plugin.`);
+      if (sources.has(source.id)) {
+        throw new UiauditConfigError(`Source '${source.id}' is defined by more than one plugin.`);
+      }
       sources.set(source.id, source);
     }
   }
@@ -25,17 +27,25 @@ export const defaultSourceConfigs = (context: TProductContext | null): ISourceCo
   ...(context && context.flows.length > 0 ? [{ use: 'flows' }] : []),
 ];
 
-const sourceOptions = (source: ISourceDefinition<any>, config: ISourceConfig): unknown => {
+const sourceOptions = (source: ISourceDefinition<unknown>, config: ISourceConfig): unknown => {
   const { use, ...raw } = config;
-  if (!source.options) return raw;
+  if (!source.options) {
+    return raw;
+  }
   const parsed = source.options.safeParse(raw);
-  if (!parsed.success) throw new UiauditConfigError(`Invalid options for source '${use}': ${describeZodError(parsed.error)}`);
+  if (!parsed.success) {
+    throw new UiauditConfigError(`Invalid options for source '${use}': ${describeZodError(parsed.error)}`);
+  }
   return parsed.data;
 };
 
 const uniqueById = (targets: ITarget[]): ITarget[] => {
   const byId = new Map<string, ITarget>();
-  for (const target of targets) if (!byId.has(target.id)) byId.set(target.id, target);
+  for (const target of targets) {
+    if (!byId.has(target.id)) {
+      byId.set(target.id, target);
+    }
+  }
   return [...byId.values()];
 };
 
@@ -49,7 +59,11 @@ export const targetsFromSources = async (
   const targets: ITarget[] = [];
   for (const sourceConfig of configs) {
     const source = sources.get(sourceConfig.use);
-    if (!source) throw new UiauditConfigError(`Unknown source '${sourceConfig.use}'. Available: ${[...sources.keys()].join(', ')}.`);
+    if (!source) {
+      throw new UiauditConfigError(
+        `Unknown source '${sourceConfig.use}'. Available: ${[...sources.keys()].join(', ')}.`,
+      );
+    }
     targets.push(...(await source.targets(sourceOptions(source, sourceConfig), ctx)));
   }
   return uniqueById(targets);

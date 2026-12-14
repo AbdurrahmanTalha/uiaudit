@@ -4,7 +4,9 @@ import { matchesPagePatterns, mildestSeverity } from '../utils/index';
 export const governingVariantIndex = (resolved: IResolvedRule, pageId: string, url: string): number => {
   for (let index = resolved.variants.length - 1; index > 0; index--) {
     const pages = resolved.variants[index]?.pages;
-    if (pages && matchesPagePatterns(pages, pageId, url)) return index;
+    if (pages && matchesPagePatterns(pages, pageId, url)) {
+      return index;
+    }
   }
   return 0;
 };
@@ -20,14 +22,16 @@ export const createRuleInstances = (rules: IResolvedRule[], aiCeiling: TSeverity
     resolved.variants.flatMap((variant, variantIndex): IRuleInstance[] =>
       variant.level === 'off'
         ? []
-        : [{
-            ruleId: resolved.rule.meta.id,
-            rule: resolved.rule,
-            plugin: resolved.plugin,
-            resolved,
-            variantIndex,
-            severity: effectiveSeverity(resolved, variant.level, aiCeiling),
-            options: variant.options,
-          }],
+        : [
+            {
+              ruleId: resolved.rule.meta.id,
+              rule: resolved.rule,
+              plugin: resolved.plugin,
+              resolved,
+              variantIndex,
+              severity: effectiveSeverity(resolved, variant.level, aiCeiling),
+              options: variant.options,
+            },
+          ],
     ),
   );

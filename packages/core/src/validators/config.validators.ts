@@ -37,11 +37,13 @@ export const authConfigSchema = z.object({
   profiles: z.record(authProfileSchema),
 });
 
-export const pluginShapeSchema = z.object({
-  name: z.string().min(1),
-  apiVersion: z.number(),
-  prefixes: z.array(z.string()),
-}).passthrough();
+export const pluginShapeSchema = z
+  .object({
+    name: z.string().min(1),
+    apiVersion: z.number(),
+    prefixes: z.array(z.string()),
+  })
+  .passthrough();
 
 export const overrideConfigSchema = z.object({
   pages: z.array(z.string()).min(1),
@@ -54,26 +56,30 @@ export const ignoreConfigSchema = z.object({
   rules: z.array(z.string()).optional(),
 });
 
-export const uiauditConfigSchema = z.object({
-  context: z.string().optional(),
-  baseUrl: z.string().optional(),
-  sources: z.array(sourceConfigSchema).optional(),
-  viewports: z.array(viewportSpecSchema).optional(),
-  auth: authConfigSchema.optional(),
-  plugins: z.array(pluginShapeSchema).optional(),
-  extends: z.array(z.string()).optional(),
-  rules: ruleSettingsSchema.optional(),
-  overrides: z.array(overrideConfigSchema).optional(),
-  ignore: z.array(ignoreConfigSchema).optional(),
-  settings: z.record(z.record(z.unknown())).optional(),
-  baseline: z.string().optional(),
-  cacheDir: z.string().optional(),
-  maxWarnings: z.number().int().min(0).optional(),
-  ai: z.object({ severityCeiling: z.enum(['error', 'warning', 'info']).optional() }).optional(),
-  capture: z.object({
-    concurrency: z.number().int().positive().optional(),
-    timeoutMs: z.number().int().positive().optional(),
-    screenshots: z.boolean().optional(),
-    states: z.boolean().optional(),
-  }).optional(),
-}).strict();
+export const uiauditConfigSchema = z
+  .object({
+    context: z.string().optional(),
+    baseUrl: z.string().optional(),
+    sources: z.array(sourceConfigSchema).optional(),
+    viewports: z.array(viewportSpecSchema).optional(),
+    auth: authConfigSchema.optional(),
+    plugins: z.array(pluginShapeSchema).optional(),
+    extends: z.array(z.string()).optional(),
+    rules: ruleSettingsSchema.optional(),
+    overrides: z.array(overrideConfigSchema).optional(),
+    ignore: z.array(ignoreConfigSchema).optional(),
+    settings: z.record(z.record(z.unknown())).optional(),
+    baseline: z.string().optional(),
+    cacheDir: z.string().optional(),
+    maxWarnings: z.number().int().min(0).optional(),
+    ai: z.object({ severityCeiling: z.enum(['error', 'warning', 'info']).optional() }).optional(),
+    capture: z
+      .object({
+        concurrency: z.number().int().positive().optional(),
+        timeoutMs: z.number().int().positive().optional(),
+        screenshots: z.boolean().optional(),
+        states: z.boolean().optional(),
+      })
+      .optional(),
+  })
+  .strict();

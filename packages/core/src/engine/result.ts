@@ -1,5 +1,12 @@
 import { SCHEMA_VERSION, UNUSED_SUPPRESSION_RULE_ID } from '../constants/index';
-import type { ILintResult, ILintResultPage, ILintResultRule, IPageSnapshot, IResultInput, IRuleInstance } from '../types/index';
+import type {
+  ILintResult,
+  ILintResultPage,
+  ILintResultRule,
+  IPageSnapshot,
+  IResultInput,
+  IRuleInstance,
+} from '../types/index';
 
 const resultPage = (page: IPageSnapshot): ILintResultPage => ({
   pageId: page.pageId,
@@ -13,7 +20,9 @@ const resultPage = (page: IPageSnapshot): ILintResultPage => ({
 const resultRules = (instances: IRuleInstance[]): ILintResultRule[] => {
   const byId = new Map<string, ILintResultRule>();
   for (const instance of instances) {
-    if (!byId.has(instance.ruleId)) byId.set(instance.ruleId, { id: instance.ruleId, severity: instance.severity, source: instance.plugin.name });
+    if (!byId.has(instance.ruleId)) {
+      byId.set(instance.ruleId, { id: instance.ruleId, severity: instance.severity, source: instance.plugin.name });
+    }
   }
   return [...byId.values()];
 };

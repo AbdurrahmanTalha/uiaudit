@@ -1,13 +1,17 @@
 import { describe, expect, it } from 'vitest';
-import { lint } from '../src/index';
 import type { IUiauditConfig } from '../src/index';
+import { lint } from '../src/index';
 import { makeNode, makePage, makePlugin, makeRule, reportEveryNodeRule } from './helpers/index';
 
 const page = makePage('home', { nodes: [makeNode('home', 'a'), makeNode('home', 'b')] });
 
 describe('rule error isolation', () => {
   it('turns a crashing visitor into core/rule-error and keeps running other rules', async () => {
-    const crashing = makeRule('test/crash', () => ({ node: () => { throw new Error('boom'); } }));
+    const crashing = makeRule('test/crash', () => ({
+      node: () => {
+        throw new Error('boom');
+      },
+    }));
     const config: IUiauditConfig = {
       plugins: [makePlugin({ name: 'test', rules: [crashing, reportEveryNodeRule('test/ok')] })],
       rules: { 'test/crash': 'warn', 'test/ok': 'warn' },
@@ -21,8 +25,14 @@ describe('rule error isolation', () => {
   });
 
   it('isolates crashes in create, siteEnd and invalid selector keys', async () => {
-    const inCreate = makeRule('test/create', () => { throw new Error('create failed'); });
-    const inSiteEnd = makeRule('test/site', () => ({ siteEnd: () => { throw new Error('site failed'); } }));
+    const inCreate = makeRule('test/create', () => {
+      throw new Error('create failed');
+    });
+    const inSiteEnd = makeRule('test/site', () => ({
+      siteEnd: () => {
+        throw new Error('site failed');
+      },
+    }));
     const badKey = makeRule('test/key', () => ({ 'node[[': () => undefined }));
     const config: IUiauditConfig = {
       plugins: [makePlugin({ name: 'test', rules: [inCreate, inSiteEnd, badKey] })],

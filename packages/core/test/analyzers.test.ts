@@ -2,11 +2,12 @@ import { mkdtempSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
-import { clearAnalyzerMemoryCache, lint, orderAnalyzers } from '../src/index';
 import type { IAnalyzerDefinition, IUiauditConfig } from '../src/index';
+import { clearAnalyzerMemoryCache, lint, orderAnalyzers } from '../src/index';
 import { makeAnalyzer, makePage, makePlugin, makeRule } from './helpers/index';
 
-const asMap = (analyzers: IAnalyzerDefinition<any>[]) => new Map(analyzers.map((analyzer) => [analyzer.id, analyzer]));
+const asMap = (analyzers: IAnalyzerDefinition<unknown>[]) =>
+  new Map(analyzers.map((analyzer) => [analyzer.id, analyzer]));
 
 describe('analyzers', () => {
   it('orders by dependsOn and detects cycles', () => {
@@ -21,10 +22,27 @@ describe('analyzers', () => {
   it('runs only used analyzers, passes deps, and caches by session hash', async () => {
     clearAnalyzerMemoryCache();
     const calls: string[] = [];
-    const base = makeAnalyzer('base', () => { calls.push('base'); return 10; });
-    const derived = makeAnalyzer('derived', (_session, deps) => { calls.push('derived'); return (deps['base'] as number) * 2; }, ['base']);
-    const unused = makeAnalyzer('unused', () => { calls.push('unused'); return 0; });
-    const rule = makeRule('test/uses', (ctx) => ({ siteEnd: () => ctx.report({ message: `value ${ctx.analysis<number>('derived')}` }) }), { uses: ['derived'], scope: 'site' });
+    const base = makeAnalyzer('base', () => {
+      calls.push('base');
+      return 10;
+    });
+    const derived = makeAnalyzer(
+      'derived',
+      (_session, deps) => {
+        calls.push('derived');
+        return (deps.base as number) * 2;
+      },
+      ['base'],
+    );
+    const unused = makeAnalyzer('unused', () => {
+      calls.push('unused');
+      return 0;
+    });
+    const rule = makeRule(
+      'test/uses',
+      (ctx) => ({ siteEnd: () => ctx.report({ message: `value ${ctx.analysis<number>('derived')}` }) }),
+      { uses: ['derived'], scope: 'site' },
+    );
     const config: IUiauditConfig = {
       plugins: [makePlugin({ name: 'test', rules: [rule], analyzers: [base, derived, unused] })],
       rules: { 'test/uses': 'warn' },
@@ -40,25 +58,56 @@ describe('analyzers', () => {
     const a = makeAnalyzer('a', () => 1, ['b']);
     const b = makeAnalyzer('b', () => 1, ['a']);
     const rule = makeRule('test/cyc', () => ({}), { uses: ['a'] });
-    const config: IUiauditConfig = { plugins: [makePlugin({ name: 'test', rules: [rule], analyzers: [a, b] })], rules: { 'test/cyc': 'warn' } };
-    await expect(lint({ cwd: process.cwd(), config, snapshots: { pages: [makePage('x')] } })).rejects.toThrow(/Analyzer dependency cycle/);
+    const config: IUiauditConfig = {
+      plugins: [makePlugin({ name: 'test', rules: [rule], analyzers: [a, b] })],
+      rules: { 'test/cyc': 'warn' },
+    };
+    await expect(lint({ cwd: process.cwd(), config, snapshots: { pages: [makePage('x')] } })).rejects.toThrow(
+      /Analyzer dependency cycle/,
+    );
   });
 
   it('reports analyzer failures as rule errors for rules that use them', async () => {
     clearAnalyzerMemoryCache();
-    const broken = makeAnalyzer('broken', () => { throw new Error('nope'); });
-    const rule = makeRule('test/broken', (ctx) => { ctx.analysis('broken'); return {}; }, { uses: ['broken'] });
-    const config: IUiauditConfig = { plugins: [makePlugin({ name: 'test', rules: [rule], analyzers: [broken] })], rules: { 'test/broken': 'warn' } };
+    const broken = makeAnalyzer('broken', () => {
+      throw new Error('nope');
+    });
+    const rule = makeRule(
+      'test/broken',
+      (ctx) => {
+        ctx.analysis('broken');
+        return {};
+      },
+      { uses: ['broken'] },
+    );
+    const config: IUiauditConfig = {
+      plugins: [makePlugin({ name: 'test', rules: [rule], analyzers: [broken] })],
+      rules: { 'test/broken': 'warn' },
+    };
     const { result } = await lint({ cwd: process.cwd(), config, snapshots: { pages: [makePage('y')] } });
-    expect(result.issues[0]).toMatchObject({ ruleId: 'core/rule-error', message: "Rule 'test/broken' crashed: Analyzer 'broken' failed: nope" });
+    expect(result.issues[0]).toMatchObject({
+      ruleId: 'core/rule-error',
+      message: "Rule 'test/broken' crashed: Analyzer 'broken' failed: nope",
+    });
   });
 
   it('persists plain JSON results to the disk cache in cacheDir', async () => {
     const cacheDir = mkdtempSync(join(tmpdir(), 'uiaudit-cache-'));
     let runs = 0;
-    const counted = makeAnalyzer('counted', () => { runs++; return { total: 7 }; });
-    const rule = makeRule('test/disk', (ctx) => ({ siteEnd: () => ctx.report({ message: String(ctx.analysis<{ total: number }>('counted').total) }) }), { uses: ['counted'] });
-    const config: IUiauditConfig = { plugins: [makePlugin({ name: 'test', rules: [rule], analyzers: [counted] })], rules: { 'test/disk': 'warn' }, cacheDir };
+    const counted = makeAnalyzer('counted', () => {
+      runs++;
+      return { total: 7 };
+    });
+    const rule = makeRule(
+      'test/disk',
+      (ctx) => ({ siteEnd: () => ctx.report({ message: String(ctx.analysis<{ total: number }>('counted').total) }) }),
+      { uses: ['counted'] },
+    );
+    const config: IUiauditConfig = {
+      plugins: [makePlugin({ name: 'test', rules: [rule], analyzers: [counted] })],
+      rules: { 'test/disk': 'warn' },
+      cacheDir,
+    };
     const pages = [makePage('disk')];
     clearAnalyzerMemoryCache();
     await lint({ cwd: process.cwd(), config, snapshots: { pages } });

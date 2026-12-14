@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { computeExitCode, lint, sortIssues } from '../src/index';
 import type { ICapturer, IIssue, IUiauditConfig } from '../src/index';
+import { computeExitCode, lint, sortIssues } from '../src/index';
 import { makeNode, makePage, makePlugin, makeRule, reportEveryNodeRule } from './helpers/index';
 
 const issue = (severity: IIssue['severity'], pageId: string, y: number, ruleId = 'test/x'): IIssue => ({
@@ -9,7 +9,16 @@ const issue = (severity: IIssue['severity'], pageId: string, y: number, ruleId =
   severity,
   message: '',
   why: '',
-  location: { pageId, url: null, viewport: 'desktop', pages: [pageId], nodeIds: [], textIds: [], selectors: [], boxes: [{ x: 0, y, w: 1, h: 1 }] },
+  location: {
+    pageId,
+    url: null,
+    viewport: 'desktop',
+    pages: [pageId],
+    nodeIds: [],
+    textIds: [],
+    selectors: [],
+    boxes: [{ x: 0, y, w: 1, h: 1 }],
+  },
   source: 'rule',
   confidence: 1,
   fingerprint: `${severity}${pageId}${y}`,
@@ -27,18 +36,39 @@ describe('exit codes', () => {
   });
 
   it('applies maxWarnings from config in lint', async () => {
-    const config: IUiauditConfig = { plugins: [makePlugin({ name: 'test', rules: [reportEveryNodeRule('test/a')] })], rules: { 'test/a': 'warn' }, maxWarnings: 1 };
+    const config: IUiauditConfig = {
+      plugins: [makePlugin({ name: 'test', rules: [reportEveryNodeRule('test/a')] })],
+      rules: { 'test/a': 'warn' },
+      maxWarnings: 1,
+    };
     const pages = [makePage('home', { nodes: [makeNode('home', 'a'), makeNode('home', 'b')] })];
     expect((await lint({ cwd: process.cwd(), config, snapshots: { pages } })).exitCode).toBe(1);
-    expect((await lint({ cwd: process.cwd(), config: { ...config, maxWarnings: 2 }, snapshots: { pages } })).exitCode).toBe(0);
+    expect(
+      (await lint({ cwd: process.cwd(), config: { ...config, maxWarnings: 2 }, snapshots: { pages } })).exitCode,
+    ).toBe(0);
   });
 
   it('stops with core/auth-expired and exit 2 when capture reports it', async () => {
     const capturer: ICapturer = {
-      capture: async () => ({ pages: [], flows: [], errors: [{ code: 'auth-expired', message: "No session for 'admin'. Run `uiaudit auth login admin`.", target: 'dashboard' }] }),
+      capture: async () => ({
+        pages: [],
+        flows: [],
+        errors: [
+          {
+            code: 'auth-expired',
+            message: "No session for 'admin'. Run `uiaudit auth login admin`.",
+            target: 'dashboard',
+          },
+        ],
+      }),
       close: async () => undefined,
     };
-    const run = await lint({ cwd: process.cwd(), config: {}, capturer, targets: [{ id: 'dashboard', url: 'http://x/dashboard' }] });
+    const run = await lint({
+      cwd: process.cwd(),
+      config: {},
+      capturer,
+      targets: [{ id: 'dashboard', url: 'http://x/dashboard' }],
+    });
     expect(run.exitCode).toBe(2);
     expect(run.result.issues).toHaveLength(1);
     expect(run.result.issues[0]).toMatchObject({ ruleId: 'core/auth-expired', severity: 'error' });
@@ -47,14 +77,43 @@ describe('exit codes', () => {
 
 describe('sorting', () => {
   it('sorts by severity, page order then position, stably', () => {
-    const sorted = sortIssues([issue('warning', 'b', 5), issue('error', 'b', 9), issue('warning', 'a', 7), issue('warning', 'a', 2), issue('info', 'a', 0)], ['b', 'a']);
-    expect(sorted.map((entry) => entry.fingerprint)).toEqual(['errorb9', 'warningb5', 'warninga2', 'warninga7', 'infoa0']);
+    const sorted = sortIssues(
+      [
+        issue('warning', 'b', 5),
+        issue('error', 'b', 9),
+        issue('warning', 'a', 7),
+        issue('warning', 'a', 2),
+        issue('info', 'a', 0),
+      ],
+      ['b', 'a'],
+    );
+    expect(sorted.map((entry) => entry.fingerprint)).toEqual([
+      'errorb9',
+      'warningb5',
+      'warninga2',
+      'warninga7',
+      'infoa0',
+    ]);
   });
 
   it('returns issues sorted from lint', async () => {
-    const rule = makeRule('test/s', (ctx) => ({ node: (node) => ctx.report({ message: node.id, nodeIds: [node.id], severity: node.id === 'low' ? 'info' : undefined }) }));
-    const config: IUiauditConfig = { plugins: [makePlugin({ name: 'test', rules: [rule] })], rules: { 'test/s': 'error' } };
-    const pages = [makePage('home', { nodes: [makeNode('home', 'low', { box: { x: 0, y: 0, w: 1, h: 1 } }), makeNode('home', 'deep', { box: { x: 0, y: 500, w: 1, h: 1 } }), makeNode('home', 'top', { box: { x: 0, y: 10, w: 1, h: 1 } })] })];
+    const rule = makeRule('test/s', (ctx) => ({
+      node: (node) =>
+        ctx.report({ message: node.id, nodeIds: [node.id], severity: node.id === 'low' ? 'info' : undefined }),
+    }));
+    const config: IUiauditConfig = {
+      plugins: [makePlugin({ name: 'test', rules: [rule] })],
+      rules: { 'test/s': 'error' },
+    };
+    const pages = [
+      makePage('home', {
+        nodes: [
+          makeNode('home', 'low', { box: { x: 0, y: 0, w: 1, h: 1 } }),
+          makeNode('home', 'deep', { box: { x: 0, y: 500, w: 1, h: 1 } }),
+          makeNode('home', 'top', { box: { x: 0, y: 10, w: 1, h: 1 } }),
+        ],
+      }),
+    ];
     const { result } = await lint({ cwd: process.cwd(), config, snapshots: { pages } });
     expect(result.issues.map((entry) => entry.message)).toEqual(['top', 'deep', 'low']);
   });

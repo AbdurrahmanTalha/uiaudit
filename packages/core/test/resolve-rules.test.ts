@@ -1,15 +1,22 @@
 import { describe, expect, it } from 'vitest';
-import { coreSourcesPlugin, parseRuleSetting, presetKey, resolveRules } from '../src/index';
 import type { ILlmService } from '../src/index';
+import { coreSourcesPlugin, parseRuleSetting, presetKey, resolveRules } from '../src/index';
 import { makePlugin, optionsRule, reportEveryNodeRule } from './helpers/index';
 
 const visual = makePlugin({
   name: 'visual',
   prefixes: ['color', 'spacing'],
   rules: [reportEveryNodeRule('color/a'), reportEveryNodeRule('color/b'), reportEveryNodeRule('spacing/c')],
-  presets: { recommended: { rules: { 'color/a': 'error', 'spacing/c': 'warn' } }, strict: { rules: { 'color/b': 'error' } } },
+  presets: {
+    recommended: { rules: { 'color/a': 'error', 'spacing/c': 'warn' } },
+    strict: { rules: { 'color/b': 'error' } },
+  },
 });
-const testPlugin = makePlugin({ name: 'test', rules: [optionsRule], presets: { recommended: { rules: { 'test/with-options': 'info' } } } });
+const testPlugin = makePlugin({
+  name: 'test',
+  rules: [optionsRule],
+  presets: { recommended: { rules: { 'test/with-options': 'info' } } },
+});
 const fakeLlm = { provider: 'fake', model: 'x' } as unknown as ILlmService;
 const aiPlugin = makePlugin({
   name: 'ai',
@@ -31,7 +38,9 @@ describe('rule settings', () => {
 
 describe('resolveRules', () => {
   it('applies presets then rules, with warn alias', () => {
-    const set = resolveRules({ extends: ['visual/recommended'], rules: { 'color/b': 'warn', 'color/a': 'off' } }, [visual]);
+    const set = resolveRules({ extends: ['visual/recommended'], rules: { 'color/b': 'warn', 'color/a': 'off' } }, [
+      visual,
+    ]);
     expect(levels(set)).toEqual({ 'color/b': 'warning', 'spacing/c': 'warning' });
   });
 
@@ -45,16 +54,24 @@ describe('resolveRules', () => {
   it('validates options and applies defaults', () => {
     const set = resolveRules({ rules: { 'test/with-options': 'warn' } }, [testPlugin]);
     expect(set.rules[0]?.variants[0]?.options).toEqual({ max: 3 });
-    expect(() => resolveRules({ rules: { 'test/with-options': ['warn', { max: 'x' }] } }, [testPlugin])).toThrow(/Invalid options for rule 'test\/with-options'.*max/);
+    expect(() => resolveRules({ rules: { 'test/with-options': ['warn', { max: 'x' }] } }, [testPlugin])).toThrow(
+      /Invalid options for rule 'test\/with-options'.*max/,
+    );
   });
 
   it('rejects wrong api versions with a clear message', () => {
-    expect(() => resolveRules({}, [makePlugin({ name: 'old', apiVersion: 2 })])).toThrow(/built for uiaudit plugin API v2.*supports v1/);
+    expect(() => resolveRules({}, [makePlugin({ name: 'old', apiVersion: 2 })])).toThrow(
+      /built for uiaudit plugin API v2.*supports v1/,
+    );
   });
 
   it('rejects prefix conflicts and unowned rule prefixes', () => {
-    expect(() => resolveRules({}, [visual, makePlugin({ name: 'other', prefixes: ['color'] })])).toThrow(/both claim the rule prefix 'color'/);
-    expect(() => resolveRules({}, [makePlugin({ name: 'p', rules: [reportEveryNodeRule('q/x')] })])).toThrow(/prefix the plugin owns/);
+    expect(() => resolveRules({}, [visual, makePlugin({ name: 'other', prefixes: ['color'] })])).toThrow(
+      /both claim the rule prefix 'color'/,
+    );
+    expect(() => resolveRules({}, [makePlugin({ name: 'p', rules: [reportEveryNodeRule('q/x')] })])).toThrow(
+      /prefix the plugin owns/,
+    );
   });
 
   it('rejects unknown rules and presets', () => {
@@ -66,7 +83,9 @@ describe('resolveRules', () => {
   it('honours onlyRules and onlyPlugins', () => {
     const only = resolveRules({ extends: ['visual/recommended'] }, [visual, testPlugin], { onlyRules: ['color/b'] });
     expect(levels(only)).toEqual({ 'color/b': 'warning' });
-    const plugins = resolveRules({ extends: ['visual/recommended', 'test/recommended'] }, [visual, testPlugin], { onlyPlugins: ['test'] });
+    const plugins = resolveRules({ extends: ['visual/recommended', 'test/recommended'] }, [visual, testPlugin], {
+      onlyPlugins: ['test'],
+    });
     expect(Object.keys(levels(plugins))).toEqual(['test/with-options']);
   });
 

@@ -2,7 +2,7 @@ import { mkdirSync, mkdtempSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
-import { UiauditConfigError, loadConfig, loadContext, parseVoiceRules, resolveViewports } from '../src/index';
+import { loadConfig, loadContext, parseVoiceRules, resolveViewports, UiauditConfigError } from '../src/index';
 
 const tempDir = (): string => mkdtempSync(join(tmpdir(), 'uiaudit-config-'));
 
@@ -32,7 +32,10 @@ describe('loadConfig', () => {
 
   it('loads TypeScript config through jiti and prefers .ts', async () => {
     const dir = tempDir();
-    writeFileSync(join(dir, 'uiaudit.config.ts'), "const viewports: string[] = ['mobile'];\nexport default { viewports };\n");
+    writeFileSync(
+      join(dir, 'uiaudit.config.ts'),
+      "const viewports: string[] = ['mobile'];\nexport default { viewports };\n",
+    );
     writeFileSync(join(dir, 'uiaudit.config.json'), '{}');
     const loaded = await loadConfig(dir);
     expect(loaded.path).toBe(join(dir, 'uiaudit.config.ts'));
@@ -58,7 +61,10 @@ describe('loadConfig', () => {
 describe('loadContext', () => {
   it('parses YAML with defaults', async () => {
     const dir = tempDir();
-    writeFileSync(join(dir, 'ctx.yaml'), 'product:\n  name: ClinicBook\nglossary:\n  - term: Book\n    avoid: [Reserve]\n');
+    writeFileSync(
+      join(dir, 'ctx.yaml'),
+      'product:\n  name: ClinicBook\nglossary:\n  - term: Book\n    avoid: [Reserve]\n',
+    );
     const context = await loadContext('ctx.yaml', dir);
     expect(context.product.name).toBe('ClinicBook');
     expect(context.audience.readingLevel).toBe(8);
@@ -83,13 +89,18 @@ describe('parseVoiceRules', () => {
 
   it('scopes case rules to the element mentioned', () => {
     expect(parseVoiceRules(['Title case for headings'])).toEqual({ headingCase: 'title' });
-    expect(parseVoiceRules(['Use sentence case everywhere'])).toEqual({ buttonCase: 'sentence', headingCase: 'sentence' });
+    expect(parseVoiceRules(['Use sentence case everywhere'])).toEqual({
+      buttonCase: 'sentence',
+      headingCase: 'sentence',
+    });
   });
 });
 
 describe('resolveViewports', () => {
   it('defaults to desktop and resolves presets', () => {
     expect(resolveViewports().map((viewport) => viewport.name)).toEqual(['desktop']);
-    expect(resolveViewports(['mobile', { name: 'wide', width: 2000, height: 1000 }]).map((v) => v.width)).toEqual([390, 2000]);
+    expect(resolveViewports(['mobile', { name: 'wide', width: 2000, height: 1000 }]).map((v) => v.width)).toEqual([
+      390, 2000,
+    ]);
   });
 });

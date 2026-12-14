@@ -18,7 +18,9 @@ export const matchesPagePatterns = (patterns: readonly string[], pageId: string,
 };
 
 export const ruleMatchesPattern = (pattern: string, ruleId: string): boolean => {
-  if (ALL_RULES_MARKERS.includes(pattern) || pattern === ruleId) return true;
+  if (ALL_RULES_MARKERS.includes(pattern) || pattern === ruleId) {
+    return true;
+  }
   return pattern.includes('*') && picomatch.isMatch(ruleId, pattern);
 };
 

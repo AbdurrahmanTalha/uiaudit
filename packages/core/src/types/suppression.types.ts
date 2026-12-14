@@ -1,8 +1,8 @@
-import type { ISuppressionMark } from './node.types';
 import type { IIgnoreConfig } from './config.types';
+import type { IIssue } from './issue.types';
+import type { ISuppressionMark } from './node.types';
 import type { ICoreRuleIssuer } from './runtime.types';
 import type { IAuditSession } from './session.types';
-import type { IIssue } from './issue.types';
 import type { IPageSnapshot, ISuppressionDirective } from './snapshot.types';
 
 export interface IDirectiveRecord {

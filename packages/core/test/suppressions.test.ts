@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { lint } from '../src/index';
 import type { IPageSnapshot, IUiauditConfig } from '../src/index';
+import { lint } from '../src/index';
 import { makeDirective, makeNode, makePage, makePlugin, reportEveryNodeRule } from './helpers/index';
 
 const plugin = makePlugin({ name: 'test', rules: [reportEveryNodeRule('test/a'), reportEveryNodeRule('test/b')] });
@@ -31,19 +31,32 @@ describe('inline suppressions', () => {
   it('limits next-element directives to the element itself', async () => {
     const page = treePage({ suppressions: [makeDirective('d1', 'wrap', ['test/a'], 'next-element')] });
     const { result } = await lint({ cwd: process.cwd(), config: baseConfig, snapshots: { pages: [page] } });
-    expect(ruleNodePairs(result.issues).filter((pair) => pair.startsWith('test/a'))).toEqual(['test/a@child', 'test/a@other']);
+    expect(ruleNodePairs(result.issues).filter((pair) => pair.startsWith('test/a'))).toEqual([
+      'test/a@child',
+      'test/a@other',
+    ]);
   });
 
   it('honours node.suppressed marks filled by capture', async () => {
     const page = treePage();
-    const marked = { ...page, nodes: page.nodes.map((node) => (node.id === 'other' ? { ...node, suppressed: [{ rules: [], kind: 'subtree' as const, directiveId: 'm1' }] } : node)) };
+    const marked = {
+      ...page,
+      nodes: page.nodes.map((node) =>
+        node.id === 'other'
+          ? { ...node, suppressed: [{ rules: [], kind: 'subtree' as const, directiveId: 'm1' }] }
+          : node,
+      ),
+    };
     const { result } = await lint({ cwd: process.cwd(), config: baseConfig, snapshots: { pages: [marked] } });
     expect(ruleNodePairs(result.issues).some((pair) => pair.endsWith('@other'))).toBe(false);
   });
 
   it('does not flag suppressions for rules that did not run', async () => {
     const page = treePage({
-      suppressions: [makeDirective('used', 'wrap', ['test/a', 'test/not-loaded']), makeDirective('off-rule', 'other', ['test/b'], 'next-element')],
+      suppressions: [
+        makeDirective('used', 'wrap', ['test/a', 'test/not-loaded']),
+        makeDirective('off-rule', 'other', ['test/b'], 'next-element'),
+      ],
     });
     const config: IUiauditConfig = { ...baseConfig, rules: { 'test/a': 'warn', 'test/b': 'off' } };
     const { result } = await lint({ cwd: process.cwd(), config, snapshots: { pages: [page] } });
@@ -57,12 +70,25 @@ describe('inline suppressions', () => {
     });
     const buttons = makePlugin({
       name: 'test',
-      rules: [{ ...reportEveryNodeRule('test/buttons'), create: (ctx) => ({ 'node[tag=button]': (node) => ctx.report({ message: 'b', nodeIds: [node.id] }) }) }],
+      rules: [
+        {
+          ...reportEveryNodeRule('test/buttons'),
+          create: (ctx) => ({ 'node[tag=button]': (node) => ctx.report({ message: 'b', nodeIds: [node.id] }) }),
+        },
+      ],
     });
-    const { result, exitCode } = await lint({ cwd: process.cwd(), config: { plugins: [buttons], rules: { 'test/buttons': 'info' } }, snapshots: { pages: [page] } });
+    const { result, exitCode } = await lint({
+      cwd: process.cwd(),
+      config: { plugins: [buttons], rules: { 'test/buttons': 'info' } },
+      snapshots: { pages: [page] },
+    });
     const stale = result.issues.filter((issue) => issue.ruleId === 'core/unused-suppression');
     expect(stale).toHaveLength(1);
-    expect(stale[0]).toMatchObject({ severity: 'warning', location: { nodeIds: ['clean'] }, data: { directiveId: 'd-clean', rules: ['test/buttons'] } });
+    expect(stale[0]).toMatchObject({
+      severity: 'warning',
+      location: { nodeIds: ['clean'] },
+      data: { directiveId: 'd-clean', rules: ['test/buttons'] },
+    });
     expect(result.summary.staleSuppressions).toBe(1);
     expect(exitCode).toBe(0);
   });

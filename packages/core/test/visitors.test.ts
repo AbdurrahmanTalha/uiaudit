@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { lint } from '../src/index';
 import type { IUiauditConfig } from '../src/index';
+import { lint } from '../src/index';
 import { makeNode, makePage, makePlugin, makeRule, makeText } from './helpers/index';
 
 const page = makePage('home', {
@@ -39,7 +39,10 @@ describe('visitor dispatch', () => {
         seen.push('siteEnd');
       },
     }));
-    const config: IUiauditConfig = { plugins: [makePlugin({ name: 'test', rules: [rule] })], rules: { 'test/selectors': 'warn' } };
+    const config: IUiauditConfig = {
+      plugins: [makePlugin({ name: 'test', rules: [rule] })],
+      rules: { 'test/selectors': 'warn' },
+    };
     await lint({ cwd: process.cwd(), config, snapshots: { pages: [page] } });
     expect(seen).toEqual([
       'page:home',
@@ -57,8 +60,15 @@ describe('visitor dispatch', () => {
     const rule = makeRule('test/report', (ctx) => ({
       'node[role=button]': (node) => ctx.report({ message: 'bad button', nodeIds: [node.id], textIds: ['t-btn'] }),
     }));
-    const config: IUiauditConfig = { plugins: [makePlugin({ name: 'test', rules: [rule] })], rules: { 'test/report': 'error' } };
-    const { result } = await lint({ cwd: process.cwd(), config, snapshots: { pages: [{ ...page, file: '/tmp/home.html' }] } });
+    const config: IUiauditConfig = {
+      plugins: [makePlugin({ name: 'test', rules: [rule] })],
+      rules: { 'test/report': 'error' },
+    };
+    const { result } = await lint({
+      cwd: process.cwd(),
+      config,
+      snapshots: { pages: [{ ...page, file: '/tmp/home.html' }] },
+    });
     const issue = result.issues[0];
     expect(issue).toMatchObject({
       ruleId: 'test/report',
@@ -67,14 +77,22 @@ describe('visitor dispatch', () => {
       why: 'test/report matters',
       source: 'rule',
       confidence: 1,
-      location: { pageId: 'home', url: 'http://localhost/home', viewport: 'desktop', selectors: ['#btn'], file: '/tmp/home.html' },
+      location: {
+        pageId: 'home',
+        url: 'http://localhost/home',
+        viewport: 'desktop',
+        selectors: ['#btn'],
+        file: '/tmp/home.html',
+      },
     });
     expect(issue?.fingerprint).toMatch(/^[0-9a-f]{16}$/);
     expect(result.rules.map((r) => r.id)).toContain('test/report');
   });
 
   it('applies per-page overrides by page id and url path', async () => {
-    const rule = makeRule('test/page', (ctx) => ({ page: () => ctx.report({ message: 'page issue' }) }), { scope: 'page' });
+    const rule = makeRule('test/page', (ctx) => ({ page: () => ctx.report({ message: 'page issue' }) }), {
+      scope: 'page',
+    });
     const config: IUiauditConfig = {
       plugins: [makePlugin({ name: 'test', rules: [rule] })],
       rules: { 'test/page': 'warn' },
@@ -97,8 +115,14 @@ describe('visitor dispatch', () => {
 
   it('caps AI rule severity and marks the source', async () => {
     const llm = { provider: 'fake', model: 'm', structured: async () => ({}), complete: async () => '' } as never;
-    const rule = makeRule('ai/check', (ctx) => ({ page: () => ctx.report({ message: 'ai says', confidence: 0.6 }) }), { ai: true, scope: 'page' });
-    const config: IUiauditConfig = { plugins: [makePlugin({ name: 'ai', rules: [rule], llm })], rules: { 'ai/check': 'error' } };
+    const rule = makeRule('ai/check', (ctx) => ({ page: () => ctx.report({ message: 'ai says', confidence: 0.6 }) }), {
+      ai: true,
+      scope: 'page',
+    });
+    const config: IUiauditConfig = {
+      plugins: [makePlugin({ name: 'ai', rules: [rule], llm })],
+      rules: { 'ai/check': 'error' },
+    };
     const { result } = await lint({ cwd: process.cwd(), config, ai: true, snapshots: { pages: [page] } });
     expect(result.issues[0]).toMatchObject({ severity: 'warning', source: 'ai', confidence: 0.6 });
   });

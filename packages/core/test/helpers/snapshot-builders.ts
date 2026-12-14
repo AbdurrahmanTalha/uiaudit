@@ -1,11 +1,4 @@
-import type {
-  INodeStyles,
-  IPageSnapshot,
-  ISuppressionDirective,
-  ITextUnit,
-  IUINode,
-  IViewport,
-} from '../../src/index';
+import type { INodeStyles, IPageSnapshot, ISuppressionDirective, ITextUnit, IUINode, IViewport } from '../../src/index';
 
 export const DESKTOP: IViewport = { name: 'desktop', width: 1440, height: 900 };
 
@@ -48,7 +41,12 @@ export const makeNode = (pageId: string, id: string, overrides: Partial<IUINode>
   ...overrides,
 });
 
-export const makeText = (pageId: string, id: string, nodeId: string, overrides: Partial<ITextUnit> = {}): ITextUnit => ({
+export const makeText = (
+  pageId: string,
+  id: string,
+  nodeId: string,
+  overrides: Partial<ITextUnit> = {},
+): ITextUnit => ({
   id,
   nodeId,
   pageId,
@@ -58,7 +56,12 @@ export const makeText = (pageId: string, id: string, nodeId: string, overrides: 
   ...overrides,
 });
 
-export const makeDirective = (id: string, nodeId: string, rules: string[], kind: ISuppressionDirective['kind'] = 'subtree'): ISuppressionDirective => ({
+export const makeDirective = (
+  id: string,
+  nodeId: string,
+  rules: string[],
+  kind: ISuppressionDirective['kind'] = 'subtree',
+): ISuppressionDirective => ({
   id,
   rules,
   kind,

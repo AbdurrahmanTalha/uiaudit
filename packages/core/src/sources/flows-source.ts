@@ -9,7 +9,11 @@ const startPageId = (flow: TFlowDef): string => flow.start ?? flow.steps[0]?.pag
 const flowStartUrl = (flow: TFlowDef, ctx: ISourceContext): string => {
   const pageId = startPageId(flow);
   const page = ctx.context?.pages.find((candidate) => candidate.id === pageId);
-  if (!page) throw new UiauditConfigError(`Flow '${flow.name}' starts at page '${pageId}', which is not listed under pages in the context file.`);
+  if (!page) {
+    throw new UiauditConfigError(
+      `Flow '${flow.name}' starts at page '${pageId}', which is not listed under pages in the context file.`,
+    );
+  }
   return resolveUrl(page.url, ctx.baseUrl ?? ctx.context?.baseUrl);
 };
 
