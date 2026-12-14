@@ -1,6 +1,4 @@
 export class AuthExpiredError extends Error {
-  readonly code = 'auth-expired' as const;
-
   constructor(
     readonly profile: string,
     message: string,

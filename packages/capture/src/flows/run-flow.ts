@@ -3,9 +3,8 @@ import type { Page } from 'playwright';
 import { runActions } from '../actions/index';
 import { gotoAndSettle, waitForSelectorIfAny } from '../browser/index';
 import { snapshotPage } from '../snapshot/index';
-import { landedOnLoginPage, openTaskPage, reportLoginRedirect, timeoutOf } from '../tasks/index';
+import { landedOnLoginPage, reportLoginRedirect, runInTaskPage, snapshotOptionsFor, timeoutOf } from '../tasks/index';
 import type { ICaptureRun, ICaptureTask } from '../types/index';
-import { errorMessage } from '../utils/index';
 
 const flowScreenshotName = (flow: TFlowDef, stepIndex: number, pageId: string, task: ICaptureTask): string =>
   [flow.name, String(stepIndex + 1), pageId, task.viewport.name, task.resolved.profile].filter(Boolean).join('-');
@@ -14,18 +13,8 @@ const snapshotStep = (run: ICaptureRun, task: ICaptureTask, page: Page, flow: TF
   const pageId = flow.steps[stepIndex].page;
 
   return snapshotPage(page, {
-    pageId,
-    viewport: task.viewport,
-    extractors: run.options.extractors,
-    context: run.options.context,
-    outDir: run.options.outDir,
-    states: run.options.states,
-    a11y: run.options.a11y,
-    screenshots: run.options.screenshots,
-    profile: task.resolved.profile,
-    file: task.resolved.file,
+    ...snapshotOptionsFor(run, task, pageId),
     screenshotName: flowScreenshotName(flow, stepIndex, pageId, task),
-    log: run.options.log,
   });
 };
 
@@ -89,14 +78,5 @@ const runFlowOnPage = async (run: ICaptureRun, task: ICaptureTask, page: Page): 
   run.flows.push(flowRun);
 };
 
-export const runFlowTask = async (run: ICaptureRun, task: ICaptureTask): Promise<void> => {
-  const { context, page } = await openTaskPage(run, task.viewport, task.resolved.profile);
-
-  try {
-    await runFlowOnPage(run, task, page);
-  } catch (error) {
-    run.errors.push({ code: 'capture-failed', message: errorMessage(error), target: task.resolved.target.id });
-  } finally {
-    await context.close().catch(() => undefined);
-  }
-};
+export const runFlowTask = (run: ICaptureRun, task: ICaptureTask): Promise<void> =>
+  runInTaskPage(run, task, (page) => runFlowOnPage(run, task, page));

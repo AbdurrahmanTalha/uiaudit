@@ -3,7 +3,7 @@ import type { Page } from 'playwright';
 import { runActions } from '../actions/index';
 import { gotoAndSettle, waitForSelectorIfAny } from '../browser/index';
 import { snapshotPage } from '../snapshot/index';
-import { landedOnLoginPage, openTaskPage, reportLoginRedirect, timeoutOf } from '../tasks/index';
+import { landedOnLoginPage, reportLoginRedirect, runInTaskPage, snapshotOptionsFor, timeoutOf } from '../tasks/index';
 import type { ICaptureRun, ICaptureTask } from '../types/index';
 import { errorMessage } from '../utils/index';
 
@@ -20,19 +20,7 @@ const freshSnapshot = async (run: ICaptureRun, task: ICaptureTask, page: Page): 
     return null;
   }
 
-  return snapshotPage(page, {
-    pageId: target.id,
-    viewport: task.viewport,
-    extractors: run.options.extractors,
-    context: run.options.context,
-    outDir: run.options.outDir,
-    states: run.options.states,
-    a11y: run.options.a11y,
-    screenshots: run.options.screenshots,
-    profile: task.resolved.profile,
-    file: task.resolved.file,
-    log: run.options.log,
-  });
+  return snapshotPage(page, snapshotOptionsFor(run, task, target.id));
 };
 
 const navigate = async (run: ICaptureRun, task: ICaptureTask, page: Page): Promise<boolean> => {
@@ -65,14 +53,5 @@ const captureOnPage = async (run: ICaptureRun, task: ICaptureTask, page: Page): 
   }
 };
 
-export const capturePageTask = async (run: ICaptureRun, task: ICaptureTask): Promise<void> => {
-  const { context, page } = await openTaskPage(run, task.viewport, task.resolved.profile);
-
-  try {
-    await captureOnPage(run, task, page);
-  } catch (error) {
-    run.errors.push({ code: 'capture-failed', message: errorMessage(error), target: task.resolved.target.id });
-  } finally {
-    await context.close().catch(() => undefined);
-  }
-};
+export const capturePageTask = (run: ICaptureRun, task: ICaptureTask): Promise<void> =>
+  runInTaskPage(run, task, (page) => captureOnPage(run, task, page));
