@@ -1,7 +1,8 @@
 import { RuleTester } from '@uiaudit/testing';
 import { linkCountsPlugin, tooManyLinks } from './fixtures/index';
 
-const links = (count: number): string => Array.from({ length: count }, (_, index) => `<a href="#${index}">Link ${index}</a>`).join(' ');
+const links = (count: number): string =>
+  Array.from({ length: count }, (_, index) => `<a href="#${index}">Link ${index}</a>`).join(' ');
 
 new RuleTester({ plugins: [linkCountsPlugin] }).run(tooManyLinks, {
   valid: [{ name: 'two links', html: links(2) }],

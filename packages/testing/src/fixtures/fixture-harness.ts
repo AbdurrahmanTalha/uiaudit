@@ -1,8 +1,8 @@
 import { mkdtemp, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { chromium } from 'playwright';
 import { startStaticServer } from '@uiaudit/capture';
+import { chromium } from 'playwright';
 import { FIXTURE_CASE_PREFIX, FIXTURE_TEMP_PREFIX } from '../constants/index';
 import type { IFixtureHarness } from '../types/index';
 
@@ -29,7 +29,9 @@ export const acquireHarness = (): Promise<IFixtureHarness> => {
 export const closeTestHarness = async (): Promise<void> => {
   const closing = activeHarness;
   activeHarness = null;
-  if (!closing) return;
+  if (!closing) {
+    return;
+  }
   const harness = await closing;
   await Promise.allSettled([harness.browser.close(), harness.server.close()]);
   await rm(harness.root, { recursive: true, force: true });
@@ -41,5 +43,7 @@ export const retainHarness = (): void => {
 
 export const releaseHarness = async (): Promise<void> => {
   retainCount = Math.max(0, retainCount - 1);
-  if (retainCount === 0) await closeTestHarness();
+  if (retainCount === 0) {
+    await closeTestHarness();
+  }
 };

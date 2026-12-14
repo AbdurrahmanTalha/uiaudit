@@ -28,7 +28,9 @@ new RuleTester().run(flowDeadEnd, {
     {
       name: 'flows from the context run too',
       pages: { home: HOME_PAGE, confirm: CONFIRM_PAGE },
-      context: { flows: [{ name: 'checkout', steps: [{ page: 'home', do: ['click text=Continue'] }, { page: 'confirm' }] }] },
+      context: {
+        flows: [{ name: 'checkout', steps: [{ page: 'home', do: ['click text=Continue'] }, { page: 'confirm' }] }],
+      },
     },
   ],
   invalid: [

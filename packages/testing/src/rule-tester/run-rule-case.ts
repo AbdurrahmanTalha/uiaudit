@@ -1,10 +1,10 @@
-import { lint, resolveViewports } from '@uiaudit/core';
 import type { IIssue, IRuleDefinition } from '@uiaudit/core';
+import { lint, resolveViewports } from '@uiaudit/core';
 import { A11Y_RULE_PREFIX, STATES_REQUIREMENT } from '../constants/index';
 import { renderFixture } from '../fixtures/index';
 import type { ICaseRunInput, IRuleTesterCase, IRuleTesterOptions } from '../types/index';
 import { caseContext, caseCss, casePages, flowsToRun } from './case-fixture';
-import { buildSyntheticPlugin, extractorsOf, pluginLlmOf } from './synthetic-plugin';
+import { buildSyntheticPlugin, extractorsOf } from './synthetic-plugin';
 
 const needsStates = <O>(rule: IRuleDefinition<O>, tester: IRuleTesterOptions): boolean =>
   tester.states ?? rule.meta.requires?.includes(STATES_REQUIREMENT) ?? false;
@@ -28,11 +28,10 @@ export const runRuleCase = async <O>({ rule, testCase, tester }: ICaseRunInput<O
     states: needsStates(rule, tester),
     a11y: needsA11y(rule, tester),
   });
-  const llm = testCase.llm ?? pluginLlmOf(plugins);
   const run = await lint({
     cwd: rendered.location.directory,
     config: {
-      plugins: [buildSyntheticPlugin(rule, plugins, llm)],
+      plugins: [buildSyntheticPlugin(rule, plugins)],
       rules: { [rule.meta.id]: [rule.meta.defaultSeverity, (testCase.options ?? {}) as Record<string, unknown>] },
     },
     context,

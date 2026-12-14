@@ -1,9 +1,15 @@
-import type { BrowserContext } from 'playwright';
 import type { IFlowRun, IPageSnapshot, IViewport } from '@uiaudit/core';
-import type { IFixtureHarness, IFixtureLocation, IRenderedFixture, IRenderFixtureOptions, IViewportRender } from '../types/index';
-import { acquireHarness } from './fixture-harness';
+import type { BrowserContext } from 'playwright';
+import type {
+  IFixtureHarness,
+  IFixtureLocation,
+  IRenderedFixture,
+  IRenderFixtureOptions,
+  IViewportRender,
+} from '../types/index';
 import { fixturePageUrl, writeFixturePages } from './fixture-document';
 import { runFixtureFlow } from './fixture-flows';
+import { acquireHarness } from './fixture-harness';
 import { openFixturePage, openViewportContext } from './fixture-page';
 import { snapshotFixturePage } from './fixture-snapshot';
 
@@ -32,7 +38,9 @@ const runEachFlow = async (
   options: IRenderFixtureOptions,
 ): Promise<IFlowRun[]> => {
   const runs: IFlowRun[] = [];
-  for (const flow of options.flows ?? []) runs.push(await runFixtureFlow(context, flow, viewport, location, options));
+  for (const flow of options.flows ?? []) {
+    runs.push(await runFixtureFlow(context, flow, viewport, location, options));
+  }
   return runs;
 };
 
@@ -56,7 +64,9 @@ export const renderFixture = async (options: IRenderFixtureOptions): Promise<IRe
   const harness = await acquireHarness();
   const location = await writeFixturePages(harness, options.pages, options.css);
   const renders: IViewportRender[] = [];
-  for (const viewport of options.viewports) renders.push(await renderViewport(harness, viewport, location, options));
+  for (const viewport of options.viewports) {
+    renders.push(await renderViewport(harness, viewport, location, options));
+  }
   return {
     pages: renders.flatMap((render) => render.pages),
     flows: renders.flatMap((render) => render.flows),

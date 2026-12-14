@@ -1,6 +1,6 @@
-import { describe, expect, it } from 'vitest';
 import type { IIssue } from '@uiaudit/core';
 import { assertIssuesMatch, assertNoIssues, caseName } from '@uiaudit/testing';
+import { describe, expect, it } from 'vitest';
 
 const issueWith = (overrides: Partial<IIssue>): IIssue => ({
   ruleId: 'acme/rule',
@@ -8,9 +8,16 @@ const issueWith = (overrides: Partial<IIssue>): IIssue => ({
   severity: 'warning',
   message: 'Something is off',
   why: '',
-  location: { pageId: 'index', url: null, viewport: 'desktop', pages: [], nodeIds: ['a', 'b'], textIds: [], selectors: [], boxes: [] },
-  source: 'rule',
-  confidence: 1,
+  location: {
+    pageId: 'index',
+    url: null,
+    viewport: 'desktop',
+    pages: [],
+    nodeIds: ['a', 'b'],
+    textIds: [],
+    selectors: [],
+    boxes: [],
+  },
   fingerprint: 'f',
   ...overrides,
 });
@@ -18,16 +25,24 @@ const issueWith = (overrides: Partial<IIssue>): IIssue => ({
 describe('issue assertions', () => {
   it('passes when expectations match in order', () => {
     expect(() =>
-      assertIssuesMatch([{ messageIncludes: 'off', nodeCount: 2, severity: 'warning', pageId: 'index' }], [issueWith({})], 'acme/rule'),
+      assertIssuesMatch(
+        [{ messageIncludes: 'off', nodeCount: 2, severity: 'warning', pageId: 'index' }],
+        [issueWith({})],
+        'acme/rule',
+      ),
     ).not.toThrow();
   });
 
   it('fails on a count mismatch and lists the actual issues', () => {
-    expect(() => assertIssuesMatch([], [issueWith({})], 'acme/rule')).toThrow(/Expected 0 issues, got 1[\s\S]*Something is off/);
+    expect(() => assertIssuesMatch([], [issueWith({})], 'acme/rule')).toThrow(
+      /Expected 0 issues, got 1[\s\S]*Something is off/,
+    );
   });
 
   it('fails on a field mismatch', () => {
-    expect(() => assertIssuesMatch([{ nodeCount: 3 }], [issueWith({})], 'acme/rule')).toThrow(/nodeCount: expected 3, got 2/);
+    expect(() => assertIssuesMatch([{ nodeCount: 3 }], [issueWith({})], 'acme/rule')).toThrow(
+      /nodeCount: expected 3, got 2/,
+    );
   });
 
   it('defaults the expected rule id to the rule under test', () => {

@@ -11,7 +11,9 @@ export const missingH1 = defineRule({
   },
   create: (ctx) => ({
     page(page) {
-      if (!page.nodes.some((node) => node.tag === 'h1')) ctx.report({ message: `Page '${page.pageId}' has no h1` });
+      if (!page.nodes.some((node) => node.tag === 'h1')) {
+        ctx.report({ message: `Page '${page.pageId}' has no h1` });
+      }
     },
   }),
 });

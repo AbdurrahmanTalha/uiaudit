@@ -1,7 +1,7 @@
 import type { IIssue } from '@uiaudit/core';
 import type { IExpectedIssue, IIssueMismatch, TIssueFieldMatcher, TIssueFieldReader } from '../types/index';
 
-const FIELD_READERS: Record<keyof IExpectedIssue, TIssueFieldReader> = {
+const fieldReaders: Record<keyof IExpectedIssue, TIssueFieldReader> = {
   messageIncludes: (issue) => issue.message,
   nodeCount: (issue) => issue.location.nodeIds.length,
   severity: (issue) => issue.severity,
@@ -11,9 +11,11 @@ const FIELD_READERS: Record<keyof IExpectedIssue, TIssueFieldReader> = {
 };
 
 const isEqual: TIssueFieldMatcher = (expected, actual) => expected === actual;
-const includesText: TIssueFieldMatcher = (expected, actual) => typeof actual === 'string' && actual.includes(String(expected));
+const includesText: TIssueFieldMatcher = (expected, actual) =>
+  typeof actual === 'string' && actual.includes(String(expected));
 
-const fieldMatcher = (field: keyof IExpectedIssue): TIssueFieldMatcher => (field === 'messageIncludes' ? includesText : isEqual);
+const fieldMatcher = (field: keyof IExpectedIssue): TIssueFieldMatcher =>
+  field === 'messageIncludes' ? includesText : isEqual;
 
 const withDefaultRuleId = (expected: IExpectedIssue, ruleId: string): IExpectedIssue => ({ ruleId, ...expected });
 
@@ -22,7 +24,7 @@ const definedFields = (expected: IExpectedIssue): (keyof IExpectedIssue)[] =>
 
 const mismatchesFor = (expected: IExpectedIssue, issue: IIssue, index: number): IIssueMismatch[] =>
   definedFields(expected)
-    .map((field) => ({ index, field, expected: expected[field], actual: FIELD_READERS[field](issue), issue }))
+    .map((field) => ({ index, field, expected: expected[field], actual: fieldReaders[field](issue), issue }))
     .filter((candidate) => !fieldMatcher(candidate.field)(candidate.expected, candidate.actual));
 
 export const findIssueMismatches = (expected: IExpectedIssue[], actual: IIssue[], ruleId: string): IIssueMismatch[] =>

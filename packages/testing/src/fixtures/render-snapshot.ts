@@ -1,5 +1,5 @@
-import { resolveViewports } from '@uiaudit/core';
 import type { IPageSnapshot } from '@uiaudit/core';
+import { resolveViewports } from '@uiaudit/core';
 import { DEFAULT_PAGE_ID } from '../constants/index';
 import type { IRenderSnapshotOptions } from '../types/index';
 import { renderFixture } from './render-fixture';
@@ -17,6 +17,8 @@ export const renderSnapshot = async (html: string, options: IRenderSnapshotOptio
     a11y: options.a11y,
   });
   const [snapshot] = rendered.pages;
-  if (!snapshot) throw new Error(`Rendering fixture page '${pageId}' produced no snapshot`);
+  if (!snapshot) {
+    throw new Error(`Rendering fixture page '${pageId}' produced no snapshot`);
+  }
   return snapshot;
 };

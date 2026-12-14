@@ -1,5 +1,5 @@
-import { afterAll, describe, expect, it } from 'vitest';
 import { closeTestHarness, renderSnapshot, toFixtureDocument } from '@uiaudit/testing';
+import { afterAll, describe, expect, it } from 'vitest';
 import { BUTTON_CSS } from './fixtures/index';
 
 afterAll(closeTestHarness);

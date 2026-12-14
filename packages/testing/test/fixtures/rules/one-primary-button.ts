@@ -1,5 +1,5 @@
-import { defineRule } from '@uiaudit/core';
 import type { IUINode } from '@uiaudit/core';
+import { defineRule } from '@uiaudit/core';
 import type { TOnePrimaryButtonOptions } from '../types/index';
 import { onePrimaryButtonOptionsSchema } from '../validators/index';
 
@@ -21,7 +21,9 @@ export const onePrimaryButton = defineRule<TOnePrimaryButtonOptions>({
   create: (ctx) => ({
     page(page) {
       const primaries = page.nodes.filter((node) => isPrimaryButton(node, ctx.options.className));
-      if (primaries.length <= ctx.options.max) return;
+      if (primaries.length <= ctx.options.max) {
+        return;
+      }
       ctx.report({
         message: `${primaries.length} primary buttons on one page; keep at most ${ctx.options.max}`,
         nodeIds: primaries.map((node) => node.id),

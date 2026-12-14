@@ -1,11 +1,13 @@
-import { defineAnalyzer, definePlugin, defineRule, API_VERSION } from '@uiaudit/core';
+import { API_VERSION, defineAnalyzer, definePlugin, defineRule } from '@uiaudit/core';
 import { LINK_COUNTS_ANALYZER_ID } from '../constants/index';
 import type { TLinkCounts } from '../types/index';
 
 export const linkCountsAnalyzer = defineAnalyzer<TLinkCounts>({
   id: LINK_COUNTS_ANALYZER_ID,
   run: (session) =>
-    Object.fromEntries(session.pages.map((page) => [page.pageId, page.nodes.filter((node) => node.tag === 'a').length])),
+    Object.fromEntries(
+      session.pages.map((page) => [page.pageId, page.nodes.filter((node) => node.tag === 'a').length]),
+    ),
 });
 
 export const linkCountsPlugin = definePlugin({
@@ -28,7 +30,9 @@ export const tooManyLinks = defineRule({
   create: (ctx) => ({
     page(page) {
       const count = ctx.analysis<TLinkCounts>(LINK_COUNTS_ANALYZER_ID)[page.pageId] ?? 0;
-      if (count > 2) ctx.report({ message: `${count} links on '${page.pageId}'` });
+      if (count > 2) {
+        ctx.report({ message: `${count} links on '${page.pageId}'` });
+      }
     },
   }),
 });

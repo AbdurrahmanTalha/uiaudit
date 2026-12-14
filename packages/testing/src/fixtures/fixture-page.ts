@@ -1,5 +1,5 @@
-import type { Browser, BrowserContext, Page } from 'playwright';
 import type { IViewport } from '@uiaudit/core';
+import type { Browser, BrowserContext, Page } from 'playwright';
 import { FIXTURE_NAVIGATION_TIMEOUT_MS } from '../constants/index';
 
 export const openViewportContext = (browser: Browser, viewport: IViewport): Promise<BrowserContext> =>

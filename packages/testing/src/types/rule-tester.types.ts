@@ -1,14 +1,13 @@
-import type { z } from 'zod';
 import type {
   flowDefSchema,
   IIssue,
-  ILlmService,
   IPluginDefinition,
   IRuleDefinition,
   TProductContextInput,
   TSeverity,
   TViewportSpec,
 } from '@uiaudit/core';
+import type { z } from 'zod';
 import type { TFixturePages } from './fixture.types';
 
 export type TFlowDefInput = z.input<typeof flowDefSchema>;
@@ -31,7 +30,6 @@ export interface IRuleTesterCase<O = TRuleOptions> {
   context?: TProductContextInput;
   flows?: TFlowDefInput[];
   options?: O;
-  llm?: ILlmService;
   viewports?: TViewportSpec[];
 }
 

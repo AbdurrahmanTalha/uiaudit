@@ -1,6 +1,14 @@
-import type { Browser } from 'playwright';
-import type { IExtractorDefinition, IFlowRun, IPageSnapshot, IViewport, TFlowDef, TProductContext, TViewportSpec } from '@uiaudit/core';
 import type { IStaticServer } from '@uiaudit/capture';
+import type {
+  IExtractorDefinition,
+  IFlowRun,
+  IPageSnapshot,
+  IViewport,
+  TFlowDef,
+  TProductContext,
+  TViewportSpec,
+} from '@uiaudit/core';
+import type { Browser } from 'playwright';
 
 export type TFixturePages = Record<string, string>;
 

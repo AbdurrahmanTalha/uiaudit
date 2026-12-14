@@ -7,7 +7,9 @@ const truncate = (text: string): string =>
   text.length > CASE_NAME_MAX_LENGTH ? `${text.slice(0, CASE_NAME_MAX_LENGTH - 1)}…` : text;
 
 const describeFixture = (testCase: IRuleTesterCase<unknown>): string => {
-  if (testCase.html !== undefined) return collapseWhitespace(testCase.html);
+  if (testCase.html !== undefined) {
+    return collapseWhitespace(testCase.html);
+  }
   return `pages: ${Object.keys(testCase.pages ?? {}).join(', ')}`;
 };
 
