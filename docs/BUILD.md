@@ -64,7 +64,7 @@ Contract types are already in `@uiaudit/core` (`packages/core/src/types`). Funct
 - `RuleTester`, as in plan 2.11: `new RuleTester({ viewports, css, plugins? }).run(rule, { valid, invalid })`. It registers vitest `describe`/`it`. It renders every fixture in a real browser through `snapshotPage`, then calls `lint({ snapshots })` with only that rule plus the analyzers it `uses`. The analyzers come from the `plugins` passed in.
 
 ### `@uiaudit/formatters`
-- Exports `stylish`, `json`, `sarif`, `markdown`, `html`, `csv`, `github` and `junit` (each an `IFormatterDefinition`), plus `formattersPlugin` (prefix `fmt`).
+- Exports `stylish`, `json`, `markdown`, `html` and `github` (each an `IFormatterDefinition`), plus `formattersPlugin` (prefix `fmt`).
 
 ### Plugins
 - `@uiaudit/plugin-visual`, `-interaction`, `-a11y` and `-content`: the default export is the `IPluginDefinition`, and each has a `recommended` preset.

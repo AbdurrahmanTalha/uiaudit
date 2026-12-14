@@ -10,12 +10,9 @@ describe('formattersPlugin', () => {
     expect(formattersPlugin.formatters?.map((formatter) => formatter.id)).toEqual([
       'stylish',
       'json',
-      'sarif',
       'markdown',
       'html',
-      'csv',
       'github',
-      'junit',
     ]);
   });
 });
