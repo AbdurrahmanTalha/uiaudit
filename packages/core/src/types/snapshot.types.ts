@@ -1,8 +1,19 @@
 import type { IUINode, TSuppressionKind } from './node.types.js';
 
 export type TTextRole =
-  | 'title' | 'heading' | 'body' | 'button' | 'link' | 'nav' | 'label'
-  | 'placeholder' | 'helper' | 'error' | 'empty-state' | 'alt' | 'tooltip';
+  | 'title'
+  | 'heading'
+  | 'body'
+  | 'button'
+  | 'link'
+  | 'nav'
+  | 'label'
+  | 'placeholder'
+  | 'helper'
+  | 'error'
+  | 'empty-state'
+  | 'alt'
+  | 'tooltip';
 
 export type TAxeImpact = 'minor' | 'moderate' | 'serious' | 'critical' | null;
 

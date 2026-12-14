@@ -3,10 +3,7 @@ import type { IViewport } from './snapshot.types.js';
 
 export type TViewportPreset = 'mobile' | 'tablet' | 'desktop';
 export type TViewportSpec = TViewportPreset | IViewport;
-export type TLoggedInCheck =
-  | { selector: string }
-  | { urlExcludes: string }
-  | ((page: any) => Promise<boolean>);
+export type TLoggedInCheck = { selector: string } | { urlExcludes: string } | ((page: any) => Promise<boolean>);
 
 export interface IAuthProfile {
   loginUrl?: string;
