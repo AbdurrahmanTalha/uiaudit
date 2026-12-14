@@ -4,8 +4,45 @@
   "workspaces": {
     "patterns": ["packages/*", "plugins/*", "tools/*"]
   },
+  "ignorePatterns": ["**/test/**", "**/__mocks__/**", "**/*.test.*"],
   "duplicates": {
-    "minOccurrences": 3
+    "mode": "mild",
+    "minTokens": 50,
+    "minLines": 5,
+    "minOccurrences": 2
+  },
+  "health": {
+    "maxCyclomatic": 20,
+    "maxCognitive": 15
+  },
+  "audit": {
+    "gate": "new-only"
+  },
+  "boundaries": {
+    "zones": [
+      { "name": "core", "patterns": ["packages/core/**"] },
+      { "name": "capture", "patterns": ["packages/capture/**"] },
+      { "name": "formatters", "patterns": ["packages/formatters/**"] },
+      { "name": "plugins", "patterns": ["plugins/**"] },
+      { "name": "testing", "patterns": ["packages/testing/**"] },
+      { "name": "cli", "patterns": ["packages/cli/**"] },
+      { "name": "integrations", "patterns": ["packages/action/**", "packages/mcp/**", "packages/playwright/**"] },
+      { "name": "tools", "patterns": ["tools/**"] }
+    ],
+    "rules": [
+      { "from": "core", "allow": [] },
+      { "from": "capture", "allow": ["core"] },
+      { "from": "formatters", "allow": ["core"] },
+      { "from": "plugins", "allow": ["core"] },
+      { "from": "testing", "allow": ["core", "capture"] },
+      { "from": "cli", "allow": ["core", "capture", "formatters", "plugins"] },
+      { "from": "integrations", "allow": ["core", "capture", "cli"] },
+      { "from": "tools", "allow": ["core"] }
+    ],
+    "coverage": {
+      "requireAllFiles": true,
+      "allowUnmatched": ["commitlint.config.js", "vitest.config.ts"]
+    }
   },
   "rules": {
     "unused-dependencies": "warn"

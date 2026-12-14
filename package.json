@@ -15,6 +15,7 @@
     "lint:fix": "biome check --write .",
     "format": "biome format --write .",
     "fallow": "fallow",
+    "fallow:audit": "fallow audit",
     "check": "pnpm typecheck && pnpm lint && pnpm fallow"
   },
   "devDependencies": {
