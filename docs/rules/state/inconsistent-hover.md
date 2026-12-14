@@ -4,9 +4,9 @@
 
 Elements that look the same should react to hover the same way.
 
-| plugin | category | scope | default | fixable | AI |
-| --- | --- | --- | --- | --- | --- |
-| interaction | communicational | site | warning | suggestion | no |
+| plugin | category | scope | default | fixable |
+| --- | --- | --- | --- | --- |
+| interaction | communicational | site | warning | suggestion |
 
 ## Why it matters
 

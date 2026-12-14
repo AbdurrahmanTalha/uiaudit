@@ -4,9 +4,9 @@
 
 Form fields should have labels.
 
-| plugin | category | scope | default | fixable | AI |
-| --- | --- | --- | --- | --- | --- |
-| a11y | accessibility | page | error | suggestion | no |
+| plugin | category | scope | default | fixable |
+| --- | --- | --- | --- | --- |
+| a11y | accessibility | page | error | suggestion |
 
 ## Why it matters
 

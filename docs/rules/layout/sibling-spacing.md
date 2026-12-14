@@ -4,9 +4,9 @@
 
 Repeated sibling items (cards, list items, buttons) should be evenly spaced.
 
-| plugin | category | scope | default | fixable | AI |
-| --- | --- | --- | --- | --- | --- |
-| visual | physical | page | warning | suggestion | no |
+| plugin | category | scope | default | fixable |
+| --- | --- | --- | --- | --- |
+| visual | physical | page | warning | suggestion |
 
 ## Why it matters
 

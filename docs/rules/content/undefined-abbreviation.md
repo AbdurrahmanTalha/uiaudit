@@ -4,9 +4,9 @@
 
 Define an abbreviation on the page before using it on its own.
 
-| plugin | category | scope | default | fixable | AI |
-| --- | --- | --- | --- | --- | --- |
-| content | content | page | warning | suggestion | no |
+| plugin | category | scope | default | fixable |
+| --- | --- | --- | --- | --- |
+| content | content | page | warning | suggestion |
 
 ## Why it matters
 

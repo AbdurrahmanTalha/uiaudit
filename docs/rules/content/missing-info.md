@@ -4,9 +4,9 @@
 
 Each page shows the information the context says it must show.
 
-| plugin | category | scope | default | fixable | AI |
-| --- | --- | --- | --- | --- | --- |
-| content | content | page | error | suggestion | no |
+| plugin | category | scope | default | fixable |
+| --- | --- | --- | --- | --- |
+| content | content | page | error | suggestion |
 
 ## Why it matters
 

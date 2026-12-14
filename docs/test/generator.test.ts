@@ -4,11 +4,10 @@ import { documentedPlugins, generateRuleDocs } from '../generator/index';
 describe('rule docs generator', () => {
   const docs = generateRuleDocs(documentedPlugins());
 
-  it('writes one page per rule, including AI rules, at <prefix>/<name>.md', () => {
+  it('writes one page per rule at <prefix>/<name>.md', () => {
     const paths = docs.pages.map((page) => page.relativePath);
     expect(paths).toContain('spacing/off-scale.md');
     expect(paths).toContain('content/term-variants.md');
-    expect(paths).toContain('ai/content-review.md');
     expect(new Set(paths).size).toBe(paths.length);
   });
 
@@ -20,6 +19,8 @@ describe('rule docs generator', () => {
   });
 
   it('links every rule from the index', () => {
-    for (const page of docs.pages) expect(docs.index).toContain(`](${page.relativePath})`);
+    for (const page of docs.pages) {
+      expect(docs.index).toContain(`](${page.relativePath})`);
+    }
   });
 });

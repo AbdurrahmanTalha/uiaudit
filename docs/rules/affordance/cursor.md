@@ -4,9 +4,9 @@
 
 Clickable elements should show a pointer cursor, and nothing else should.
 
-| plugin | category | scope | default | fixable | AI |
-| --- | --- | --- | --- | --- | --- |
-| interaction | communicational | page | warning | suggestion | no |
+| plugin | category | scope | default | fixable |
+| --- | --- | --- | --- | --- |
+| interaction | communicational | page | warning | suggestion |
 
 ## Why it matters
 

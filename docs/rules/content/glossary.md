@@ -4,9 +4,9 @@
 
 Use the house term from the glossary instead of the terms it says to avoid.
 
-| plugin | category | scope | default | fixable | AI |
-| --- | --- | --- | --- | --- | --- |
-| content | content | text | warning | suggestion | no |
+| plugin | category | scope | default | fixable |
+| --- | --- | --- | --- | --- |
+| content | content | text | warning | suggestion |
 
 ## Why it matters
 

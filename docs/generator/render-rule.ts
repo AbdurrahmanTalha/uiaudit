@@ -5,8 +5,13 @@ const exampleLanguage = (code: string): string => (code.trimStart().startsWith('
 
 const codeBlock = (code: string): string => `\`\`\`${exampleLanguage(code)}\n${code}\n\`\`\``;
 
-const optionDefault = (option: IRuleOptionInfo): string =>
-  option.defaultValue === undefined ? (option.required ? 'required' : '') : `\`${JSON.stringify(option.defaultValue)}\``;
+const optionDefault = (option: IRuleOptionInfo): string => {
+  if (option.defaultValue !== undefined) {
+    return `\`${JSON.stringify(option.defaultValue)}\``;
+  }
+
+  return option.required ? 'required' : '';
+};
 
 const escapeCell = (text: string): string => text.replace(/\|/g, '\\|');
 
@@ -20,14 +25,17 @@ const optionCells = (option: IRuleOptionInfo, withDescription: boolean): string[
 const tableRow = (cells: string[]): string => `| ${cells.join(' | ')} |`;
 
 const optionsSection = (options: IRuleOptionInfo[]): string => {
-  if (options.length === 0) return 'This rule has no options.';
+  if (options.length === 0) {
+    return 'This rule has no options.';
+  }
   const withDescription = options.some((option) => option.description);
   const header = ['option', 'type', 'default', ...(withDescription ? ['description'] : [])];
   const rows = options.map((option) => tableRow(optionCells(option, withDescription)));
   return [tableRow(header), tableRow(header.map(() => '---')), ...rows].join('\n');
 };
 
-const listOrNothing = (items: string[]): string => (items.length > 0 ? items.map((item) => `\`${item}\``).join(', ') : NOTHING_EXTRA);
+const listOrNothing = (items: string[]): string =>
+  items.length > 0 ? items.map((item) => `\`${item}\``).join(', ') : NOTHING_EXTRA;
 
 const exampleSections = (rule: IRuleDescription): string[] => [
   ...(rule.docs.bad ? ['## Incorrect', '', codeBlock(rule.docs.bad), ''] : []),
@@ -35,7 +43,13 @@ const exampleSections = (rule: IRuleDescription): string[] => [
 ];
 
 const configExample = (rule: IRuleDescription): string =>
-  ['```ts', 'export default defineConfig({', `  rules: { '${rule.id}': '${rule.defaultSeverity === 'error' ? 'error' : 'warn'}' },`, '});', '```'].join('\n');
+  [
+    '```ts',
+    'export default defineConfig({',
+    `  rules: { '${rule.id}': '${rule.defaultSeverity === 'error' ? 'error' : 'warn'}' },`,
+    '});',
+    '```',
+  ].join('\n');
 
 export const renderRuleMarkdown = (rule: IRuleDescription): string =>
   [
@@ -45,9 +59,9 @@ export const renderRuleMarkdown = (rule: IRuleDescription): string =>
     '',
     rule.description,
     '',
-    '| plugin | category | scope | default | fixable | AI |',
-    '| --- | --- | --- | --- | --- | --- |',
-    `| ${rule.plugin} | ${rule.category} | ${rule.scope} | ${rule.defaultSeverity} | ${rule.fixable ?? 'no'} | ${rule.ai ? 'yes' : 'no'} |`,
+    '| plugin | category | scope | default | fixable |',
+    '| --- | --- | --- | --- | --- |',
+    `| ${rule.plugin} | ${rule.category} | ${rule.scope} | ${rule.defaultSeverity} | ${rule.fixable ?? 'no'} |`,
     '',
     '## Why it matters',
     '',

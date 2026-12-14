@@ -4,9 +4,9 @@
 
 Touch and click targets should be at least 24×24px or spaced well apart.
 
-| plugin | category | scope | default | fixable | AI |
-| --- | --- | --- | --- | --- | --- |
-| a11y | accessibility | page | warning | suggestion | no |
+| plugin | category | scope | default | fixable |
+| --- | --- | --- | --- | --- |
+| a11y | accessibility | page | warning | suggestion |
 
 ## Why it matters
 

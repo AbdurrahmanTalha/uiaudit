@@ -4,9 +4,9 @@
 
 Colours that are almost, but not exactly, the same should be one colour.
 
-| plugin | category | scope | default | fixable | AI |
-| --- | --- | --- | --- | --- | --- |
-| visual | physical | site | warning | suggestion | no |
+| plugin | category | scope | default | fixable |
+| --- | --- | --- | --- | --- |
+| visual | physical | site | warning | suggestion |
 
 ## Why it matters
 

@@ -4,9 +4,9 @@
 
 Each page should have one visually dominant main action, labelled as the context expects.
 
-| plugin | category | scope | default | fixable | AI |
-| --- | --- | --- | --- | --- | --- |
-| interaction | communicational | page | warning | suggestion | no |
+| plugin | category | scope | default | fixable |
+| --- | --- | --- | --- | --- |
+| interaction | communicational | page | warning | suggestion |
 
 ## Why it matters
 

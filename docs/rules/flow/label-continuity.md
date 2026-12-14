@@ -4,9 +4,9 @@
 
 The control that moves a flow forward should name the page it leads to.
 
-| plugin | category | scope | default | fixable | AI |
-| --- | --- | --- | --- | --- | --- |
-| interaction | communicational | flow | warning | suggestion | no |
+| plugin | category | scope | default | fixable |
+| --- | --- | --- | --- | --- |
+| interaction | communicational | flow | warning | suggestion |
 
 ## Why it matters
 

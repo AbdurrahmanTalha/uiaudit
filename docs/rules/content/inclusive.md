@@ -4,9 +4,9 @@
 
 Avoid gendered, ableist and other non-inclusive language.
 
-| plugin | category | scope | default | fixable | AI |
-| --- | --- | --- | --- | --- | --- |
-| content | content | text | warning | suggestion | no |
+| plugin | category | scope | default | fixable |
+| --- | --- | --- | --- | --- |
+| content | content | text | warning | suggestion |
 
 ## Why it matters
 

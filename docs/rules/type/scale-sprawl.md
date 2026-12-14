@@ -4,9 +4,9 @@
 
 Typography should use a small, deliberate set of sizes and families.
 
-| plugin | category | scope | default | fixable | AI |
-| --- | --- | --- | --- | --- | --- |
-| visual | physical | site | warning | suggestion | no |
+| plugin | category | scope | default | fixable |
+| --- | --- | --- | --- | --- |
+| visual | physical | site | warning | suggestion |
 
 ## Why it matters
 

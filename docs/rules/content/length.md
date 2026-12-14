@@ -4,9 +4,9 @@
 
 Text should stay within the word or sentence limit for its role.
 
-| plugin | category | scope | default | fixable | AI |
-| --- | --- | --- | --- | --- | --- |
-| content | content | text | warning | suggestion | no |
+| plugin | category | scope | default | fixable |
+| --- | --- | --- | --- | --- |
+| content | content | text | warning | suggestion |
 
 ## Why it matters
 

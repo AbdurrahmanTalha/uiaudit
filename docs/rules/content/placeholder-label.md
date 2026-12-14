@@ -4,9 +4,9 @@
 
 Form fields need a real label, not just placeholder text.
 
-| plugin | category | scope | default | fixable | AI |
-| --- | --- | --- | --- | --- | --- |
-| content | content | node | warning | suggestion | no |
+| plugin | category | scope | default | fixable |
+| --- | --- | --- | --- | --- |
+| content | content | node | warning | suggestion |
 
 ## Why it matters
 

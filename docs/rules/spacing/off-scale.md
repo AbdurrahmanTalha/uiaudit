@@ -4,9 +4,9 @@
 
 Padding, margins and gaps should sit on the spacing scale.
 
-| plugin | category | scope | default | fixable | AI |
-| --- | --- | --- | --- | --- | --- |
-| visual | physical | node | warning | suggestion | no |
+| plugin | category | scope | default | fixable |
+| --- | --- | --- | --- | --- |
+| visual | physical | node | warning | suggestion |
 
 ## Why it matters
 

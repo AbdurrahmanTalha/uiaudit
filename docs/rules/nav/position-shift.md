@@ -4,9 +4,9 @@
 
 The header and navigation should stay in the same place with the same links on every page.
 
-| plugin | category | scope | default | fixable | AI |
-| --- | --- | --- | --- | --- | --- |
-| interaction | communicational | site | warning | suggestion | no |
+| plugin | category | scope | default | fixable |
+| --- | --- | --- | --- | --- |
+| interaction | communicational | site | warning | suggestion |
 
 ## Why it matters
 

@@ -4,9 +4,9 @@
 
 Buttons and headings should follow the casing set by the voice rules.
 
-| plugin | category | scope | default | fixable | AI |
-| --- | --- | --- | --- | --- | --- |
-| content | content | text | warning | suggestion | no |
+| plugin | category | scope | default | fixable |
+| --- | --- | --- | --- | --- |
+| content | content | text | warning | suggestion |
 
 ## Why it matters
 

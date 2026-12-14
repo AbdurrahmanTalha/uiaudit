@@ -4,9 +4,9 @@
 
 A rule crashed while running; the rest of the run continued.
 
-| plugin | category | scope | default | fixable | AI |
-| --- | --- | --- | --- | --- | --- |
-| core | core | site | error | no | no |
+| plugin | category | scope | default | fixable |
+| --- | --- | --- | --- | --- |
+| core | core | site | error | no |
 
 ## Why it matters
 

@@ -4,9 +4,9 @@
 
 Interactive elements should change visibly when they receive keyboard focus.
 
-| plugin | category | scope | default | fixable | AI |
-| --- | --- | --- | --- | --- | --- |
-| interaction | communicational | node | error | suggestion | no |
+| plugin | category | scope | default | fixable |
+| --- | --- | --- | --- | --- |
+| interaction | communicational | node | error | suggestion |
 
 ## Why it matters
 

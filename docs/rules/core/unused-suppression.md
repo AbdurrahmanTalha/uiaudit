@@ -4,9 +4,9 @@
 
 An inline suppression no longer matches any issue.
 
-| plugin | category | scope | default | fixable | AI |
-| --- | --- | --- | --- | --- | --- |
-| core | core | site | warning | no | no |
+| plugin | category | scope | default | fixable |
+| --- | --- | --- | --- | --- |
+| core | core | site | warning | no |
 
 ## Why it matters
 

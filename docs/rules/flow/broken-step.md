@@ -4,9 +4,9 @@
 
 Every action in a flow should work and move the user forward.
 
-| plugin | category | scope | default | fixable | AI |
-| --- | --- | --- | --- | --- | --- |
-| interaction | communicational | flow | error | no | no |
+| plugin | category | scope | default | fixable |
+| --- | --- | --- | --- | --- |
+| interaction | communicational | flow | error | no |
 
 ## Why it matters
 

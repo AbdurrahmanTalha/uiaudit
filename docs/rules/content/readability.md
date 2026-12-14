@@ -4,9 +4,9 @@
 
 Text should not be harder to read than the audience's reading level.
 
-| plugin | category | scope | default | fixable | AI |
-| --- | --- | --- | --- | --- | --- |
-| content | content | page | warning | suggestion | no |
+| plugin | category | scope | default | fixable |
+| --- | --- | --- | --- | --- |
+| content | content | page | warning | suggestion |
 
 ## Why it matters
 

@@ -4,9 +4,9 @@
 
 Edges that are almost aligned should be exactly aligned.
 
-| plugin | category | scope | default | fixable | AI |
-| --- | --- | --- | --- | --- | --- |
-| visual | physical | page | warning | suggestion | no |
+| plugin | category | scope | default | fixable |
+| --- | --- | --- | --- | --- |
+| visual | physical | page | warning | suggestion |
 
 ## Why it matters
 

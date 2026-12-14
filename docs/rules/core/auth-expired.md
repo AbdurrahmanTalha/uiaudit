@@ -4,9 +4,9 @@
 
 A login session could not be resolved or verified, so logged-in pages were not audited.
 
-| plugin | category | scope | default | fixable | AI |
-| --- | --- | --- | --- | --- | --- |
-| core | core | site | error | no | no |
+| plugin | category | scope | default | fixable |
+| --- | --- | --- | --- | --- |
+| core | core | site | error | no |
 
 ## Why it matters
 

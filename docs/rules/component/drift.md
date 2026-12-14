@@ -4,9 +4,9 @@
 
 Components of the same type should share one style.
 
-| plugin | category | scope | default | fixable | AI |
-| --- | --- | --- | --- | --- | --- |
-| visual | physical | site | warning | suggestion | no |
+| plugin | category | scope | default | fixable |
+| --- | --- | --- | --- | --- |
+| visual | physical | site | warning | suggestion |
 
 ## Why it matters
 

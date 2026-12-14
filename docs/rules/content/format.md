@@ -4,9 +4,9 @@
 
 Dates, times, prices and numbers should use one format across the site.
 
-| plugin | category | scope | default | fixable | AI |
-| --- | --- | --- | --- | --- | --- |
-| content | content | site | warning | suggestion | no |
+| plugin | category | scope | default | fixable |
+| --- | --- | --- | --- | --- |
+| content | content | site | warning | suggestion |
 
 ## Why it matters
 

@@ -4,9 +4,9 @@
 
 One concept should have one name across the whole site.
 
-| plugin | category | scope | default | fixable | AI |
-| --- | --- | --- | --- | --- | --- |
-| content | content | site | error | suggestion | no |
+| plugin | category | scope | default | fixable |
+| --- | --- | --- | --- | --- |
+| content | content | site | error | suggestion |
 
 ## Why it matters
 

@@ -4,9 +4,9 @@
 
 The same action should have the same label on every page.
 
-| plugin | category | scope | default | fixable | AI |
-| --- | --- | --- | --- | --- | --- |
-| content | content | site | warning | suggestion | no |
+| plugin | category | scope | default | fixable |
+| --- | --- | --- | --- | --- |
+| content | content | site | warning | suggestion |
 
 ## Why it matters
 

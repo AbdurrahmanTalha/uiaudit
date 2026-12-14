@@ -12,7 +12,6 @@ Every check is a rule, and every rule lives in a plugin. The built-in checks use
 | Interaction (`@uiaudit/plugin-interaction`) | missing focus styles, inconsistent hover, cursor affordance, nav position shifts, competing primary actions, broken flow steps, flow label continuity |
 | Accessibility (`@uiaudit/plugin-a11y`) | axe-core rules (contrast, names, alt text, labels) plus a 24px target-size check |
 | Content (`@uiaudit/plugin-content`) | one concept with several names, glossary terms, undefined abbreviations, vague links, label drift, length, readability, casing, formats, inclusive language, missing information |
-| AI (`@uiaudit/plugin-ai`, opt-in) | LLM content review, flow walkthrough, concept review and Nielsen heuristics, grounded in the page and checked by 2-of-3 agreement |
 
 ## Quick start
 
@@ -24,12 +23,12 @@ pnpm build
 pnpm uiaudit examples/booking/*.html
 ```
 
-With no config file, uiaudit runs every deterministic `recommended` preset, infers design tokens from the pages and leaves AI off. Rules that need a context file or flows are skipped, with a one-line notice.
+With no config file, uiaudit runs every `recommended` preset and infers design tokens from the pages. Rules that need a context file or flows are skipped, with a one-line notice.
 
 Output from the bundled example (`examples/booking`: three ClinicBook booking pages with seeded defects):
 
 ```
-notice: No config file found: running recommended presets with inferred tokens, no AI.
+notice: No config file found: running recommended presets with inferred tokens.
 examples/booking/confirm.html (desktop)
   error    button "Click here to confirm your booking now" shows no visible change when focused  state/missing-focus
            Add a :focus-visible style, for example outline: 2px solid currentColor; outline-offset: 2px. · body > main > p:nth-of-type(2) > button
@@ -87,7 +86,7 @@ uiaudit new plugin <name> | new rule <id>                # scaffolding
 uiaudit mcp                           # start the MCP server
 ```
 
-Common flags: `--format stylish|json|sarif|markdown|html|csv|github|junit`, `--max-warnings <n>`, `--quiet`, `--ai` / `--no-ai`, `--ai-explain`, `--viewports mobile,desktop`, `--baseline <file>`, `--context <file>`, `--profile <name>`.
+Common flags: `--format stylish|json|sarif|markdown|html|csv|github|junit`, `--max-warnings <n>`, `--quiet`, `--viewports mobile,desktop`, `--baseline <file>`, `--context <file>`, `--profile <name>`.
 
 Exit codes: `0` no errors and warnings within `--max-warnings`; `1` errors found, or too many warnings; `2` config error or run failure.
 
@@ -194,10 +193,10 @@ Rules can also use shared **analyzers** (`tokens`, `component-clusters`, `site-i
 | `packages/core` | engine, config, session, suppressions, baselines, fixes, contract types |
 | `packages/capture` | Playwright capture, static server, crawl and sitemap sources, auth |
 | `packages/cli` | the `uiaudit` command and `lintTargets` API |
-| `packages/testing` | `RuleTester` and `mockLlm` |
+| `packages/testing` | `RuleTester` |
 | `packages/mcp`, `packages/playwright`, `packages/action` | integrations |
 | `packages/formatters` | stylish, json, sarif, markdown, html, csv, github, junit |
-| `plugins/*` | visual, interaction, a11y, content, ai |
+| `plugins/*` | visual, interaction, a11y, content |
 | `tools/bench` | seeded-defect benchmark |
 | `docs` | product plan, build conventions, generated rule docs |
 | `examples/booking` | three-page example with seeded defects |
@@ -212,7 +211,7 @@ pnpm bench         # run the seeded-defect benchmark
 
 ## Rules
 
-40 rules across 6 plugins. Each links to a page generated from the rule's metadata (`pnpm docs`); `uiaudit explain <rule>` prints the same in the terminal. The `ai/*` rules run only when the AI plugin is configured.
+36 rules across 5 plugins. Each links to a page generated from the rule's metadata (`pnpm docs`); `uiaudit explain <rule>` prints the same in the terminal.
 
 ### a11y
 
@@ -237,15 +236,6 @@ pnpm bench         # run the seeded-defect benchmark
 | [`page/primary-action`](docs/rules/page/primary-action.md) | page | warning | Each page should have one visually dominant main action, labelled as the context expects. |
 | [`state/inconsistent-hover`](docs/rules/state/inconsistent-hover.md) | site | warning | Elements that look the same should react to hover the same way. |
 | [`state/missing-focus`](docs/rules/state/missing-focus.md) | node | error | Interactive elements should change visibly when they receive keyboard focus. |
-
-### ai
-
-| rule | scope | default | description |
-| --- | --- | --- | --- |
-| [`ai/concept-review`](docs/rules/ai/concept-review.md) | page | warning | Icon meaning and terminology checked against domain conventions, with user stories inferred from the page. |
-| [`ai/content-review`](docs/rules/ai/content-review.md) | page | warning | LLM review of every text unit for usefulness, clarity, labelling, concision and consistency, with guarded rewrites. |
-| [`ai/flow-walkthrough`](docs/rules/ai/flow-walkthrough.md) | flow | warning | Step-by-step cognitive walkthrough of each flow against its goal and audience. |
-| [`ai/heuristics`](docs/rules/ai/heuristics.md) | page | warning | Critique of each page against chosen usability heuristics, Nielsen's ten by default. |
 
 ### visual
 
@@ -288,7 +278,7 @@ pnpm bench         # run the seeded-defect benchmark
 
 `tools/bench/` generates small three-page clinic websites (home, services, contact) from a seed, with four brand themes. It then injects known faults: physical (button drift, a 13px gap, uneven sibling gaps, near-duplicate colours, near-alignment), communicational (no focus style, reordered nav, no pointer cursor, dead hover, competing primary buttons), content (one concept with three names, vague links, long button text, placeholder-only labels, undefined abbreviations, non-inclusive wording) and accessibility (missing alt, low contrast, empty buttons). Every fault carries a ground-truth label: the page and the rule IDs that count as finding it. Every fifth site is left clean.
 
-Each site is linted with the zero-config defaults (AI off). An issue that matches no label counts as a false positive. A label counts as found when at least one matching issue is reported.
+Each site is linted with the zero-config defaults. An issue that matches no label counts as a false positive. A label counts as found when at least one matching issue is reported.
 
 Latest run (`pnpm bench`, seed 20261201, 60 sites, 12 of them clean, 180 pages, 140s):
 
@@ -308,7 +298,7 @@ Latest run (`pnpm bench`, seed 20261201, 60 sites, 12 of them clean, 180 pages, 
 
 The two misses are `dead-hover` faults that landed on a page whose only primary button was also restyled by `button-drift`. The button no longer matches the other primary buttons, so drift is reported and the hover comparison has nothing to compare it with. Full per-fault and per-rule tables are in `tools/bench/results/latest.md`.
 
-These numbers measure seeded, synthetic defects on clean, simple pages. They show the rules find what they are designed to find without false alarms on a tidy base. They do not predict precision on messy real-world sites. AI rules are not part of the benchmark.
+These numbers measure seeded, synthetic defects on clean, simple pages. They show the rules find what they are designed to find without false alarms on a tidy base. They do not predict precision on messy real-world sites.
 
 ## Licence
 
