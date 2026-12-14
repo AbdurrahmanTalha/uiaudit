@@ -1,13 +1,12 @@
 import type { z } from 'zod';
-import type { TFlowDef, TProductContext } from './context.types.js';
-import type { IIssue, IIssueInput } from './issue.types.js';
-import type { ILlmService } from './llm.types.js';
-import type { IUINode, TCategory, TSeverity, TSeverityLevel } from './node.types.js';
-import type { IAuditSession } from './session.types.js';
-import type { IFlowRun, IPageSnapshot, ITextUnit } from './snapshot.types.js';
+import type { TFlowDef, TProductContext } from './context.types';
+import type { IIssue, IIssueInput } from './issue.types';
+import type { IUINode, TCategory, TSeverity, TSeverityLevel } from './node.types';
+import type { IAuditSession } from './session.types';
+import type { IFlowRun, IPageSnapshot, ITextUnit } from './snapshot.types';
 
 export type TRuleScope = 'node' | 'text' | 'page' | 'flow' | 'site';
-export type TRuleRequirement = 'context' | 'flows' | 'states' | 'llm';
+export type TRuleRequirement = 'context' | 'flows' | 'states';
 export type TRuleFixable = 'suggestion' | 'html';
 export type TVisitorFn<T> = (x: T) => void | Promise<void>;
 export type TRuleSetting = TSeverityLevel | [TSeverityLevel, Record<string, unknown>?];
@@ -29,7 +28,6 @@ export interface IRuleMeta<O = Record<string, unknown>> {
   uses?: string[];
   requires?: TRuleRequirement[];
   fixable?: TRuleFixable;
-  ai?: boolean;
   docs: IRuleDocs;
 }
 
@@ -39,7 +37,6 @@ export interface IRuleContext<O = Record<string, unknown>> {
   session: IAuditSession;
   context: TProductContext | null;
   analysis<T>(id: string): T;
-  llm?: ILlmService;
   severity: TSeverity;
   report(issue: IIssueInput): void;
   currentPage(): IPageSnapshot | null;
@@ -67,7 +64,6 @@ export interface IRuleDefinition<O = Record<string, unknown>> {
 
 export interface IAnalyzerContext {
   context: TProductContext | null;
-  llm?: ILlmService;
   settings: Record<string, unknown>;
 }
 
@@ -175,6 +171,5 @@ export interface IPluginDefinition {
   sources?: ISourceDefinition<unknown>[];
   formatters?: IFormatterDefinition[];
   presets?: Record<string, IPreset>;
-  llm?: ILlmService;
   categories?: string[];
 }

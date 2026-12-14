@@ -74,9 +74,6 @@ importers:
       '@uiaudit/plugin-a11y':
         specifier: workspace:*
         version: link:../../plugins/a11y
-      '@uiaudit/plugin-ai':
-        specifier: workspace:*
-        version: link:../../plugins/ai
       '@uiaudit/plugin-content':
         specifier: workspace:*
         version: link:../../plugins/content
@@ -113,6 +110,10 @@ importers:
       zod-to-json-schema:
         specifier: ^3.24.1
         version: 3.25.2(zod@3.25.76)
+    devDependencies:
+      '@types/picomatch':
+        specifier: ^4.0.3
+        version: 4.0.3
 
   packages/formatters:
     dependencies:
@@ -167,18 +168,6 @@ importers:
       zod:
         specifier: ^3.24.1
         version: 3.25.76
-
-  plugins/ai:
-    dependencies:
-      '@uiaudit/core':
-        specifier: workspace:*
-        version: link:../../packages/core
-      zod:
-        specifier: ^3.24.1
-        version: 3.25.76
-      zod-to-json-schema:
-        specifier: ^3.24.1
-        version: 3.25.2(zod@3.25.76)
 
   plugins/content:
     dependencies:
@@ -1107,6 +1096,9 @@ packages:
 
   '@types/node@22.20.7':
     resolution: {integrity: sha512-F/Mcc4pD3YwXQCG50hb8BjB5RmrOere6hge7n2XHf0V8tpkZOVEjwYv9Ql7n0MpMn8Bv7+q12P9w6UHsBm0Sfw==}
+
+  '@types/picomatch@4.0.3':
+    resolution: {integrity: sha512-iG0T6+nYJ9FAPmx9SsUlnwcq1ZVRuCXcVEvWnntoPlrOpwtSTKNDC9uVAxTsC3PUvJ+99n4RpAcNgBbHX3JSnQ==}
 
   '@types/pluralize@0.0.29':
     resolution: {integrity: sha512-BYOID+l2Aco2nBik+iYS4SZX0Lf20KPILP5RGmM1IgzdwNdTs0eebiFriOPcej1sX9mLnSoiNte5zcFxssgpGA==}
@@ -2832,6 +2824,8 @@ snapshots:
   '@types/node@22.20.7':
     dependencies:
       undici-types: 6.21.0
+
+  '@types/picomatch@4.0.3': {}
 
   '@types/pluralize@0.0.29': {}
 

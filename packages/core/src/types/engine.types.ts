@@ -1,7 +1,7 @@
-import type { IAuthConfig, IUiauditConfig } from './config.types.js';
-import type { TProductContext } from './context.types.js';
-import type { IExtractorDefinition, ILintResult, ITarget } from './plugin.types.js';
-import type { IFlowRun, IPageSnapshot, IViewport } from './snapshot.types.js';
+import type { IAuthConfig, IUiauditConfig } from './config.types';
+import type { TProductContext } from './context.types';
+import type { IExtractorDefinition, ILintResult, ITarget } from './plugin.types';
+import type { IFlowRun, IPageSnapshot, IViewport } from './snapshot.types';
 
 export type TExitCode = 0 | 1 | 2;
 export type TCaptureErrorCode = 'auth-expired' | 'capture-failed' | 'navigation-failed';
@@ -54,7 +54,6 @@ export interface ILintOptions {
   snapshots?: IPreCapturedSnapshots;
   onlyRules?: string[];
   onlyPlugins?: string[];
-  ai?: boolean;
   baselinePath?: string | false;
   outDir?: string;
   log?: (msg: string) => void;

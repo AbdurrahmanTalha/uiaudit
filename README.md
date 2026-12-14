@@ -18,7 +18,6 @@ A linter for rendered interfaces (HTML files and live sites). It checks visual c
 | `plugins/interaction` | Behaviour: focus and hover states, cursors, navigation, primary actions and user flows.                                             |
 | `plugins/a11y`        | Accessibility checks from axe-core (contrast, labels, alt text, target size).                                                       |
 | `plugins/content`     | What the text says: naming consistency, glossary, readability, length, link labels and formats.                                     |
-| `plugins/ai`          | Optional LLM-based reviews of content, flows and heuristics. Off unless you enable it.                                              |
 | `tools/bench`         | Dev only: generates pages with known defects and measures the linter's precision and recall.                                        |
 
 ## Development
