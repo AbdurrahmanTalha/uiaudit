@@ -1,0 +1,24 @@
+engine biome(1.0)
+language js(typescript)
+
+or {
+  `function $name($...) { $... }` as $helper,
+  `function $name($...): $returnType { $... }` as $helper,
+  `async function $name($...) { $... }` as $helper,
+  `async function $name($...): $returnType { $... }` as $helper,
+  `const $name = ($...) => $body` as $helper,
+  `const $name = ($...): $returnType => $body` as $helper,
+  `const $name = async ($...) => $body` as $helper,
+  `const $name = async ($...): $returnType => $body` as $helper,
+  `const $name = function ($...) { $... }` as $helper,
+  `const $name = async function ($...) { $... }` as $helper,
+  `$key: function ($...) { $... }` as $helper,
+  `$key: async function ($...) { $... }` as $helper,
+  `$key: ($...) => $body` as $helper,
+  `$key: async ($...) => $body` as $helper,
+  `$key($...) { $... }` as $helper,
+  `async $key($...) { $... }` as $helper
+} where {
+  or { $filename <: r".*\.constants\.ts$", $filename <: r".*\.enums\.ts$", $filename <: r".*\.types\.ts$" },
+  register_diagnostic(span=$helper, message="Helper functions are not allowed in types, enums or constants files.")
+}

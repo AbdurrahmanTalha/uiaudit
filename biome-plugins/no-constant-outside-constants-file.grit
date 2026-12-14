@@ -1,0 +1,17 @@
+engine biome(1.0)
+language js(typescript)
+
+or {
+  `const $name = $value` as $constant where { $name <: r"^[A-Z][A-Z0-9_]*$" },
+  `const $name: $type = $value` as $constant where { $name <: r"^[A-Z][A-Z0-9_]*$" },
+  `export const $name = { $... }` as $constant,
+  `export const $name: $type = { $... }` as $constant,
+  `export const $name = [$...]` as $constant,
+  `export const $name: $type = [$...]` as $constant
+} where {
+  not $filename <: r".*\.constants\.ts$",
+  not $filename <: r".*/test/.*",
+  not $filename <: r".*\.test\.ts$",
+  not $filename <: r".*\.config\.ts$",
+  register_diagnostic(span=$constant, message="Constants must be declared only in .constants.ts files.")
+}

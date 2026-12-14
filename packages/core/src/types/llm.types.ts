@@ -20,6 +20,9 @@ export interface ILlmStructuredResult<T> {
 export interface ILlmService {
   provider: string;
   model: string;
-  structured<S extends z.ZodTypeAny>(schema: S, opts: ILlmStructuredOptions<z.infer<S>>): Promise<ILlmStructuredResult<z.infer<S>>>;
+  structured<S extends z.ZodTypeAny>(
+    schema: S,
+    opts: ILlmStructuredOptions<z.infer<S>>,
+  ): Promise<ILlmStructuredResult<z.infer<S>>>;
   complete(prompt: string, opts?: { cacheKey?: string }): Promise<string>;
 }

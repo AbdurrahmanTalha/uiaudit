@@ -1,0 +1,9 @@
+engine biome(1.0)
+language js(typescript)
+
+TsEnumDeclaration() as $enum where {
+  not $filename <: r".*\.enums\.ts$",
+  not $filename <: r".*/test/.*",
+  not $filename <: r".*\.test\.ts$",
+  register_diagnostic(span=$enum, message="Enums must be declared only in .enums.ts files.")
+}

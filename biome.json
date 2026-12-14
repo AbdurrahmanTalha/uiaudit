@@ -18,6 +18,13 @@
       "!**/*.md"
     ]
   },
+  "plugins": [
+    "./biome-plugins/no-type-outside-types-file.grit",
+    "./biome-plugins/no-enum-outside-enums-file.grit",
+    "./biome-plugins/no-constant-outside-constants-file.grit",
+    "./biome-plugins/no-helper-in-declaration-files.grit",
+    "./biome-plugins/no-inline-object-type-assertion.grit"
+  ],
   "formatter": {
     "enabled": true,
     "indentStyle": "space",
@@ -36,6 +43,20 @@
     "enabled": true,
     "rules": {
       "preset": "recommended",
+      "complexity": {
+        "noUselessUndefinedInitialization": "error"
+      },
+      "correctness": {
+        "noInnerDeclarations": "error",
+        "noUndeclaredVariables": "error",
+        "noUnusedFunctionParameters": "error",
+        "noUnusedImports": "error",
+        "noUnusedPrivateClassMembers": "error",
+        "noUnusedVariables": "error"
+      },
+      "nursery": {
+        "noImpliedEval": "error"
+      },
       "style": {
         "useNamingConvention": {
           "level": "error",
@@ -55,11 +76,34 @@
                 },
                 "match": "T([A-Z].*)",
                 "formats": ["PascalCase"]
+              },
+              {
+                "selector": {
+                  "kind": "enum"
+                },
+                "match": "E([A-Z].*)",
+                "formats": ["PascalCase"]
               }
             ]
           }
-        }
+        },
+        "noNamespace": "error",
+        "noNestedTernary": "error",
+        "useArrayLiterals": "error",
+        "useBlockStatements": "error",
+        "useConsistentArrowReturn": "error",
+        "useThrowOnlyError": "error"
+      },
+      "suspicious": {
+        "noDeprecatedImports": "error",
+        "noEmptyBlockStatements": "error",
+        "noExplicitAny": "error",
+        "noSkippedTests": "error"
       }
+    },
+    "domains": {
+      "project": "recommended",
+      "test": "recommended"
     }
   },
   "assist": {
