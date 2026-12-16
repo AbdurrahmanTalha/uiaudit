@@ -18,6 +18,7 @@ const caseViewports = <O>(tester: IRuleTesterOptions, testCase: IRuleTesterCase<
 export const runRuleCase = async <O>({ rule, testCase, tester }: ICaseRunInput<O>): Promise<IIssue[]> => {
   const plugins = tester.plugins ?? [];
   const context = caseContext(tester, testCase);
+
   const rendered = await renderFixture({
     pages: casePages(testCase),
     css: caseCss(tester, testCase),
@@ -28,6 +29,7 @@ export const runRuleCase = async <O>({ rule, testCase, tester }: ICaseRunInput<O
     states: needsStates(rule, tester),
     a11y: needsA11y(rule, tester),
   });
+
   const run = await lint({
     cwd: rendered.location.directory,
     config: {
@@ -39,5 +41,6 @@ export const runRuleCase = async <O>({ rule, testCase, tester }: ICaseRunInput<O
     onlyRules: [rule.meta.id],
     baselinePath: false,
   });
+
   return run.result.issues;
 };

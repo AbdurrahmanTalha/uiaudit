@@ -13,6 +13,7 @@ const startHarness = async (): Promise<IFixtureHarness> => {
   const root = await mkdtemp(join(tmpdir(), FIXTURE_TEMP_PREFIX));
   const [browser, server] = await Promise.all([chromium.launch({ headless: true }), startStaticServer(root)]);
   let caseCounter = 0;
+
   return {
     browser,
     server,
@@ -23,16 +24,21 @@ const startHarness = async (): Promise<IFixtureHarness> => {
 
 export const acquireHarness = (): Promise<IFixtureHarness> => {
   activeHarness ??= startHarness();
+
   return activeHarness;
 };
 
 export const closeTestHarness = async (): Promise<void> => {
   const closing = activeHarness;
+
   activeHarness = null;
+
   if (!closing) {
     return;
   }
+
   const harness = await closing;
+
   await Promise.allSettled([harness.browser.close(), harness.server.close()]);
   await rm(harness.root, { recursive: true, force: true });
 };
@@ -43,6 +49,7 @@ export const retainHarness = (): void => {
 
 export const releaseHarness = async (): Promise<void> => {
   retainCount = Math.max(0, retainCount - 1);
+
   if (retainCount === 0) {
     await closeTestHarness();
   }

@@ -11,6 +11,8 @@ export const openViewportContext = (browser: Browser, viewport: IViewport): Prom
 
 export const openFixturePage = async (context: BrowserContext, url: string): Promise<Page> => {
   const page = await context.newPage();
+
   await page.goto(url, { waitUntil: 'load', timeout: FIXTURE_NAVIGATION_TIMEOUT_MS });
+
   return page;
 };

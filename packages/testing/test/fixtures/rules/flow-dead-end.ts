@@ -16,15 +16,19 @@ export const flowDeadEnd = defineRule({
   create: (ctx) => ({
     flow(flow) {
       const step = failedStep(flow);
+
       if (step) {
         ctx.report({
           message: `Flow '${flow.name}' stops at '${step.pageId}': ${step.error}`,
           flow: flow.name,
           pageIds: [step.pageId],
         });
+
         return;
       }
+
       const reached = flow.steps.map((entry) => entry.snapshot.title).join(' > ');
+
       if (flow.steps.length < 2) {
         ctx.report({ message: `Flow '${flow.name}' only reached ${reached}`, flow: flow.name });
       }

@@ -12,9 +12,11 @@ const injectStyle = (html: string, css: string | undefined): string => {
   if (!css) {
     return html;
   }
+
   if (HEAD_CLOSE_PATTERN.test(html)) {
     return html.replace(HEAD_CLOSE_PATTERN, `${styleTag(css)}</head>`);
   }
+
   return `${styleTag(css)}${html}`;
 };
 
@@ -33,11 +35,14 @@ export const writeFixturePages = async (
 ): Promise<IFixtureLocation> => {
   const caseDirectory = harness.nextCaseDirectory();
   const directory = join(harness.root, caseDirectory);
+
   await mkdir(directory, { recursive: true });
+
   await Promise.all(
     Object.entries(pages).map(([pageId, html]) =>
       writeFile(join(directory, fixtureFileName(pageId)), toFixtureDocument(pageId, html, css)),
     ),
   );
+
   return { directory, baseUrl: `${harness.server.url}/${caseDirectory}` };
 };

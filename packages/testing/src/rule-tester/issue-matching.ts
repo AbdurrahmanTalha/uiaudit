@@ -30,6 +30,7 @@ const mismatchesFor = (expected: IExpectedIssue, issue: IIssue, index: number): 
 export const findIssueMismatches = (expected: IExpectedIssue[], actual: IIssue[], ruleId: string): IIssueMismatch[] =>
   expected.flatMap((entry, index) => {
     const issue = actual[index];
+
     return issue ? mismatchesFor(withDefaultRuleId(entry, ruleId), issue, index) : [];
   });
 

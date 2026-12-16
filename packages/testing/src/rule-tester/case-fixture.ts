@@ -18,7 +18,9 @@ export const caseContext = (tester: IRuleTesterOptions, testCase: IRuleTesterCas
   if (!hasContextInput(tester, testCase)) {
     return null;
   }
+
   const context = productContextSchema.parse(mergedContextInput(tester, testCase));
+
   return { ...context, flows: [...context.flows, ...caseFlows(testCase)] };
 };
 
@@ -27,12 +29,15 @@ export const flowsToRun = (context: TProductContext | null, testCase: IRuleTeste
 
 export const casePages = (testCase: IRuleTesterCase<unknown>): TFixturePages => {
   const pages: TFixturePages = { ...(testCase.pages ?? {}) };
+
   if (testCase.html !== undefined) {
     pages[DEFAULT_PAGE_ID] = testCase.html;
   }
+
   if (Object.keys(pages).length === 0) {
     throw new Error('A RuleTester case needs `html` or `pages`');
   }
+
   return pages;
 };
 

@@ -30,6 +30,7 @@ export const tooManyLinks = defineRule({
   create: (ctx) => ({
     page(page) {
       const count = ctx.analysis<TLinkCounts>(LINK_COUNTS_ANALYZER_ID)[page.pageId] ?? 0;
+
       if (count > 2) {
         ctx.report({ message: `${count} links on '${page.pageId}'` });
       }

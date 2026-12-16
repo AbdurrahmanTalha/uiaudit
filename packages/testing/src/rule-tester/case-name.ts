@@ -10,6 +10,7 @@ const describeFixture = (testCase: IRuleTesterCase<unknown>): string => {
   if (testCase.html !== undefined) {
     return collapseWhitespace(testCase.html);
   }
+
   return `pages: ${Object.keys(testCase.pages ?? {}).join(', ')}`;
 };
 
