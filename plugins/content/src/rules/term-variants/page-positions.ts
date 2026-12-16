@@ -7,11 +7,21 @@ const push = (map: Map<string, ITextPosition[]>, pageId: string, position: IText
 export const pagePositions = (cluster: IConceptCluster, index: ISiteIndex): IPagePositions => {
   const canonical = cluster.canonical ?? '';
   const positions: IPagePositions = { fullTerm: new Map(), definitions: new Map() };
-  for (const occurrence of cluster.variants[canonical] ?? []) push(positions.fullTerm, occurrence.pageId, occurrence);
-  for (const definition of index.definitions) {
-    if (definition.phraseNorm === canonical) push(positions.fullTerm, definition.pageId, definition);
-    if (cluster.variants[definition.abbreviationNorm]) push(positions.definitions, definitionKey(definition.pageId, definition.abbreviationNorm), definition);
+
+  for (const occurrence of cluster.variants[canonical] ?? []) {
+    push(positions.fullTerm, occurrence.pageId, occurrence);
   }
+
+  for (const definition of index.definitions) {
+    if (definition.phraseNorm === canonical) {
+      push(positions.fullTerm, definition.pageId, definition);
+    }
+
+    if (cluster.variants[definition.abbreviationNorm]) {
+      push(positions.definitions, definitionKey(definition.pageId, definition.abbreviationNorm), definition);
+    }
+  }
+
   return positions;
 };
 

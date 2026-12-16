@@ -6,18 +6,30 @@ import { normalizeSpacing } from './text';
 const singularCache = new Map<string, string>();
 
 const computeSingular = (word: string): string => {
-  if (word.length <= 3 || !/[a-z]s$/i.test(word)) return word;
+  if (word.length <= 3 || !/[a-z]s$/i.test(word)) {
+    return word;
+  }
+
   const tagged = nlp(word);
+
   tagged.tag('Noun');
+
   const singular = tagged.nouns().toSingular().text().toLowerCase();
+
   return singular || word;
 };
 
 export const singularize = (word: string): string => {
   const cached = singularCache.get(word);
-  if (cached !== undefined) return cached;
+
+  if (cached !== undefined) {
+    return cached;
+  }
+
   const singular = computeSingular(word);
+
   singularCache.set(word, singular);
+
   return singular;
 };
 
@@ -26,6 +38,7 @@ export const normalizeAbbreviation = (text: string): string => text.replace(/s$/
 export const normalizePhrase = (text: string): string => {
   const words = normalizeSpacing(text.toLowerCase()).replace(POSSESSIVE_SUFFIX_PATTERN, '').split(' ');
   const last = words.pop() ?? '';
+
   return [...words, singularize(last)].join(' ').trim();
 };
 

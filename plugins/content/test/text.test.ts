@@ -1,4 +1,3 @@
-import { RuleTester } from '@uiaudit/testing';
 import contentPlugin, {
   casing,
   casingOptionsSchema,
@@ -9,15 +8,24 @@ import contentPlugin, {
   readability,
   readabilityOptionsSchema,
 } from '@uiaudit/plugin-content';
-import { COMPLEX_PARAGRAPH, SENTENCE_CASE_CONTEXT, SIMPLE_PARAGRAPH, fixturePage } from './fixtures/index';
+import { RuleTester } from '@uiaudit/testing';
+import { COMPLEX_PARAGRAPH, fixturePage, SENTENCE_CASE_CONTEXT, SIMPLE_PARAGRAPH } from './fixtures/index';
 
 const tester = new RuleTester({ plugins: [contentPlugin] });
 
 tester.run(readability, {
   valid: [
     { name: 'plain text', html: `<p>${SIMPLE_PARAGRAPH}</p>`, context: { audience: { readingLevel: 7 } } },
-    { name: 'hard text with a high target', html: `<p>${COMPLEX_PARAGRAPH}</p>`, options: readabilityOptionsSchema.parse({ target: 40 }) },
-    { name: 'non-English locale is skipped', html: `<p>${COMPLEX_PARAGRAPH}</p>`, context: { audience: { locale: 'de-DE' } } },
+    {
+      name: 'hard text with a high target',
+      html: `<p>${COMPLEX_PARAGRAPH}</p>`,
+      options: readabilityOptionsSchema.parse({ target: 40 }),
+    },
+    {
+      name: 'non-English locale is skipped',
+      html: `<p>${COMPLEX_PARAGRAPH}</p>`,
+      context: { audience: { locale: 'de-DE' } },
+    },
   ],
   invalid: [
     {
@@ -38,10 +46,18 @@ tester.run(readability, {
 tester.run(length, {
   valid: [
     { name: 'short button', html: '<button>Continue</button>' },
-    { name: 'custom limit', html: '<button>Click here to continue to the next step</button>', options: { limits: { button: { words: 10 } } } },
+    {
+      name: 'custom limit',
+      html: '<button>Click here to continue to the next step</button>',
+      options: { limits: { button: { words: 10 } } },
+    },
   ],
   invalid: [
-    { name: 'long button', html: '<button>Click here to continue to the next step</button>', issues: [{ messageIncludes: 'This button has 8 words (limit 4)' }] },
+    {
+      name: 'long button',
+      html: '<button>Click here to continue to the next step</button>',
+      issues: [{ messageIncludes: 'This button has 8 words (limit 4)' }],
+    },
     {
       name: 'shorthand word limit per role',
       html: '<button>Confirm your booking</button>',
@@ -58,7 +74,11 @@ tester.run(length, {
 
 tester.run(casing, {
   valid: [
-    { name: 'sentence case button', html: fixturePage('Home', '<button>Book an appointment</button>'), context: SENTENCE_CASE_CONTEXT },
+    {
+      name: 'sentence case button',
+      html: fixturePage('Home', '<button>Book an appointment</button>'),
+      context: SENTENCE_CASE_CONTEXT,
+    },
     {
       name: 'product names and acronyms keep their case',
       html: fixturePage('Home', '<h1>Welcome to ClinicBook and the NHS</h1>'),
@@ -86,7 +106,11 @@ tester.run(casing, {
 tester.run(inclusive, {
   valid: [
     { name: 'neutral wording', html: '<p>Ask the chair to sign the form.</p>' },
-    { name: 'ignored word', html: '<p>Ask the chairman to sign the form.</p>', options: inclusiveOptionsSchema.parse({ ignore: ['chairman'] }) },
+    {
+      name: 'ignored word',
+      html: '<p>Ask the chairman to sign the form.</p>',
+      options: inclusiveOptionsSchema.parse({ ignore: ['chairman'] }),
+    },
   ],
   invalid: [
     {

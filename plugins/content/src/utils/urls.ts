@@ -9,6 +9,7 @@ export const urlKey = (url: string): string => {
   try {
     const parsed = new URL(url);
     const path = parsed.pathname.replace(INDEX_FILE_PATTERN, '/').replace(/\/+$/, '');
+
     return `${parsed.protocol}//${parsed.host.toLowerCase()}${path || ''}`;
   } catch {
     return url.replace(/[#?].*$/, '').replace(/\/+$/, '');
@@ -17,6 +18,7 @@ export const urlKey = (url: string): string => {
 
 export const fragmentOf = (url: string): string => {
   const hashIndex = url.indexOf('#');
+
   return hashIndex === -1 ? '' : url.slice(hashIndex + 1);
 };
 
@@ -24,12 +26,14 @@ export const isInPageAnchor = (url: string): boolean => fragmentOf(url).length >
 
 export const destinationKey = (url: string): string => {
   const fragment = fragmentOf(url);
+
   return fragment.length > 0 ? `${urlKey(url)}#${fragment}` : urlKey(url);
 };
 
 export const displayPath = (url: string): string => {
   try {
     const parsed = new URL(url);
+
     return parsed.pathname || '/';
   } catch {
     return url;
@@ -38,5 +42,6 @@ export const displayPath = (url: string): string => {
 
 export const displayDestination = (url: string): string => {
   const fragment = fragmentOf(url);
+
   return fragment.length > 0 ? `${displayPath(url)}#${fragment}` : displayPath(url);
 };

@@ -1,5 +1,5 @@
-import { defineRule } from '@uiaudit/core';
 import type { IPageSnapshot, ITextUnit } from '@uiaudit/core';
+import { defineRule } from '@uiaudit/core';
 import { CONTENT_CATEGORY } from '../constants/index';
 import type { IEqualityFinding, TInclusiveOptions } from '../types/index';
 import { findEqualityIssues, isPrimaryPage, quoted, rewriteFor } from '../utils/index';
@@ -9,7 +9,9 @@ const replaceAt = (text: string, finding: IEqualityFinding, replacement: string)
   text.slice(0, finding.offset) + replacement + text.slice(finding.offset + finding.actual.length);
 
 const suggestionText = (finding: IEqualityFinding): string =>
-  finding.expected.length > 0 ? `Consider ${finding.expected.map(quoted).join(', ')}.` : 'Consider a more inclusive word.';
+  finding.expected.length > 0
+    ? `Consider ${finding.expected.map(quoted).join(', ')}.`
+    : 'Consider a more inclusive word.';
 
 export const inclusive = defineRule<TInclusiveOptions>({
   meta: {
@@ -31,6 +33,7 @@ export const inclusive = defineRule<TInclusiveOptions>({
       for (const finding of await findEqualityIssues(unit.text, ctx.options.ignore, ctx.options.binary)) {
         const replacement = finding.expected[0];
         const rewrite = replacement ? rewriteFor(unit, replaceAt(unit.text, finding, replacement)) : undefined;
+
         ctx.report({
           message: `${quoted(finding.actual)} may be non-inclusive${replacement ? `; consider ${quoted(replacement)}` : ''}`,
           textIds: [unit.id],
@@ -41,10 +44,16 @@ export const inclusive = defineRule<TInclusiveOptions>({
         });
       }
     };
+
     return {
       async page(page: IPageSnapshot) {
-        if (!isPrimaryPage(ctx.session, page)) return;
-        for (const unit of page.text) await checkUnit(unit);
+        if (!isPrimaryPage(ctx.session, page)) {
+          return;
+        }
+
+        for (const unit of page.text) {
+          await checkUnit(unit);
+        }
       },
     };
   },

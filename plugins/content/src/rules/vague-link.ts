@@ -1,8 +1,17 @@
-import { defineRule } from '@uiaudit/core';
 import type { ITextUnit } from '@uiaudit/core';
+import { defineRule } from '@uiaudit/core';
 import { CONTENT_CATEGORY, LINK_ROLES, VAGUE_LINK_TEXTS } from '../constants/index';
 import type { TVagueLinkOptions } from '../types/index';
-import { comparableText, countBy, displayPath, isFollowableDestination, primaryTextUnits, quoted, unique, urlKey } from '../utils/index';
+import {
+  comparableText,
+  countBy,
+  displayPath,
+  isFollowableDestination,
+  primaryTextUnits,
+  quoted,
+  unique,
+  urlKey,
+} from '../utils/index';
 import { vagueLinkOptionsSchema } from '../validators/index';
 
 const isLink = (unit: ITextUnit): boolean => LINK_ROLES.has(unit.role) && isFollowableDestination(unit.destination);
@@ -24,6 +33,7 @@ export const vagueLink = defineRule<TVagueLinkOptions>({
   },
   create(ctx) {
     const vague = new Set([...VAGUE_LINK_TEXTS, ...ctx.options.phrases.map(comparableText)]);
+
     const reportVague = (unit: ITextUnit): void => {
       ctx.report({
         message: `${quoted(unit.text)} does not say where the link goes`,
@@ -32,9 +42,14 @@ export const vagueLink = defineRule<TVagueLinkOptions>({
         data: { text: unit.text, destination: unit.destination ?? null },
       });
     };
+
     const reportAmbiguous = (text: string, links: ITextUnit[]): void => {
       const destinations = unique(links.map((unit) => urlKey(unit.destination ?? '')));
-      if (destinations.length < 2) return;
+
+      if (destinations.length < 2) {
+        return;
+      }
+
       ctx.report({
         message: `${quoted(links[0]?.text ?? text)} links to ${destinations.length} different places`,
         textIds: links.map((unit) => unit.id),
@@ -43,14 +58,23 @@ export const vagueLink = defineRule<TVagueLinkOptions>({
         data: { text, destinations: destinations.map(displayPath) },
       });
     };
+
     return {
       siteEnd() {
         const links = primaryTextUnits(ctx.session).filter(isLink);
         const vagueLinks = links.filter((unit) => vague.has(comparableText(unit.text)));
+
         vagueLinks.forEach(reportVague);
-        if (!ctx.options.checkDestinations) return;
+
+        if (!ctx.options.checkDestinations) {
+          return;
+        }
+
         const specific = links.filter((unit) => !vague.has(comparableText(unit.text)));
-        for (const [text, group] of countBy(specific, (unit) => comparableText(unit.text))) reportAmbiguous(text, group);
+
+        for (const [text, group] of countBy(specific, (unit) => comparableText(unit.text))) {
+          reportAmbiguous(text, group);
+        }
       },
     };
   },

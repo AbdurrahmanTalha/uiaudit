@@ -29,20 +29,39 @@ export const format = defineRule<TFormatOptions>({
       const formats = [...countBy(matches, (match) => match.format).entries()].sort(byCount);
       const preferred = ctx.options.preferred[kind] ?? (formats.length > 1 ? formats[0]?.[0] : undefined);
       const offending = matches.filter((match) => preferred !== undefined && match.format !== preferred);
-      if (offending.length === 0) return;
+
+      if (offending.length === 0) {
+        return;
+      }
+
       ctx.report({
         message: `${FORMAT_KIND_LABELS[kind]} use ${plural(formats.length, 'format')}: ${formats.map(formatSummary).join(', ')}`,
         textIds: unique(offending.map((match) => match.unitId)),
         pageIds: unique(offending.map((match) => match.pageId)),
         key: kind,
         fix: { kind: 'suggestion', text: `Use the ${preferred} format for every ${kind}.` },
-        data: { kind, preferred, formats: formats.map(([name, group]) => ({ format: name, count: group.length, example: group[0]?.text ?? '' })) },
+        data: {
+          kind,
+          preferred,
+          formats: formats.map(([name, group]) => ({
+            format: name,
+            count: group.length,
+            example: group[0]?.text ?? '',
+          })),
+        },
       });
     };
+
     return {
       siteEnd() {
         const matches = primaryTextUnits(ctx.session).flatMap(findFormatMatches);
-        for (const kind of FORMAT_KINDS) checkKind(kind, matches.filter((match) => match.kind === kind));
+
+        for (const kind of FORMAT_KINDS) {
+          checkKind(
+            kind,
+            matches.filter((match) => match.kind === kind),
+          );
+        }
       },
     };
   },

@@ -1,4 +1,18 @@
-export const STOP_WORDS: ReadonlySet<string> = new Set(['of', 'the', 'and', 'for', 'to', 'a', 'an', '&', 'in', 'on', 'at', 'by', 'with']);
+export const STOP_WORDS: ReadonlySet<string> = new Set([
+  'of',
+  'the',
+  'and',
+  'for',
+  'to',
+  'a',
+  'an',
+  '&',
+  'in',
+  'on',
+  'at',
+  'by',
+  'with',
+]);
 
 export const ABBREVIATION_PATTERN = /\b([A-Z]{2,6})(s?)\b/g;
 
@@ -19,20 +33,78 @@ export const EDGE_PUNCTUATION_PATTERN = /^[^\p{L}\p{N}]+|[^\p{L}\p{N}]+$/gu;
 export const POSSESSIVE_SUFFIX_PATTERN = /['’]s$/i;
 
 export const EXCLUDED_NOUN_TAGS: readonly string[] = [
-  'Pronoun', 'Possessive', 'Acronym', 'Value', 'Url', 'Email', 'PhoneNumber', 'HashTag', 'AtMention', 'Determiner',
+  'Pronoun',
+  'Possessive',
+  'Acronym',
+  'Value',
+  'Url',
+  'Email',
+  'PhoneNumber',
+  'HashTag',
+  'AtMention',
+  'Determiner',
 ];
 
 export const ACTION_VERBS: ReadonlySet<string> = new Set([
-  'view', 'see', 'open', 'read', 'check', 'add', 'edit', 'create', 'manage', 'go', 'get', 'show', 'download',
-  'upload', 'delete', 'remove', 'update', 'start', 'find', 'browse', 'explore', 'select', 'choose', 'submit',
-  'save', 'cancel', 'close', 'print', 'share', 'search', 'visit', 'contact', 'review', 'change',
+  'view',
+  'see',
+  'open',
+  'read',
+  'check',
+  'add',
+  'edit',
+  'create',
+  'manage',
+  'go',
+  'get',
+  'show',
+  'download',
+  'upload',
+  'delete',
+  'remove',
+  'update',
+  'start',
+  'find',
+  'browse',
+  'explore',
+  'select',
+  'choose',
+  'submit',
+  'save',
+  'cancel',
+  'close',
+  'print',
+  'share',
+  'search',
+  'visit',
+  'contact',
+  'review',
+  'change',
 ]);
 
 export const ACTIONABLE_ROLES: ReadonlySet<string> = new Set(['button', 'link', 'nav']);
 
 export const GENERIC_TERMS: ReadonlySet<string> = new Set([
-  'home', 'menu', 'page', 'link', 'here', 'more', 'site', 'info', 'information', 'detail', 'details', 'today',
-  'now', 'everything', 'way', 'thing', 'item', 'option', 'back', 'next',
+  'home',
+  'menu',
+  'page',
+  'link',
+  'here',
+  'more',
+  'site',
+  'info',
+  'information',
+  'detail',
+  'details',
+  'today',
+  'now',
+  'everything',
+  'way',
+  'thing',
+  'item',
+  'option',
+  'back',
+  'next',
 ]);
 
 export const EMPTY_WORD_SET: ReadonlySet<string> = new Set();

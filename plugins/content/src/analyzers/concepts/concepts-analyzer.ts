@@ -15,6 +15,7 @@ const toCluster = (
 ): IConceptCluster => {
   const glossary = glossaryEntryFor(draft.norms, analyzerContext.context);
   const canonical = chooseCanonical(draft, index, glossary);
+
   return {
     id: stableHash(draft.norms.join('|')),
     variants: Object.fromEntries(draft.norms.map((norm) => [norm, index.terms[norm] ?? []])),
@@ -31,6 +32,7 @@ export const buildConcepts = (index: ISiteIndex, analyzerContext: IAnalyzerConte
   const evidence = collectEvidence(index, analyzerContext.context);
   const clustering = clusterVariants(evidence, createDistinctGuard(analyzerContext.context));
   const make = (status: TClusterStatus) => (draft: IClusterDraft) => toCluster(draft, status, index, analyzerContext);
+
   return {
     clusters: [
       ...clustering.confirmed.map(make('confirmed')),

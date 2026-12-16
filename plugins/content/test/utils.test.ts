@@ -1,4 +1,3 @@
-import { describe, expect, it } from 'vitest';
 import {
   applyCase,
   breaksCase,
@@ -11,6 +10,7 @@ import {
   textStatsOf,
   urlKey,
 } from '@uiaudit/plugin-content';
+import { describe, expect, it } from 'vitest';
 
 describe('term relations', () => {
   it('matches abbreviations to their initials, skipping stop words', () => {
@@ -35,6 +35,7 @@ describe('term extraction', () => {
 
   it('finds noun phrases and abbreviations with offsets', () => {
     const terms = extractTerms('Read the latest Operation Bulletin (OB) today.', 'body');
+
     expect(terms.map((term) => term.text)).toEqual(['Operation Bulletin', 'OB']);
     expect(terms[1]?.offset).toBe(36);
   });
@@ -49,6 +50,7 @@ describe('term extraction', () => {
 
   it('finds inline definitions in both directions', () => {
     const found = findDefinitions('Each Operation Bulletin (OB) is short. The OB (Operation Bulletin) too.');
+
     expect(found.map((definition) => [definition.phrase, definition.abbreviation])).toEqual([
       ['Operation Bulletin', 'OB'],
       ['Operation Bulletin', 'OB'],
@@ -74,7 +76,10 @@ describe('casing', () => {
 describe('helpers', () => {
   it('computes a Flesch-Kincaid grade', () => {
     expect(textStatsOf('The cat sat on the mat.').grade).toBeLessThan(3);
-    expect(textStatsOf('Administrative irregularities necessitate comprehensive organisational reconsideration.').grade).toBeGreaterThan(15);
+
+    expect(
+      textStatsOf('Administrative irregularities necessitate comprehensive organisational reconsideration.').grade,
+    ).toBeGreaterThan(15);
   });
 
   it('detects required information by category or wording', () => {

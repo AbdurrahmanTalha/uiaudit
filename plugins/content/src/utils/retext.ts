@@ -1,7 +1,7 @@
-import { unified, type Processor } from 'unified';
 import retextEnglish from 'retext-english';
 import retextEquality from 'retext-equality';
 import { syllable } from 'syllable';
+import { type Processor, unified } from 'unified';
 import type { IEqualityFinding, IRawTextStats, ISyntaxNode, IVFileMessageLike } from '../types/index';
 
 function silentCompiler(this: Processor): void {
@@ -19,7 +19,11 @@ const collect = (node: ISyntaxNode, type: string): ISyntaxNode[] =>
 
 export const measureText = (text: string): IRawTextStats => {
   const tree = englishParser.parse(text) as unknown as ISyntaxNode;
-  const words = collect(tree, 'WordNode').map(textOf).filter((word) => /\p{L}/u.test(word));
+
+  const words = collect(tree, 'WordNode')
+    .map(textOf)
+    .filter((word) => /\p{L}/u.test(word));
+
   return {
     words: words.length,
     sentences: Math.max(1, collect(tree, 'SentenceNode').length),
@@ -42,9 +46,17 @@ const withoutOverlaps = (findings: IEqualityFinding[]): IEqualityFinding[] =>
     .sort((a, b) => a.offset - b.offset || b.actual.length - a.actual.length)
     .filter((finding, index, all) => !all.slice(0, index).some((earlier) => overlaps(earlier, finding)));
 
-export const findEqualityIssues = async (text: string, ignore: string[], binary: boolean): Promise<IEqualityFinding[]> => {
+export const findEqualityIssues = async (
+  text: string,
+  ignore: string[],
+  binary: boolean,
+): Promise<IEqualityFinding[]> => {
   const processor = unified().use(retextEnglish).use(retextEquality, { ignore, binary }).use(silentCompiler);
   const file = await processor.process(text);
-  const findings = (file.messages as unknown as IVFileMessageLike[]).map(toFinding).filter((finding): finding is IEqualityFinding => finding !== null);
+
+  const findings = (file.messages as unknown as IVFileMessageLike[])
+    .map(toFinding)
+    .filter((finding): finding is IEqualityFinding => finding !== null);
+
   return withoutOverlaps(findings);
 };

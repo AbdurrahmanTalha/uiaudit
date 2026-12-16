@@ -4,12 +4,7 @@ import type { ITermOccurrence, ITextPosition } from './terms.types';
 export type TVariantStatus = 'canonical' | 'short' | 'abbreviation' | 'variant';
 
 export type TOccurrenceProblem =
-  | 'in-navigation'
-  | 'in-title'
-  | 'before-full-term'
-  | 'undefined-abbreviation'
-  | 'abbreviation-never'
-  | 'variant';
+  'in-navigation' | 'in-title' | 'before-full-term' | 'undefined-abbreviation' | 'abbreviation-never' | 'variant';
 
 export interface IVariantPolicy {
   norm: string;

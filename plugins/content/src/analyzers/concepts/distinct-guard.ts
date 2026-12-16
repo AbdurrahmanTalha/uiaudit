@@ -6,15 +6,23 @@ const pairKey = (left: string, right: string): string => [left, right].sort().jo
 
 const distinctPairs = (context: TProductContext | null): Set<string> => {
   const pairs = new Set<string>();
+
   for (const group of context?.distinct ?? []) {
     const norms = group.map(normalizeLooseTerm);
-    norms.forEach((left, index) => norms.slice(index + 1).forEach((right) => pairs.add(pairKey(left, right))));
+
+    for (const [index, left] of norms.entries()) {
+      for (const right of norms.slice(index + 1)) {
+        pairs.add(pairKey(left, right));
+      }
+    }
   }
+
   return pairs;
 };
 
 export const createDistinctGuard = (context: TProductContext | null): IDistinctGuard => {
   const pairs = distinctPairs(context);
+
   return {
     conflicts: (left, right) => pairs.size > 0 && left.some((a) => right.some((b) => pairs.has(pairKey(a, b)))),
   };

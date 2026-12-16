@@ -1,12 +1,14 @@
-import { defineRule } from '@uiaudit/core';
 import type { IPageSnapshot, ITextUnit, TGlossaryEntry } from '@uiaudit/core';
+import { defineRule } from '@uiaudit/core';
 import { CONTENT_CATEGORY } from '../constants/index';
 import { escapeRegExp, isPrimaryPage, quoted, rewriteFor } from '../utils/index';
 
 const avoidPattern = (avoided: string): RegExp => new RegExp(`\\b${escapeRegExp(avoided)}(?:s|es)?\\b`, 'gi');
 
 const matchCase = (original: string, replacement: string): string =>
-  /^\p{Lu}/u.test(original) ? replacement.charAt(0).toUpperCase() + replacement.slice(1) : replacement.charAt(0).toLowerCase() + replacement.slice(1);
+  /^\p{Lu}/u.test(original)
+    ? replacement.charAt(0).toUpperCase() + replacement.slice(1)
+    : replacement.charAt(0).toLowerCase() + replacement.slice(1);
 
 const replaceAvoided = (text: string, avoided: string, term: string): string =>
   text.replace(avoidPattern(avoided), (found) => matchCase(found, term));
@@ -28,12 +30,18 @@ export const glossary = defineRule({
   },
   create(ctx) {
     const entries: TGlossaryEntry[] = ctx.context?.glossary ?? [];
+
     const checkUnit = (unit: ITextUnit): void => {
       for (const entry of entries) {
         for (const avoided of entry.avoid) {
           const found = unit.text.match(avoidPattern(avoided));
-          if (!found) continue;
+
+          if (!found) {
+            continue;
+          }
+
           const rewrite = rewriteFor(unit, replaceAvoided(unit.text, avoided, entry.term));
+
           ctx.report({
             message: `${quoted(found[0])} is used instead of the house term ${quoted(entry.term)}`,
             textIds: [unit.id],
@@ -45,9 +53,12 @@ export const glossary = defineRule({
         }
       }
     };
+
     return {
       page(page: IPageSnapshot) {
-        if (isPrimaryPage(ctx.session, page)) page.text.forEach(checkUnit);
+        if (isPrimaryPage(ctx.session, page)) {
+          page.text.forEach(checkUnit);
+        }
       },
     };
   },

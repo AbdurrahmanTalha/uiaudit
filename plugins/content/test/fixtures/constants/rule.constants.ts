@@ -9,4 +9,5 @@ export const CONFIRM_PAGE_CONTEXT = {
 export const COMPLEX_PARAGRAPH =
   'Appointments necessitate prior confirmation utilising the electronic correspondence mechanism previously transmitted to your registered communication address, notwithstanding any administrative irregularities.';
 
-export const SIMPLE_PARAGRAPH = 'You can book a visit online. Pick a day and a time. We will send you an email to confirm it.';
+export const SIMPLE_PARAGRAPH =
+  'You can book a visit online. Pick a day and a time. We will send you an email to confirm it.';

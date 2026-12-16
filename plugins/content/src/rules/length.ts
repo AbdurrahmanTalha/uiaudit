@@ -1,5 +1,5 @@
-import { defineRule } from '@uiaudit/core';
 import type { IPageSnapshot, ITextUnit } from '@uiaudit/core';
+import { defineRule } from '@uiaudit/core';
 import { CONTENT_CATEGORY, DEFAULT_LENGTH_LIMITS } from '../constants/index';
 import type { TLengthLimit, TLengthOptions } from '../types/index';
 import { isPrimaryPage, plural, sentenceCount, wordsOf } from '../utils/index';
@@ -7,13 +7,17 @@ import { lengthOptionsSchema } from '../validators/index';
 
 const overLimitMessage = (unit: ITextUnit, limit: TLengthLimit): string | null => {
   const words = wordsOf(unit.text).length;
+
   if (limit.words !== undefined && words > limit.words) {
     return `This ${unit.role} has ${plural(words, 'word')} (limit ${limit.words})`;
   }
+
   const sentences = sentenceCount(unit.text);
+
   if (limit.sentences !== undefined && sentences > limit.sentences) {
     return `This ${unit.role} has ${plural(sentences, 'sentence')} (limit ${limit.sentences})`;
   }
+
   return null;
 };
 
@@ -34,10 +38,15 @@ export const length = defineRule<TLengthOptions>({
   },
   create(ctx) {
     const limits: Record<string, TLengthLimit> = { ...DEFAULT_LENGTH_LIMITS, ...ctx.options.limits };
+
     const checkUnit = (unit: ITextUnit): void => {
       const limit = limits[unit.role];
       const message = limit ? overLimitMessage(unit, limit) : null;
-      if (!limit || !message) return;
+
+      if (!limit || !message) {
+        return;
+      }
+
       ctx.report({
         message,
         textIds: [unit.id],
@@ -45,9 +54,12 @@ export const length = defineRule<TLengthOptions>({
         data: { role: unit.role, words: wordsOf(unit.text).length, sentences: sentenceCount(unit.text), limit },
       });
     };
+
     return {
       page(page: IPageSnapshot) {
-        if (isPrimaryPage(ctx.session, page)) page.text.forEach(checkUnit);
+        if (isPrimaryPage(ctx.session, page)) {
+          page.text.forEach(checkUnit);
+        }
       },
     };
   },

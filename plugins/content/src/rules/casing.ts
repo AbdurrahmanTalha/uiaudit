@@ -1,16 +1,21 @@
-import { defineRule, voicePolicyFromContext } from '@uiaudit/core';
 import type { IPageSnapshot, ITextUnit, TProductContext, TTextCase } from '@uiaudit/core';
+import { defineRule, voicePolicyFromContext } from '@uiaudit/core';
 import { BUTTON_CASE_ROLES, CASE_NAMES, CONTENT_CATEGORY, HEADING_CASE_ROLES } from '../constants/index';
 import type { TCasingOptions } from '../types/index';
 import { applyCase, breaksCase, isPrimaryPage, quoted, rewriteFor } from '../utils/index';
 import { casingOptionsSchema } from '../validators/index';
 
 const capitalizedWordsOf = (text: string): string[] =>
-  text.split(/\s+/).filter((word) => /^\p{Lu}/u.test(word)).map((word) => word.toLowerCase());
+  text
+    .split(/\s+/)
+    .filter((word) => /^\p{Lu}/u.test(word))
+    .map((word) => word.toLowerCase());
 
 const allowedWords = (context: TProductContext | null, properNouns: string[]): Set<string> =>
   new Set(
-    [context?.product.name ?? '', ...(context?.glossary ?? []).map((entry) => entry.term), ...properNouns].flatMap(capitalizedWordsOf),
+    [context?.product.name ?? '', ...(context?.glossary ?? []).map((entry) => entry.term), ...properNouns].flatMap(
+      capitalizedWordsOf,
+    ),
   );
 
 export const casing = defineRule<TCasingOptions>({
@@ -34,14 +39,24 @@ export const casing = defineRule<TCasingOptions>({
     const buttonCase = ctx.options.button ?? policy.buttonCase;
     const headingCase = ctx.options.heading ?? policy.headingCase;
     const allowed = allowedWords(ctx.context, ctx.options.properNouns);
+
     const expectedFor = (unit: ITextUnit): TTextCase | undefined => {
-      if (BUTTON_CASE_ROLES.has(unit.role)) return buttonCase;
+      if (BUTTON_CASE_ROLES.has(unit.role)) {
+        return buttonCase;
+      }
+
       return HEADING_CASE_ROLES.has(unit.role) ? headingCase : undefined;
     };
+
     const checkUnit = (unit: ITextUnit): void => {
       const expected = expectedFor(unit);
-      if (!expected || !breaksCase(unit.text, expected, allowed)) return;
+
+      if (!expected || !breaksCase(unit.text, expected, allowed)) {
+        return;
+      }
+
       const rewrite = rewriteFor(unit, applyCase(unit.text, expected, allowed));
+
       ctx.report({
         message: `${unit.role === 'button' ? 'Button' : 'Heading'} ${quoted(unit.text)} should use ${CASE_NAMES[expected]}`,
         textIds: [unit.id],
@@ -50,9 +65,12 @@ export const casing = defineRule<TCasingOptions>({
         data: { expected, role: unit.role },
       });
     };
+
     return {
       page(page: IPageSnapshot) {
-        if ((buttonCase || headingCase) && isPrimaryPage(ctx.session, page)) page.text.forEach(checkUnit);
+        if ((buttonCase || headingCase) && isPrimaryPage(ctx.session, page)) {
+          page.text.forEach(checkUnit);
+        }
       },
     };
   },

@@ -1,10 +1,12 @@
-import { defineRule } from '@uiaudit/core';
 import type { IPageSnapshot, TPageDef } from '@uiaudit/core';
+import { defineRule } from '@uiaudit/core';
 import { CONTENT_CATEGORY } from '../constants/index';
 import { displayPath, isInfoPresent, isPrimaryPage, pageTextOf, quoted } from '../utils/index';
 
 const matchesPage = (definition: TPageDef, page: IPageSnapshot): boolean =>
-  definition.id === page.pageId || displayPath(definition.url) === displayPath(page.url) || page.url.endsWith(definition.url);
+  definition.id === page.pageId ||
+  displayPath(definition.url) === displayPath(page.url) ||
+  page.url.endsWith(definition.url);
 
 export const missingInfo = defineRule({
   meta: {
@@ -23,12 +25,21 @@ export const missingInfo = defineRule({
   },
   create(ctx) {
     const definitions = ctx.context?.pages ?? [];
+
     return {
       page(page: IPageSnapshot) {
-        if (!isPrimaryPage(ctx.session, page)) return;
+        if (!isPrimaryPage(ctx.session, page)) {
+          return;
+        }
+
         const definition = definitions.find((candidate) => matchesPage(candidate, page));
-        if (!definition) return;
+
+        if (!definition) {
+          return;
+        }
+
         const text = pageTextOf(page);
+
         for (const item of definition.mustShow.filter((required) => !isInfoPresent(required, text))) {
           ctx.report({
             message: `${quoted(item)} is not shown on ${page.pageId}`,

@@ -1,10 +1,22 @@
 import { defineRule } from '@uiaudit/core';
-import { CONCEPTS_ANALYZER_ID, CONTENT_CATEGORY, SITE_INDEX_ANALYZER_ID, TERM_VARIANTS_WHY } from '../../constants/index';
+import { glossaryEntryFor } from '../../analyzers/index';
+import {
+  CONCEPTS_ANALYZER_ID,
+  CONTENT_CATEGORY,
+  SITE_INDEX_ANALYZER_ID,
+  TERM_VARIANTS_WHY,
+} from '../../constants/index';
 import type { IConceptCluster, IConceptsAnalysis, ISiteIndex, TTermVariantsOptions } from '../../types/index';
 import { unique } from '../../utils/index';
 import { termVariantsOptionsSchema } from '../../validators/index';
-import { glossaryEntryFor } from '../../analyzers/index';
-import { breakdownLines, conceptFix, conceptMessage, conceptWhy, shouldEscalate, variantBreakdown } from './concept-report';
+import {
+  breakdownLines,
+  conceptFix,
+  conceptMessage,
+  conceptWhy,
+  shouldEscalate,
+  variantBreakdown,
+} from './concept-report';
 import { judgeConcept } from './judge-occurrences';
 
 export const termVariants = defineRule<TTermVariantsOptions>({
@@ -25,11 +37,22 @@ export const termVariants = defineRule<TTermVariantsOptions>({
   },
   create(ctx) {
     const reportCluster = (cluster: IConceptCluster, index: ISiteIndex): void => {
-      if (Object.keys(cluster.variants).length < ctx.options.minVariants) return;
+      if (Object.keys(cluster.variants).length < ctx.options.minVariants) {
+        return;
+      }
+
       const judgement = judgeConcept(cluster, index, glossaryEntryFor(Object.keys(cluster.variants), ctx.context));
-      const flagged = judgement.verdicts.filter((verdict) => verdict.problem !== null).map((verdict) => verdict.occurrence);
-      if (flagged.length === 0) return;
+
+      const flagged = judgement.verdicts
+        .filter((verdict) => verdict.problem !== null)
+        .map((verdict) => verdict.occurrence);
+
+      if (flagged.length === 0) {
+        return;
+      }
+
       const breakdown = variantBreakdown(cluster, judgement);
+
       ctx.report({
         message: conceptMessage(cluster),
         textIds: unique(flagged.map((occurrence) => occurrence.unitId)),
@@ -39,14 +62,23 @@ export const termVariants = defineRule<TTermVariantsOptions>({
         fix: { kind: 'suggestion', text: conceptFix(cluster, judgement, breakdown) },
         key: cluster.id,
         ...(shouldEscalate(ctx.session, judgement) ? {} : { severity: 'warning' as const }),
-        data: { concept: cluster.label, canonical: cluster.canonical, variants: breakdown, breakdown: breakdownLines(breakdown) },
+        data: {
+          concept: cluster.label,
+          canonical: cluster.canonical,
+          variants: breakdown,
+          breakdown: breakdownLines(breakdown),
+        },
       });
     };
+
     return {
       siteEnd() {
         const index = ctx.analysis<ISiteIndex>(SITE_INDEX_ANALYZER_ID);
         const concepts = ctx.analysis<IConceptsAnalysis>(CONCEPTS_ANALYZER_ID);
-        for (const cluster of concepts.clusters.filter((candidate) => candidate.status === 'confirmed')) reportCluster(cluster, index);
+
+        for (const cluster of concepts.clusters.filter((candidate) => candidate.status === 'confirmed')) {
+          reportCluster(cluster, index);
+        }
       },
     };
   },

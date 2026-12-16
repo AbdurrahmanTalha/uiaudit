@@ -1,5 +1,5 @@
-import { RuleTester } from '@uiaudit/testing';
 import contentPlugin, { glossary, undefinedAbbreviation } from '@uiaudit/plugin-content';
+import { RuleTester } from '@uiaudit/testing';
 import { BOOKING_GLOSSARY_CONTEXT } from './fixtures/index';
 
 const tester = new RuleTester({ plugins: [contentPlugin] });
@@ -37,7 +37,11 @@ tester.run(undefinedAbbreviation, {
     },
   ],
   invalid: [
-    { name: 'used without definition', html: '<p>Read the OB today.</p>', issues: [{ messageIncludes: '"OB" is used on index before it is defined' }] },
+    {
+      name: 'used without definition',
+      html: '<p>Read the OB today.</p>',
+      issues: [{ messageIncludes: '"OB" is used on index before it is defined' }],
+    },
     {
       name: 'defined only after use',
       html: '<p>Read the OB today.</p><p>The Operation Bulletin (OB) is out.</p>',
@@ -54,8 +58,17 @@ tester.run(undefinedAbbreviation, {
 
 tester.run(undefinedAbbreviation, {
   valid: [
-    { name: 'date format tokens in a placeholder', html: '<label for="d">Date</label><input id="d" placeholder="DD/MM/YYYY">' },
+    {
+      name: 'date format tokens in a placeholder',
+      html: '<label for="d">Date</label><input id="d" placeholder="DD/MM/YYYY">',
+    },
     { name: 'date format tokens in text', html: '<p>Use the DD/MM/YYYY format.</p>' },
   ],
-  invalid: [{ name: 'abbreviation at the end of a sentence', html: '<p>Read the OB.</p>', issues: [{ messageIncludes: '"OB"' }] }],
+  invalid: [
+    {
+      name: 'abbreviation at the end of a sentence',
+      html: '<p>Read the OB.</p>',
+      issues: [{ messageIncludes: '"OB"' }],
+    },
+  ],
 });

@@ -2,8 +2,16 @@ import { bulletinPage } from '../fixture-page';
 
 export const BULLETIN_SITE = {
   dashboard: bulletinPage('Dashboard', '<h1>Dashboard</h1><p>Check the OB before your shift starts.</p>', 'Bulletins'),
-  bulletins: bulletinPage('Operation Bulletins', '<h1>Operation Bulletins</h1><p>Read every update carefully.</p>', 'Bulletins'),
-  help: bulletinPage('Help', '<h1>Help</h1><p>Each Operation Bulletin (OB) lists the changes for your team.</p>', 'Bulletins'),
+  bulletins: bulletinPage(
+    'Operation Bulletins',
+    '<h1>Operation Bulletins</h1><p>Read every update carefully.</p>',
+    'Bulletins',
+  ),
+  help: bulletinPage(
+    'Help',
+    '<h1>Help</h1><p>Each Operation Bulletin (OB) lists the changes for your team.</p>',
+    'Bulletins',
+  ),
 };
 
 export const CONSISTENT_BULLETIN_SITE = {
@@ -12,8 +20,16 @@ export const CONSISTENT_BULLETIN_SITE = {
     '<h1>Dashboard</h1><p>Check the Operation Bulletin (OB) before your shift starts. The OB changes daily.</p>',
     'Operation Bulletins',
   ),
-  bulletins: bulletinPage('Operation Bulletins', '<h1>Operation Bulletins</h1><p>Read every update carefully.</p>', 'Operation Bulletins'),
-  help: bulletinPage('Help', '<h1>Help</h1><p>Each Operation Bulletin lists the changes for your team.</p>', 'Operation Bulletins'),
+  bulletins: bulletinPage(
+    'Operation Bulletins',
+    '<h1>Operation Bulletins</h1><p>Read every update carefully.</p>',
+    'Operation Bulletins',
+  ),
+  help: bulletinPage(
+    'Help',
+    '<h1>Help</h1><p>Each Operation Bulletin lists the changes for your team.</p>',
+    'Operation Bulletins',
+  ),
 };
 
 export const SHORT_FORM_SITE = {

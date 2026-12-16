@@ -1,6 +1,6 @@
 import type { IPreset } from '@uiaudit/core';
 
-export const recommended: IPreset = {
+export const RECOMMENDED_PRESET: IPreset = {
   rules: {
     'content/term-variants': 'error',
     'content/glossary': 'warn',

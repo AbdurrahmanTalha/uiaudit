@@ -1,5 +1,5 @@
-import { RuleTester } from '@uiaudit/testing';
 import contentPlugin, { format, missingInfo } from '@uiaudit/plugin-content';
+import { RuleTester } from '@uiaudit/testing';
 import { CONFIRM_PAGE_CONTEXT } from './fixtures/index';
 
 const tester = new RuleTester({ plugins: [contentPlugin] });
@@ -13,7 +13,13 @@ tester.run(format, {
     {
       name: 'mixed date formats',
       pages: { a: '<p>Open on 6 June 2025.</p><p>Closed on 7 June 2025.</p>', b: '<p>Reopens 06/08/2025.</p>' },
-      issues: [{ messageIncludes: 'Dates use 2 formats: "6 June 2025" (day-month, 2 uses), "06/08/2025" (numeric-slash, 1 use)', pageId: 'b' }],
+      issues: [
+        {
+          messageIncludes:
+            'Dates use 2 formats: "6 June 2025" (day-month, 2 uses), "06/08/2025" (numeric-slash, 1 use)',
+          pageId: 'b',
+        },
+      ],
     },
     {
       name: 'mixed time formats',
@@ -38,7 +44,10 @@ tester.run(missingInfo, {
   valid: [
     {
       name: 'all required info shown',
-      pages: { confirm: '<h1>Confirm</h1><p>Date: 6 June 2025</p><p>Total: £40</p><p>Clinic address: 1 High Street, London</p>' },
+      pages: {
+        confirm:
+          '<h1>Confirm</h1><p>Date: 6 June 2025</p><p>Total: £40</p><p>Clinic address: 1 High Street, London</p>',
+      },
       context: CONFIRM_PAGE_CONTEXT,
     },
     { name: 'pages without mustShow are ignored', pages: { home: '<h1>Home</h1>' }, context: CONFIRM_PAGE_CONTEXT },
