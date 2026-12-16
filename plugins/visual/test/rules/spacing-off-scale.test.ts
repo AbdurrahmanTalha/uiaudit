@@ -1,6 +1,6 @@
-import { RuleTester } from '@uiaudit/testing';
-import visualPlugin, { spacingOffScale } from '@uiaudit/plugin-visual';
 import type { TSpacingOffScaleOptions } from '@uiaudit/plugin-visual';
+import visualPlugin, { spacingOffScale } from '@uiaudit/plugin-visual';
+import { RuleTester } from '@uiaudit/testing';
 import { BASE_CSS } from '../support/index';
 
 const OPTIONS: TSpacingOffScaleOptions = { allow: [1, 2], properties: ['padding', 'margin', 'gap'] };
@@ -10,7 +10,11 @@ new RuleTester({ viewports: ['desktop'], css: BASE_CSS, plugins: [visualPlugin] 
     { html: '<div style="padding:16px;display:flex;gap:8px"><span>A</span><span>B</span></div>' },
     { name: 'allowed hairline values', html: '<div style="padding:2px 16px">A</div>' },
     { name: 'centering margins are ignored', html: '<div style="width:300px;margin:0 auto;padding:8px">A</div>' },
-    { name: 'excluded properties are not checked', html: '<div style="margin-top:13px">A</div>', options: { ...OPTIONS, properties: ['padding'] } },
+    {
+      name: 'excluded properties are not checked',
+      html: '<div style="margin-top:13px">A</div>',
+      options: { ...OPTIONS, properties: ['padding'] },
+    },
   ],
   invalid: [
     {

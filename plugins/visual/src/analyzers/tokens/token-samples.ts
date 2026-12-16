@@ -11,6 +11,7 @@ const allNodes = (session: IAuditSession): IUINode[] => allSnapshots(session).fl
 
 const visibleColorKey = (value: string): string | null => {
   const parsed = parseColor(value);
+
   return parsed && parsed.alpha > 0 ? colorKey(parsed) : null;
 };
 
@@ -20,20 +21,24 @@ const nodeColors = (node: IUINode): string[] => {
     node.styles.background,
     node.styles.borderWidth > 0 ? node.styles.borderColor : null,
   ];
+
   return candidates.flatMap((value) => {
     const key = value ? visibleColorKey(value) : null;
+
     return key ? [key] : [];
   });
 };
 
 export const isCenteringMargin = (node: IUINode): boolean => {
   const [, right, , left] = node.styles.margin;
+
   return left === right && left >= CENTERING_MARGIN_MIN;
 };
 
 export const spacingValuesOf = (node: IUINode): number[] => {
   const [top, right, bottom, left] = node.styles.margin;
   const margins = isCenteringMargin(node) ? [top, bottom] : [top, right, bottom, left];
+
   return [...node.styles.padding, ...margins, node.styles.gap].filter((value) => value > 0);
 };
 
@@ -41,7 +46,9 @@ export const collectColorSamples = (session: IAuditSession): IValueSample<string
   allNodes(session).flatMap((node) => nodeColors(node).map((key) => sample(node, key)));
 
 export const collectFontSizeSamples = (session: IAuditSession): IValueSample<number>[] =>
-  allNodes(session).filter(hasText).map((node) => sample(node, node.styles.fontSize));
+  allNodes(session)
+    .filter(hasText)
+    .map((node) => sample(node, node.styles.fontSize));
 
 export const collectFontFamilySamples = (session: IAuditSession): IValueSample<string>[] =>
   allNodes(session)

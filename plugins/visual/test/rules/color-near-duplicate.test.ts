@@ -1,5 +1,5 @@
-import { RuleTester } from '@uiaudit/testing';
 import visualPlugin, { colorNearDuplicate } from '@uiaudit/plugin-visual';
+import { RuleTester } from '@uiaudit/testing';
 import { BASE_CSS } from '../support/index';
 
 const OPTIONS = { threshold: 2, ignore: [] as string[] };

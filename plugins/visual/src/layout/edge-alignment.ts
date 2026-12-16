@@ -1,7 +1,15 @@
 import type { IUINode } from '@uiaudit/core';
-import { ALIGNMENT_EDGES, EDGE_READERS, SUBPIXEL_EPSILON } from '../constants/index';
+import { ALIGNMENT_EDGES, SUBPIXEL_EPSILON } from '../constants/index';
 import type { IEdgeMisalignment, TEdge } from '../types/index';
 import { overlapsHorizontally, overlapsVertically } from '../utils/index';
+
+const readEdge = (node: IUINode, edge: TEdge): number => {
+  if (edge === 'top') {
+    return node.box.y;
+  }
+
+  return edge === 'left' ? node.box.x : node.box.x + node.box.w;
+};
 
 const isStacked = (first: IUINode, second: IUINode): boolean =>
   overlapsHorizontally(first, second) && !overlapsVertically(first, second);
@@ -13,7 +21,7 @@ const comparableFor = (edge: TEdge): ((first: IUINode, second: IUINode) => boole
   edge === 'top' ? isSideBySide : isStacked;
 
 const sameEdgeCount = (node: IUINode, siblings: readonly IUINode[], edge: TEdge): number =>
-  siblings.filter((sibling) => Math.abs(EDGE_READERS[edge](sibling) - EDGE_READERS[edge](node)) < SUBPIXEL_EPSILON).length;
+  siblings.filter((sibling) => Math.abs(readEdge(sibling, edge) - readEdge(node, edge)) < SUBPIXEL_EPSILON).length;
 
 const isOffBy = (offset: number, min: number, max: number): boolean =>
   offset >= min - SUBPIXEL_EPSILON && offset <= max + SUBPIXEL_EPSILON && offset > SUBPIXEL_EPSILON;
@@ -23,26 +31,41 @@ const pickOddOne = (first: IUINode, second: IUINode, siblings: readonly IUINode[
 
 const misalignedPairs = (siblings: readonly IUINode[], edge: TEdge, min: number, max: number): [IUINode, IUINode][] => {
   const comparable = comparableFor(edge);
-  const read = EDGE_READERS[edge];
+
   return siblings.flatMap((first, index) =>
     siblings
       .slice(index + 1)
-      .filter((second) => comparable(first, second) && isOffBy(Math.abs(read(first) - read(second)), min, max))
+      .filter(
+        (second) =>
+          comparable(first, second) && isOffBy(Math.abs(readEdge(first, edge) - readEdge(second, edge)), min, max),
+      )
       .map((second) => pickOddOne(first, second, siblings, edge)),
   );
 };
 
 const mergeByNode = (pairs: [IUINode, IUINode][], edge: TEdge): IEdgeMisalignment[] => {
   const byNode = new Map<string, IEdgeMisalignment>();
-  const read = EDGE_READERS[edge];
+
   for (const [odd, reference] of pairs) {
     const existing = byNode.get(odd.id);
+
     if (existing) {
-      if (!existing.alignedWith.includes(reference) && read(reference) === existing.reference) existing.alignedWith.push(reference);
+      if (!existing.alignedWith.includes(reference) && readEdge(reference, edge) === existing.reference) {
+        existing.alignedWith.push(reference);
+      }
+
       continue;
     }
-    byNode.set(odd.id, { edge, node: odd, reference: read(reference), offset: read(odd) - read(reference), alignedWith: [reference] });
+
+    byNode.set(odd.id, {
+      edge,
+      node: odd,
+      reference: readEdge(reference, edge),
+      offset: readEdge(odd, edge) - readEdge(reference, edge),
+      alignedWith: [reference],
+    });
   }
+
   return [...byNode.values()];
 };
 

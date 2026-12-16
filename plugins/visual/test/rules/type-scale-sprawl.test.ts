@@ -1,15 +1,20 @@
-import { RuleTester } from '@uiaudit/testing';
 import visualPlugin, { typeScaleSprawl } from '@uiaudit/plugin-visual';
+import { RuleTester } from '@uiaudit/testing';
 import { BASE_CSS } from '../support/index';
 
 const OPTIONS = { maxSizes: 8, maxFamilies: 3, minStep: 2 };
-const SCALE = '<h1 style="font-size:32px">T</h1><h2 style="font-size:24px">S</h2><p style="font-size:16px">B</p><p style="font-size:14px">N</p>';
+const SCALE =
+  '<h1 style="font-size:32px">T</h1><h2 style="font-size:24px">S</h2><p style="font-size:16px">B</p><p style="font-size:14px">N</p>';
 
 new RuleTester({ viewports: ['desktop'], css: BASE_CSS, plugins: [visualPlugin] }).run(typeScaleSprawl, {
   valid: [
     { html: SCALE },
     { name: 'a larger limit', html: SCALE, options: { ...OPTIONS, maxSizes: 4 } },
-    { name: 'a smaller step', html: '<p style="font-size:15px">A</p><p style="font-size:16px">B</p>', options: { ...OPTIONS, minStep: 1 } },
+    {
+      name: 'a smaller step',
+      html: '<p style="font-size:15px">A</p><p style="font-size:16px">B</p>',
+      options: { ...OPTIONS, minStep: 1 },
+    },
   ],
   invalid: [
     {

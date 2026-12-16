@@ -1,5 +1,5 @@
-import { RuleTester } from '@uiaudit/testing';
 import visualPlugin, { componentDrift } from '@uiaudit/plugin-visual';
+import { RuleTester } from '@uiaudit/testing';
 import { BASE_CSS } from '../support/index';
 
 const CSS = `${BASE_CSS} .btn { height: 40px; border-radius: 8px; padding: 0 16px; background: #2563eb; color: #fff; display: inline-block; } .ghost { height: 32px; background: transparent; color: #2563eb; }`;
@@ -9,13 +9,22 @@ const DRIFTED = '<button class="btn" style="height:38px;border-radius:6px">D</bu
 new RuleTester({ viewports: ['desktop'], css: CSS, plugins: [visualPlugin] }).run(componentDrift, {
   valid: [
     { html: `${BUTTONS}<button class="btn">D</button>` },
-    { name: 'large groups are variants', html: '<button class="btn">A</button><button class="btn">B</button><button class="btn ghost">C</button><button class="btn ghost">D</button>' },
+    {
+      name: 'large groups are variants',
+      html: '<button class="btn">A</button><button class="btn">B</button><button class="btn ghost">C</button><button class="btn ghost">D</button>',
+    },
     { name: 'variantShare option', html: `${BUTTONS}${DRIFTED}`, options: { variantShare: 0.2 } },
   ],
   invalid: [
     {
       html: `${BUTTONS}${DRIFTED}`,
-      issues: [{ messageIncludes: '1 button(s) on index differ from the dominant button style (height 38px → 40px, radius 6px → 8px)', nodeCount: 1 }],
+      issues: [
+        {
+          messageIncludes:
+            '1 button(s) on index differ from the dominant button style (height 38px → 40px, radius 6px → 8px)',
+          nodeCount: 1,
+        },
+      ],
     },
     {
       name: 'drift across pages',

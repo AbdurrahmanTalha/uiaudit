@@ -14,6 +14,16 @@ export const FONT_SIZE_NAME_PATTERN = /font-?size|text-|fs-|type-?scale|typograp
 export const FONT_FAMILY_NAME_PATTERN = /font-?family|font-(sans|serif|mono|body|heading)/i;
 export const DTCG_VALUE_KEY = '$value';
 export const DTCG_TYPE_KEY = '$type';
-export const GENERIC_FONT_FAMILIES = ['serif', 'sans-serif', 'monospace', 'cursive', 'fantasy', 'system-ui', 'ui-sans-serif', 'ui-serif', 'ui-monospace'];
+export const GENERIC_FONT_FAMILIES = [
+  'serif',
+  'sans-serif',
+  'monospace',
+  'cursive',
+  'fantasy',
+  'system-ui',
+  'ui-sans-serif',
+  'ui-serif',
+  'ui-monospace',
+];
 export const DTCG_ALIAS_PATTERN = /^\{([^}]+)\}$/;
 export const DTCG_ALIAS_MAX_DEPTH = 10;

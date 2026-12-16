@@ -5,11 +5,14 @@ import type { ITokenAnalysis, IUnevenGap, TSiblingSpacingOptions } from '../type
 import { childrenByParent, describeNode, formatPx, isLaidOutBox, isMultipleOf } from '../utils/index';
 import { siblingSpacingOptionsSchema } from '../validators/index';
 
-const preferOnScale = (tokens: ITokenAnalysis) => (sizes: number[]): number => {
-  const onScale = sizes.filter((size) => isMultipleOf(size, tokens.spacing.base));
-  const candidates = onScale.length > 0 ? onScale : sizes;
-  return Math.min(...candidates);
-};
+const preferOnScale =
+  (tokens: ITokenAnalysis) =>
+  (sizes: number[]): number => {
+    const onScale = sizes.filter((size) => isMultipleOf(size, tokens.spacing.base));
+    const candidates = onScale.length > 0 ? onScale : sizes;
+
+    return Math.min(...candidates);
+  };
 
 const unevenGapsOn = (page: IPageSnapshot, options: TSiblingSpacingOptions, tokens: ITokenAnalysis): IUnevenGap[] =>
   [...childrenByParent(page.nodes.filter(isLaidOutBox)).values()].flatMap((siblings) =>
@@ -37,6 +40,7 @@ export const siblingSpacing = defineRule<TSiblingSpacingOptions>({
   },
   create(ctx) {
     const tokens = ctx.analysis<ITokenAnalysis>(TOKENS_ANALYZER_ID);
+
     return {
       page(page) {
         for (const uneven of unevenGapsOn(page, ctx.options, tokens)) {

@@ -4,17 +4,23 @@ import { describeSignatureDiff, signatureKey, styleSignatureOf } from './style-s
 
 const styled = (node: IUINode): IStyledNode => {
   const signature = styleSignatureOf(node);
+
   return { node, signature, signatureKey: signatureKey(signature) };
 };
 
 const groupBySignature = (items: readonly IStyledNode[]): IStyledNode[][] => {
   const groups = new Map<string, IStyledNode[]>();
-  for (const item of items) groups.set(item.signatureKey, [...(groups.get(item.signatureKey) ?? []), item]);
+
+  for (const item of items) {
+    groups.set(item.signatureKey, [...(groups.get(item.signatureKey) ?? []), item]);
+  }
+
   return [...groups.values()].sort((first, second) => second.length - first.length);
 };
 
 const toStyleGroup = (members: IStyledNode[], total: number, canonical: () => TStyleSignature): IStyleGroup => {
   const signature = members[0]!.signature;
+
   return {
     signature,
     nodes: members.map((member) => member.node),
@@ -27,6 +33,7 @@ export const buildCluster = (key: string, role: string, viewport: string, nodes:
   const grouped = groupBySignature(nodes.map(styled));
   const canonical = grouped[0]![0]!.signature;
   const groups = grouped.map((members) => toStyleGroup(members, nodes.length, () => canonical));
+
   return {
     key,
     role,

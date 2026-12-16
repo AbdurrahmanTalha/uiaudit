@@ -8,6 +8,7 @@ const pageIdsOf = (group: IStyleGroup): string[] => [...new Set(group.nodes.map(
 const driftMessage = (cluster: IComponentCluster, group: IStyleGroup): string => {
   const pages = pageIdsOf(group);
   const where = pages.length === 1 ? `on ${pages[0]}` : `on ${pages.length} pages`;
+
   return `${group.nodes.length} ${cluster.role}(s) ${where} differ from the dominant ${cluster.role} style (${group.diffFromCanonical()})`;
 };
 
@@ -36,8 +37,16 @@ export const componentDrift = defineRule<TComponentDriftOptions>({
               message: driftMessage(cluster, group),
               nodeIds: group.nodes.map((node) => node.id),
               pageIds: pageIdsOf(group),
-              fix: { kind: 'suggestion', text: `Match the dominant ${cluster.role} style: ${group.diffFromCanonical()}.` },
-              data: { cluster: cluster.key, viewport: cluster.viewport, signature: group.signature, canonical: cluster.canonical },
+              fix: {
+                kind: 'suggestion',
+                text: `Match the dominant ${cluster.role} style: ${group.diffFromCanonical()}.`,
+              },
+              data: {
+                cluster: cluster.key,
+                viewport: cluster.viewport,
+                signature: group.signature,
+                canonical: cluster.canonical,
+              },
               key: `${cluster.viewport}:${cluster.key}:${Object.values(group.signature).join('|')}`,
             });
           }

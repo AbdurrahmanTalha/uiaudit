@@ -5,7 +5,11 @@ import { firstRadiusPx, formatPx } from '../../utils/index';
 
 const paddingText = (padding: IUINode['styles']['padding']): string => {
   const [top, right, bottom, left] = padding.map(formatPx);
-  if (top === bottom && right === left) return top === right ? `${top}` : `${top} ${right}`;
+
+  if (top === bottom && right === left) {
+    return top === right ? `${top}` : `${top} ${right}`;
+  }
+
   return `${top} ${right} ${bottom} ${left}`;
 };
 

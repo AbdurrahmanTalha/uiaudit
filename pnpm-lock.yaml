@@ -77,6 +77,9 @@ importers:
       '@uiaudit/formatters':
         specifier: workspace:*
         version: link:../formatters
+      '@uiaudit/plugin-visual':
+        specifier: workspace:*
+        version: link:../../plugins/visual
       commander:
         specifier: ^12.1.0
         version: 12.1.0

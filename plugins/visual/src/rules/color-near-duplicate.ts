@@ -31,21 +31,29 @@ export const colorNearDuplicate = defineRule<TColorNearDuplicateOptions>({
   },
   create(ctx) {
     const tokens = ctx.analysis<ITokenAnalysis>(TOKENS_ANALYZER_ID);
+
     const reportMember = (group: IColorGroup, member: IValueUsage<string>): void => {
       const canonical = group.canonical.value;
+
       ctx.report({
         message: `${describeColorKey(member.value)} is nearly identical to ${describeColorKey(canonical)} (ΔE ${distance(member.value, canonical)})`,
         nodeIds: member.nodeIds,
         pageIds: member.pageIds,
-        fix: { kind: 'suggestion', text: `Use ${tokens.describe('color', canonical)} instead of ${describeColorKey(member.value)}.` },
+        fix: {
+          kind: 'suggestion',
+          text: `Use ${tokens.describe('color', canonical)} instead of ${describeColorKey(member.value)}.`,
+        },
         data: { color: member.value, canonical, uses: member.count },
         key: member.value,
       });
     };
+
     return {
       siteEnd() {
         for (const group of tokens.colorGroups(ctx.options.threshold)) {
-          for (const member of reportableMembers(group, ctx.options.ignore)) reportMember(group, member);
+          for (const member of reportableMembers(group, ctx.options.ignore)) {
+            reportMember(group, member);
+          }
         }
       },
     };

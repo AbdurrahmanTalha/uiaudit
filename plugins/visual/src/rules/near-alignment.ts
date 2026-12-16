@@ -6,13 +6,17 @@ import { childrenByParent, describeNode, formatPx, isLaidOutBox } from '../utils
 import { nearAlignmentOptionsSchema } from '../validators/index';
 
 const direction = (misalignment: IEdgeMisalignment): string => {
-  if (misalignment.edge === 'top') return misalignment.offset > 0 ? 'up' : 'down';
+  if (misalignment.edge === 'top') {
+    return misalignment.offset > 0 ? 'up' : 'down';
+  }
+
   return misalignment.offset > 0 ? 'left' : 'right';
 };
 
 const misalignmentMessage = (misalignment: IEdgeMisalignment): string => {
   const others = misalignment.alignedWith.length;
   const target = others === 1 ? describeNode(misalignment.alignedWith[0]!) : `${others} siblings`;
+
   return `${describeNode(misalignment.node)}: ${misalignment.edge} edge is ${formatPx(Math.abs(misalignment.offset))} off ${target}`;
 };
 

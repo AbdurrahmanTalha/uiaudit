@@ -1,8 +1,7 @@
 import { definePlugin } from '@uiaudit/core';
 import { componentClustersAnalyzer, tokensAnalyzer } from './analyzers/index';
-import { PLUGIN_API_VERSION, PLUGIN_NAME, PLUGIN_PREFIXES } from './constants/index';
+import { PLUGIN_API_VERSION, PLUGIN_NAME, PLUGIN_PREFIXES, RECOMMENDED_PRESET } from './constants/index';
 import { stylesExtractor } from './extractors/index';
-import { recommended } from './presets/index';
 import {
   colorNearDuplicate,
   componentDrift,
@@ -12,14 +11,12 @@ import {
   typeScaleSprawl,
 } from './rules/index';
 
-export const visualRules = [colorNearDuplicate, spacingOffScale, typeScaleSprawl, componentDrift, nearAlignment, siblingSpacing];
-
 export const visualPlugin = definePlugin({
   name: PLUGIN_NAME,
   apiVersion: PLUGIN_API_VERSION,
   prefixes: PLUGIN_PREFIXES,
-  rules: visualRules,
+  rules: [colorNearDuplicate, spacingOffScale, typeScaleSprawl, componentDrift, nearAlignment, siblingSpacing],
   analyzers: [tokensAnalyzer, componentClustersAnalyzer],
   extractors: [stylesExtractor],
-  presets: { recommended },
+  presets: { recommended: RECOMMENDED_PRESET },
 });

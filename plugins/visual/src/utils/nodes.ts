@@ -16,12 +16,18 @@ export const isLaidOutBox = (node: IUINode): boolean =>
 
 export const childrenByParent = (nodes: readonly IUINode[]): Map<string, IUINode[]> => {
   const groups = new Map<string, IUINode[]>();
+
   for (const node of nodes) {
-    if (node.parentId === null) continue;
+    if (node.parentId === null) {
+      continue;
+    }
+
     const siblings = groups.get(node.parentId) ?? [];
+
     siblings.push(node);
     groups.set(node.parentId, siblings);
   }
+
   return groups;
 };
 
@@ -40,5 +46,6 @@ export const overlapsHorizontally = (first: IUINode, second: IUINode): boolean =
 
 export const describeNode = (node: IUINode): string => {
   const label = node.text.trim().slice(0, 30);
+
   return label ? `${node.tag} "${label}"` : node.tag;
 };

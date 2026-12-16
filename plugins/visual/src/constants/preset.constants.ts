@@ -1,7 +1,7 @@
 import type { IPreset } from '@uiaudit/core';
-import { RULE_IDS } from '../constants/index';
+import { RULE_IDS } from './rules.constants';
 
-export const recommended: IPreset = {
+export const RECOMMENDED_PRESET: IPreset = {
   rules: {
     [RULE_IDS.colorNearDuplicate]: 'warn',
     [RULE_IDS.spacingOffScale]: 'warn',
