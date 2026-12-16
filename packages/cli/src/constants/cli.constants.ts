@@ -1,5 +1,5 @@
 export const CLI_NAME = 'uiaudit';
-export const CLI_VERSION = '0.1.0';
+export const CLI_VERSION = '0.2.0';
 export const CLI_DESCRIPTION = 'Lint UI design and content of HTML files and live pages.';
 export const PLUGIN_COMMANDS: readonly string[] = ['visual', 'interaction', 'a11y', 'content'];
 export const FLOWS_COMMAND = 'flows';
