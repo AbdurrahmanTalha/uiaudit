@@ -26,14 +26,18 @@ describe('fingerprints', () => {
 
   it('ignores pixel positions, viewport and whitespace or case changes', async () => {
     const original = await fingerprintOf(pageWith({ x: 0, y: 0 }, 'Save'));
+
     expect(await fingerprintOf(pageWith({ x: 40, y: 300 }, 'Save'))).toBe(original);
     expect(await fingerprintOf(pageWith({ x: 0, y: 0 }, '  save ', 'mobile'))).toBe(original);
   });
 
   it('changes with text, rule, page or key', async () => {
     const original = await fingerprintOf(pageWith({ x: 0, y: 0 }, 'Save'));
+
     expect(await fingerprintOf(pageWith({ x: 0, y: 0 }, 'Submit'))).not.toBe(original);
+
     const base = { ruleId: 'r/a', pages: ['p'], nodePaths: ['body>a'], texts: ['x'], message: 'm' };
+
     expect(fingerprintIssue(base)).not.toBe(fingerprintIssue({ ...base, ruleId: 'r/b' }));
     expect(fingerprintIssue(base)).not.toBe(fingerprintIssue({ ...base, pages: ['q'] }));
     expect(fingerprintIssue(base)).not.toBe(fingerprintIssue({ ...base, key: 'k' }));

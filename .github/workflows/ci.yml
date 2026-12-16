@@ -22,6 +22,7 @@ jobs:
           cache: pnpm
       - run: pnpm install --frozen-lockfile
       - run: pnpm exec biome ci --reporter=github .
+      - run: pnpm spacing
 
   fallow:
     name: Fallow

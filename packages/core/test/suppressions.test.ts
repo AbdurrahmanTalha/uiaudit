@@ -23,6 +23,7 @@ describe('inline suppressions', () => {
   it('suppresses a whole subtree for listed rules', async () => {
     const page = treePage({ suppressions: [makeDirective('d1', 'wrap', ['test/a'])] });
     const { result } = await lint({ cwd: process.cwd(), config: baseConfig, snapshots: { pages: [page] } });
+
     expect(ruleNodePairs(result.issues)).toEqual(['test/a@other', 'test/b@child', 'test/b@other', 'test/b@wrap']);
     expect(result.summary.suppressed).toBe(2);
     expect(result.summary.staleSuppressions).toBe(0);
@@ -31,6 +32,7 @@ describe('inline suppressions', () => {
   it('limits next-element directives to the element itself', async () => {
     const page = treePage({ suppressions: [makeDirective('d1', 'wrap', ['test/a'], 'next-element')] });
     const { result } = await lint({ cwd: process.cwd(), config: baseConfig, snapshots: { pages: [page] } });
+
     expect(ruleNodePairs(result.issues).filter((pair) => pair.startsWith('test/a'))).toEqual([
       'test/a@child',
       'test/a@other',
@@ -39,6 +41,7 @@ describe('inline suppressions', () => {
 
   it('honours node.suppressed marks filled by capture', async () => {
     const page = treePage();
+
     const marked = {
       ...page,
       nodes: page.nodes.map((node) =>
@@ -47,7 +50,9 @@ describe('inline suppressions', () => {
           : node,
       ),
     };
+
     const { result } = await lint({ cwd: process.cwd(), config: baseConfig, snapshots: { pages: [marked] } });
+
     expect(ruleNodePairs(result.issues).some((pair) => pair.endsWith('@other'))).toBe(false);
   });
 
@@ -58,8 +63,10 @@ describe('inline suppressions', () => {
         makeDirective('off-rule', 'other', ['test/b'], 'next-element'),
       ],
     });
+
     const config: IUiauditConfig = { ...baseConfig, rules: { 'test/a': 'warn', 'test/b': 'off' } };
     const { result } = await lint({ cwd: process.cwd(), config, snapshots: { pages: [page] } });
+
     expect(result.issues.filter((issue) => issue.ruleId === 'core/unused-suppression')).toEqual([]);
   });
 
@@ -68,6 +75,7 @@ describe('inline suppressions', () => {
       nodes: [makeNode('home', 'clean', { tag: 'span' }), makeNode('home', 'flagged', { tag: 'button' })],
       suppressions: [makeDirective('d-clean', 'clean', ['test/buttons'], 'next-element')],
     });
+
     const buttons = makePlugin({
       name: 'test',
       rules: [
@@ -77,18 +85,23 @@ describe('inline suppressions', () => {
         },
       ],
     });
+
     const { result, exitCode } = await lint({
       cwd: process.cwd(),
       config: { plugins: [buttons], rules: { 'test/buttons': 'info' } },
       snapshots: { pages: [page] },
     });
+
     const stale = result.issues.filter((issue) => issue.ruleId === 'core/unused-suppression');
+
     expect(stale).toHaveLength(1);
+
     expect(stale[0]).toMatchObject({
       severity: 'warning',
       location: { nodeIds: ['clean'] },
       data: { directiveId: 'd-clean', rules: ['test/buttons'] },
     });
+
     expect(result.summary.staleSuppressions).toBe(1);
     expect(exitCode).toBe(0);
   });
@@ -98,6 +111,7 @@ describe('config ignore', () => {
   it('ignores by selector including descendants', async () => {
     const config: IUiauditConfig = { ...baseConfig, ignore: [{ selector: '.third-party' }] };
     const { result } = await lint({ cwd: process.cwd(), config, snapshots: { pages: [treePage()] } });
+
     expect(ruleNodePairs(result.issues)).toEqual(['test/a@other', 'test/b@other']);
     expect(result.summary.suppressed).toBe(4);
   });
@@ -106,6 +120,7 @@ describe('config ignore', () => {
     const config: IUiauditConfig = { ...baseConfig, ignore: [{ rules: ['test/b'] }, { pages: ['admin/*'] }] };
     const pages = [treePage(), makePage('admin/users', { nodes: [makeNode('admin/users', 'x')] })];
     const { result } = await lint({ cwd: process.cwd(), config, snapshots: { pages } });
+
     expect(new Set(result.issues.map((issue) => issue.ruleId))).toEqual(new Set(['test/a']));
     expect(result.issues.every((issue) => issue.location.pageId === 'home')).toBe(true);
   });
@@ -113,6 +128,7 @@ describe('config ignore', () => {
   it('supports rule globs in ignore entries', async () => {
     const config: IUiauditConfig = { ...baseConfig, ignore: [{ rules: ['test/*'], selector: '#other' }] };
     const { result } = await lint({ cwd: process.cwd(), config, snapshots: { pages: [treePage()] } });
+
     expect(ruleNodePairs(result.issues).some((pair) => pair.endsWith('@other'))).toBe(false);
   });
 });

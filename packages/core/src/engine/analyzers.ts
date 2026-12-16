@@ -191,6 +191,7 @@ const runOneAnalyzer = async (
 
   try {
     const value = await computeAnalyzer(analyzer, session, outcome.results, settings);
+
     outcome.results[analyzer.id] = value;
     rememberInMemory(key, value);
     await writeDisk(options.cacheDir, key, value);

@@ -3,9 +3,11 @@ import type { IAuditSession, IIssue, IPageSnapshot, IUINode } from '../types/ind
 
 export const issueSnapshot = (session: IAuditSession, issue: IIssue): IPageSnapshot | undefined => {
   const { pageId, viewport } = issue.location;
+
   if (pageId === null) {
     return undefined;
   }
+
   return session.page(pageId, viewport ?? undefined) ?? session.page(pageId);
 };
 
@@ -16,7 +18,9 @@ export const issueAnchorNodes = (session: IAuditSession, issue: IIssue, page: IP
   if (!page) {
     return [];
   }
+
   const index = pageNodeIndex(page);
   const ids = [...new Set([...issue.location.nodeIds, ...textNodeIds(session, issue)])];
+
   return ids.map((id) => index.get(id)).filter((node): node is IUINode => node !== undefined);
 };

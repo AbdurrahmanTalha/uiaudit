@@ -6,22 +6,29 @@ const isCompound = (selector: string): boolean =>
 
 const toAttributeCondition = (match: RegExpMatchArray): IAttributeCondition => {
   const value = match[4] ?? match[5] ?? match[6];
+
   return value === undefined ? { name: (match[3] ?? '').trim() } : { name: (match[3] ?? '').trim(), value };
 };
 
 export const parseSimpleSelector = (raw: string): ISimpleSelector | null => {
   const selector = raw.trim();
+
   if (selector.length === 0 || !isCompound(selector)) {
     return null;
   }
+
   const token = SELECTOR_TOKEN_PATTERN.exec(selector);
+
   if (!token) {
     return null;
   }
+
   const parsed: ISimpleSelector = { classes: [], attrs: [] };
+
   if (token[1] && token[1] !== '*') {
     parsed.tag = token[1].toLowerCase();
   }
+
   for (const part of (token[2] ?? '').matchAll(SELECTOR_PART_PATTERN)) {
     if (part[1]) {
       parsed.id = part[1];
@@ -31,11 +38,13 @@ export const parseSimpleSelector = (raw: string): ISimpleSelector | null => {
       parsed.attrs.push(toAttributeCondition(part));
     }
   }
+
   return parsed;
 };
 
 export const parseSelectorList = (raw: string): ISimpleSelector[] | null => {
   const parsed = raw.split(',').map(parseSimpleSelector);
+
   return parsed.every((selector): selector is ISimpleSelector => selector !== null) ? parsed : null;
 };
 
@@ -43,9 +52,11 @@ const classList = (attrs: Record<string, string>): string[] => (attrs.class ?? '
 
 const attributeMatches = (attrs: Record<string, string>, condition: IAttributeCondition): boolean => {
   const actual = attrs[condition.name];
+
   if (actual === undefined) {
     return false;
   }
+
   return condition.value === undefined || actual === condition.value;
 };
 
@@ -53,12 +64,16 @@ export const selectorMatches = (selector: ISimpleSelector, target: ISelectorTarg
   if (selector.tag && selector.tag !== target.tag.toLowerCase()) {
     return false;
   }
+
   if (selector.id && target.attrs.id !== selector.id) {
     return false;
   }
+
   const classes = classList(target.attrs);
+
   if (!selector.classes.every((name) => classes.includes(name))) {
     return false;
   }
+
   return selector.attrs.every((condition) => attributeMatches(target.attrs, condition));
 };

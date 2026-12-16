@@ -36,8 +36,10 @@ const screenshotFigure = (image: IEmbeddedImage | null, issues: IIssue[]): strin
   if (!image) {
     return '';
   }
+
   const boxes = issues.flatMap((issue, index) => issueBoxes(issue, index + 1, image.size));
   const sizing = image.size ? '' : ' fixed';
+
   return `<div class="shot${sizing}"><img src="${image.dataUri}" alt="Screenshot">${boxes.join('')}</div>`;
 };
 
@@ -48,6 +50,7 @@ const rewriteHtml = (issue: IIssue): string =>
 
 const issueItem = (issue: IIssue, number: number): string => {
   const detail = issueDetail(issue);
+
   return [
     `<li style="${severityStyle(issue)}">`,
     `<span class="num">${number}</span>`,
@@ -64,6 +67,7 @@ const issueItem = (issue: IIssue, number: number): string => {
 const groupSection = (group: IIssueGroup, searchDirs: string[]): string => {
   const image = group.page ? embedImage(group.page.screenshot, searchDirs) : null;
   const title = group.page?.title ? `<p class="meta">${escapeHtml(group.page.title)}</p>` : '';
+
   return [
     '<section>',
     `<h2>${escapeHtml(group.label)}</h2>`,
@@ -80,9 +84,11 @@ const headline = (result: ILintResult): string =>
 export const renderHtml = (result: ILintResult, ctx: IFormatterContext): string => {
   const searchDirs = [ctx.cwd, ...(ctx.outDir ? [resolve(ctx.cwd, ctx.outDir)] : [])];
   const groups = nonEmptyGroups(groupIssues(result, ctx.cwd));
+
   const body = groups.length
     ? groups.map((group) => groupSection(group, searchDirs)).join('\n')
     : '<p class="clean">No issues found.</p>';
+
   return [
     '<!doctype html>',
     '<html lang="en">',
@@ -106,9 +112,13 @@ export const renderHtml = (result: ILintResult, ctx: IFormatterContext): string 
 
 const writeReport = async (html: string, ctx: IFormatterContext, outDir: string): Promise<string> => {
   const dir = resolve(ctx.cwd, outDir);
+
   await mkdir(dir, { recursive: true });
+
   const path = join(dir, HTML_REPORT_FILENAME);
+
   await writeFile(path, html, 'utf8');
+
   return `HTML report written to ${relativeToCwd(path, ctx.cwd)}`;
 };
 
@@ -116,6 +126,7 @@ export const html = defineFormatter({
   id: 'html',
   format: (result, ctx) => {
     const page = renderHtml(result, ctx);
+
     return ctx.outDir ? writeReport(page, ctx, ctx.outDir) : page;
   },
 });

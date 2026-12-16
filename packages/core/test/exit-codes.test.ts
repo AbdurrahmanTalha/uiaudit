@@ -39,8 +39,11 @@ describe('exit codes', () => {
       rules: { 'test/a': 'warn' },
       maxWarnings: 1,
     };
+
     const pages = [makePage('home', { nodes: [makeNode('home', 'a'), makeNode('home', 'b')] })];
+
     expect((await lint({ cwd: process.cwd(), config, snapshots: { pages } })).exitCode).toBe(1);
+
     expect(
       (await lint({ cwd: process.cwd(), config: { ...config, maxWarnings: 2 }, snapshots: { pages } })).exitCode,
     ).toBe(0);
@@ -61,12 +64,14 @@ describe('exit codes', () => {
       }),
       close: async () => undefined,
     };
+
     const run = await lint({
       cwd: process.cwd(),
       config: {},
       capturer,
       targets: [{ id: 'dashboard', url: 'http://x/dashboard' }],
     });
+
     expect(run.exitCode).toBe(2);
     expect(run.result.issues).toHaveLength(1);
     expect(run.result.issues[0]).toMatchObject({ ruleId: 'core/auth-expired', severity: 'error' });
@@ -85,6 +90,7 @@ describe('sorting', () => {
       ],
       ['b', 'a'],
     );
+
     expect(sorted.map((entry) => entry.fingerprint)).toEqual([
       'errorb9',
       'warningb5',
@@ -99,10 +105,12 @@ describe('sorting', () => {
       node: (node) =>
         ctx.report({ message: node.id, nodeIds: [node.id], severity: node.id === 'low' ? 'info' : undefined }),
     }));
+
     const config: IUiauditConfig = {
       plugins: [makePlugin({ name: 'test', rules: [rule] })],
       rules: { 'test/s': 'error' },
     };
+
     const pages = [
       makePage('home', {
         nodes: [
@@ -112,7 +120,9 @@ describe('sorting', () => {
         ],
       }),
     ];
+
     const { result } = await lint({ cwd: process.cwd(), config, snapshots: { pages } });
+
     expect(result.issues.map((entry) => entry.message)).toEqual(['top', 'deep', 'low']);
   });
 });
