@@ -5,3 +5,4 @@ dist
 coverage
 .fallow/
 tools/bench/.bench-cases/
+/report.html
