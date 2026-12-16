@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>Book an appointment - ClinicBook</title>
+  <link rel="stylesheet" href="styles.css">
+  <style>
+    .btn-continue { height: 44px; border-radius: 4px; padding: 10px 24px; }
+  </style>
+</head>
+<body>
+  <header class="site-header">
+    <a class="logo" href="home.html">ClinicBook</a>
+    <nav class="site-nav" aria-label="Main">
+      <a href="home.html">Home</a>
+      <a href="pick-time.html">Book</a>
+      <a href="home.html#bulletins">Bulletins</a>
+    </nav>
+  </header>
+  <main>
+    <h1>Choose a date and time</h1>
+    <p>Bulletin: some morning times are not available this week.</p>
+    <h2>6 June</h2>
+    <div class="slot-grid">
+      <button class="slot" type="button">09:00</button>
+      <button class="slot" type="button">10:00</button>
+      <button class="slot" type="button">11:30</button>
+    </div>
+    <div class="field">
+      <input type="text" name="name" placeholder="Your full name">
+    </div>
+    <p>
+      <a class="btn btn-primary btn-continue" href="confirm.html">Continue</a>
+      <a class="btn btn-secondary" href="home.html">Back</a>
+    </p>
+  </main>
+  <footer class="site-footer">ClinicBook, 1 High Street, Leeds</footer>
+</body>
+</html>

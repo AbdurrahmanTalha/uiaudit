@@ -1,0 +1,302 @@
+{
+  "generatedAt": "2026-12-01T16:41:07.586Z",
+  "seed": 20261201,
+  "cases": 60,
+  "cleanCases": 12,
+  "pagesPerCase": 3,
+  "durationMs": 140268,
+  "overall": {
+    "labels": 144,
+    "detectedLabels": 142,
+    "issues": 198,
+    "matchedIssues": 198,
+    "falsePositives": 0,
+    "precision": 1,
+    "recall": 0.9861111111111112,
+    "f1": 0.993006993006993
+  },
+  "recallByCategory": [
+    {
+      "key": "accessibility",
+      "detected": 23,
+      "total": 23,
+      "recall": 1
+    },
+    {
+      "key": "communicational",
+      "detected": 35,
+      "total": 37,
+      "recall": 0.9459459459459459
+    },
+    {
+      "key": "content",
+      "detected": 38,
+      "total": 38,
+      "recall": 1
+    },
+    {
+      "key": "physical",
+      "detected": 46,
+      "total": 46,
+      "recall": 1
+    }
+  ],
+  "recallByFault": [
+    {
+      "key": "button-drift",
+      "detected": 14,
+      "total": 14,
+      "recall": 1
+    },
+    {
+      "key": "competing-actions",
+      "detected": 5,
+      "total": 5,
+      "recall": 1
+    },
+    {
+      "key": "dead-hover",
+      "detected": 7,
+      "total": 9,
+      "recall": 0.7777777777777778
+    },
+    {
+      "key": "empty-button",
+      "detected": 4,
+      "total": 4,
+      "recall": 1
+    },
+    {
+      "key": "long-button",
+      "detected": 2,
+      "total": 2,
+      "recall": 1
+    },
+    {
+      "key": "low-contrast",
+      "detected": 9,
+      "total": 9,
+      "recall": 1
+    },
+    {
+      "key": "missing-alt",
+      "detected": 10,
+      "total": 10,
+      "recall": 1
+    },
+    {
+      "key": "missing-focus",
+      "detected": 5,
+      "total": 5,
+      "recall": 1
+    },
+    {
+      "key": "missing-pointer",
+      "detected": 6,
+      "total": 6,
+      "recall": 1
+    },
+    {
+      "key": "nav-reordered",
+      "detected": 12,
+      "total": 12,
+      "recall": 1
+    },
+    {
+      "key": "near-alignment",
+      "detected": 4,
+      "total": 4,
+      "recall": 1
+    },
+    {
+      "key": "near-duplicate-colour",
+      "detected": 9,
+      "total": 9,
+      "recall": 1
+    },
+    {
+      "key": "non-inclusive",
+      "detected": 5,
+      "total": 5,
+      "recall": 1
+    },
+    {
+      "key": "off-scale-gap",
+      "detected": 8,
+      "total": 8,
+      "recall": 1
+    },
+    {
+      "key": "placeholder-label",
+      "detected": 5,
+      "total": 5,
+      "recall": 1
+    },
+    {
+      "key": "term-variants",
+      "detected": 8,
+      "total": 8,
+      "recall": 1
+    },
+    {
+      "key": "undefined-abbreviation",
+      "detected": 9,
+      "total": 9,
+      "recall": 1
+    },
+    {
+      "key": "uneven-sibling-gap",
+      "detected": 11,
+      "total": 11,
+      "recall": 1
+    },
+    {
+      "key": "vague-link",
+      "detected": 9,
+      "total": 9,
+      "recall": 1
+    }
+  ],
+  "precisionByRule": [
+    {
+      "key": "a11y/button-name",
+      "matched": 4,
+      "falsePositives": 0,
+      "precision": 1
+    },
+    {
+      "key": "a11y/color-contrast",
+      "matched": 9,
+      "falsePositives": 0,
+      "precision": 1
+    },
+    {
+      "key": "a11y/image-alt",
+      "matched": 10,
+      "falsePositives": 0,
+      "precision": 1
+    },
+    {
+      "key": "affordance/cursor",
+      "matched": 13,
+      "falsePositives": 0,
+      "precision": 1
+    },
+    {
+      "key": "color/near-duplicate",
+      "matched": 9,
+      "falsePositives": 0,
+      "precision": 1
+    },
+    {
+      "key": "component/drift",
+      "matched": 14,
+      "falsePositives": 0,
+      "precision": 1
+    },
+    {
+      "key": "content/action-label-drift",
+      "matched": 8,
+      "falsePositives": 0,
+      "precision": 1
+    },
+    {
+      "key": "content/inclusive",
+      "matched": 5,
+      "falsePositives": 0,
+      "precision": 1
+    },
+    {
+      "key": "content/length",
+      "matched": 2,
+      "falsePositives": 0,
+      "precision": 1
+    },
+    {
+      "key": "content/placeholder-label",
+      "matched": 5,
+      "falsePositives": 0,
+      "precision": 1
+    },
+    {
+      "key": "content/term-variants",
+      "matched": 8,
+      "falsePositives": 0,
+      "precision": 1
+    },
+    {
+      "key": "content/undefined-abbreviation",
+      "matched": 17,
+      "falsePositives": 0,
+      "precision": 1
+    },
+    {
+      "key": "content/vague-link",
+      "matched": 9,
+      "falsePositives": 0,
+      "precision": 1
+    },
+    {
+      "key": "layout/near-alignment",
+      "matched": 4,
+      "falsePositives": 0,
+      "precision": 1
+    },
+    {
+      "key": "layout/sibling-spacing",
+      "matched": 11,
+      "falsePositives": 0,
+      "precision": 1
+    },
+    {
+      "key": "nav/position-shift",
+      "matched": 24,
+      "falsePositives": 0,
+      "precision": 1
+    },
+    {
+      "key": "page/primary-action",
+      "matched": 5,
+      "falsePositives": 0,
+      "precision": 1
+    },
+    {
+      "key": "spacing/off-scale",
+      "matched": 20,
+      "falsePositives": 0,
+      "precision": 1
+    },
+    {
+      "key": "state/inconsistent-hover",
+      "matched": 7,
+      "falsePositives": 0,
+      "precision": 1
+    },
+    {
+      "key": "state/missing-focus",
+      "matched": 14,
+      "falsePositives": 0,
+      "precision": 1
+    }
+  ],
+  "cleanCaseFalsePositives": 0,
+  "falsePositiveSamples": [],
+  "missedSamples": [
+    {
+      "faultId": "dead-hover",
+      "ruleIds": [
+        "state/inconsistent-hover"
+      ],
+      "category": "communicational",
+      "pageId": "contact"
+    },
+    {
+      "faultId": "dead-hover",
+      "ruleIds": [
+        "state/inconsistent-hover"
+      ],
+      "category": "communicational",
+      "pageId": "contact"
+    }
+  ]
+}
