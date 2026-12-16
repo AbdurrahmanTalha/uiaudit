@@ -1,99 +1,109 @@
 # uiaudit
 
-uiaudit is a linter for rendered interfaces: single-file HTML artifacts, folders of pages and live websites. It works the way ESLint does for code. Point it at pages and it returns issues, each with a rule ID, a severity, a location, an explanation and, where possible, a fix.
+A linter for rendered web pages. It checks the parts of a UI that code linters can't see, such as spacing, colours, focus states, accessibility and wording.
 
-It renders every page in a real Chromium browser and audits the pages **together**, as one site. That lets it catch what a single-page check can't: a button styled differently on one page, a nav that moves, a feature called "Bulletins" in the menu, "Operation Bulletins" in the title and "OB" on the dashboard.
+[![npm](https://img.shields.io/npm/v/uiaudit.svg)](https://www.npmjs.com/package/uiaudit)
+[![node](https://img.shields.io/node/v/uiaudit.svg)](https://nodejs.org)
+[![license](https://img.shields.io/npm/l/uiaudit.svg)](./LICENSE)
 
-Every check is a rule, and every rule lives in a plugin. The built-in checks use the same public API you would use to write your own.
+uiaudit opens each page in Chromium and audits all of them together as one site. That lets it find problems that only show up across pages. One example is a nav that moves between pages. Another is a button that is 44px tall everywhere except checkout. A third is a feature called "Bulletins" in the menu, "Operation bulletin" in a heading and "OB" on the dashboard.
 
-| Area | What it checks |
-| --- | --- |
-| Visual (`@uiaudit/plugin-visual`) | near-duplicate colours, off-scale spacing, type-scale sprawl, component drift, near-alignment, uneven sibling spacing |
-| Interaction (`@uiaudit/plugin-interaction`) | missing focus styles, inconsistent hover, cursor affordance, nav position shifts, competing primary actions, broken flow steps, flow label continuity |
-| Accessibility (`@uiaudit/plugin-a11y`) | axe-core rules (contrast, names, alt text, labels) plus a 24px target-size check |
-| Content (`@uiaudit/plugin-content`) | one concept with several names, glossary terms, undefined abbreviations, vague links, label drift, length, readability, casing, formats, inclusive language, missing information |
-
-## Quick start
-
-Requirements: Node 20+, pnpm, and Playwright's Chromium (`npx playwright install chromium`).
-
-```bash
-pnpm install
-pnpm build
-pnpm uiaudit examples/booking/*.html
-```
-
-With no config file, uiaudit runs every `recommended` preset and infers design tokens from the pages. Rules that need a context file or flows are skipped, with a one-line notice.
-
-Output from the bundled example (`examples/booking`: three ClinicBook booking pages with seeded defects):
+It works like ESLint. Every issue comes with a rule ID, a severity and the element it applies to, and most come with a fix.
 
 ```
-notice: No config file found: running recommended presets with inferred tokens.
-examples/booking/confirm.html (desktop)
-  error    button "Click here to confirm your booking now" shows no visible change when focused  state/missing-focus
-           Add a :focus-visible style, for example outline: 2px solid currentColor; outline-offset: 2px. · body > main > p:nth-of-type(2) > button
-  warning  "Operation bulletin" is called 2 different things across 2 pages  content/term-variants
-           Write "Operation bulletin (OB)" the first time on examples/booking/confirm. · body > main > p:nth-of-type(1)
-  warning  "OB" is used on examples/booking/confirm before it is defined     content/undefined-abbreviation
-           Write the full term followed by "(OB)" the first time it appears on this page. · body > main > p:nth-of-type(1)
-  warning  This button has 7 words (limit 4)                                 content/length
-           Shorten this button to fit the limit. · body > main > p:nth-of-type(2) > button
-
 examples/booking/home.html (desktop)
-  warning  #2463ea is nearly identical to #2563eb (ΔE 0.2)                   color/near-duplicate
+  warning  #2463ea is nearly identical to #2563eb (ΔE 0.2)          color/near-duplicate
            Use #2563eb instead of #2463ea. · #bulletins > div > div:nth-of-type(1) > p
-  warning  margin-top 13px off the 8px spacing scale                         spacing/off-scale
+  warning  margin-top 13px off the 8px spacing scale                spacing/off-scale
            margin-top: use 16px · #bulletins > div > div:nth-of-type(2)
-  warning  Times use 2 formats: "10:00" (24h, 4 uses), "5pm" (12h-lower, 1 use)  content/format
-           Use the 24h format for every time. · #bulletins > div > div:nth-of-type(3) > p
-  warning  "click here" does not say where the link goes                     content/vague-link
+  warning  "click here" does not say where the link goes            content/vague-link
            Describe the destination, for example "See clinic opening hours". · #bulletins > p > a
 
-examples/booking/pick-time.html (desktop)
-  warning  Placeholder "Your full name" is the only label for this field     content/placeholder-label
-           Add a visible label, such as <label for="…">Your full name</label>. · body > main > div:nth-of-type(2) > input
-  warning  1 button(s) on examples/booking/pick-time differ from the dominant button style (height 44px → 40px, radius 4px → 8px, padding 10px 24px → 8px 24px)  component/drift
-           Match the dominant button style: height 44px → 40px, radius 4px → 8px, padding 10px 24px → 8px 24px. · body > main > p:nth-of-type(2) > a:nth-of-type(1)
-  warning  padding-top 10px, padding-bottom 10px off the 8px spacing scale   spacing/off-scale
-           padding-top: use 8px; padding-bottom: use 8px · body > main > p:nth-of-type(2) > a:nth-of-type(1)
-  warning  a "Back": top edge is 2px off a "Continue"                        layout/near-alignment
-           Move the top edge 2px up so it lines up with its siblings; check for a stray margin, border or padding. · body > main > p:nth-of-type(2) > a:nth-of-type(2), body > main > p:nth-of-type(2) > a:nth-of-type(1)
-
-ℹ Skipped 2 rule(s) that need flows (define them in the context file): flow/broken-step, flow/label-continuity.
-ℹ Skipped 3 rule(s) that need a context file (uiaudit.context.yaml): content/glossary, content/casing, content/missing-info.
-
-✖ 12 issues (1 error, 11 warnings) · 0 suppressed · 0 stale suppressions · 3 pages · 2.8s
+✖ 12 issues (1 error, 11 warnings) · 3 pages · 2.8s
 ```
 
-Run `cd examples/booking && pnpm uiaudit` to use that folder's config and context file. With the glossary in the context file, "Bulletins" in the nav joins the naming cluster, so the site-level issue becomes the error `"Operation bulletin" is called 3 different things across 3 pages`. The booking flow also runs, through home, pick-time and confirm.
+## Install
 
-## CLI
+You need Node 20 or later.
 
 ```bash
-uiaudit [targets…]                    # lint everything configured, or the given files, folders, globs or URLs
-uiaudit visual | interaction | a11y | content | flows   # one analysis at a time
-uiaudit --rule content/term-variants ./site.html        # a single rule
-uiaudit audit --changed               # only pages whose content changed since the baseline
-uiaudit explain <rule>                # what a rule checks, why, examples and options
-uiaudit rules                         # every rule from installed plugins, with its status
-uiaudit fix --dry-run                 # show fixes; `uiaudit fix` applies html fixes to local .html files
-uiaudit watch ./artifact.html         # re-lint on every save
-uiaudit init <url|file>               # draft uiaudit.config.ts and uiaudit.context.yaml
-uiaudit auth login|check|export|logout <profile>        # logged-in pages
-uiaudit glossary review | accept <cluster>               # naming variants
-uiaudit baseline save                 # later runs report only new issues
-uiaudit new plugin <name> | new rule <id>                # scaffolding
+npm install --save-dev uiaudit
+npx playwright install chromium
 ```
 
-Common flags: `--format stylish|json|markdown|html|github`, `--max-warnings <n>`, `--quiet`, `--viewports mobile,desktop`, `--baseline <file>`, `--context <file>`, `--profile <name>`.
+The second command downloads the browser uiaudit renders pages in. You only need to run it once per machine.
 
-Exit codes: `0` no errors and warnings within `--max-warnings`; `1` errors found, or too many warnings; `2` config error or run failure.
+## Usage
 
-## Config
+Point it at files, folders, globs or URLs:
 
-`uiaudit.config.ts` (`.mts`, `.js` and `.json` work too):
+```bash
+npx uiaudit index.html
+npx uiaudit ./dist
+npx uiaudit "pages/**/*.html"
+npx uiaudit https://example.com
+```
+
+You don't need a config file to start. Without one, uiaudit turns on every recommended rule and works out your design tokens (colours, spacing scale, type sizes) from the pages themselves. A few rules depend on information it can't guess, such as your glossary or user flows. Those rules are skipped, and the output says which ones were skipped and why.
+
+To generate a starting config from an existing page or site:
+
+```bash
+npx uiaudit init https://example.com
+```
+
+This writes `uiaudit.config.ts` and `uiaudit.context.yaml`, which you can then edit.
+
+### Commands
+
+| Command                                                     | What it does                                                                         |
+| ----------------------------------------------------------- | ------------------------------------------------------------------------------------ |
+| `uiaudit [targets…]`                                        | Lint the given targets, or whatever the config lists                                 |
+| `uiaudit visual`, `interaction`, `a11y`, `content`, `flows` | Run one area only                                                                    |
+| `uiaudit --rule <id> <target>`                              | Run a single rule                                                                    |
+| `uiaudit watch <file>`                                      | Lint again on every save                                                             |
+| `uiaudit fix --dry-run`                                     | Show the fixes. Drop `--dry-run` to apply them to local `.html` files                |
+| `uiaudit explain <rule>`                                    | Show what a rule checks, why it matters, and examples                                |
+| `uiaudit rules`                                             | List every installed rule and whether it is on                                       |
+| `uiaudit baseline save`                                     | Record current issues so later runs only report new ones                             |
+| `uiaudit audit --changed`                                   | Lint only pages that changed since the baseline                                      |
+| `uiaudit auth login <profile>`                              | Save a login so uiaudit can reach signed-in pages (also `check`, `export`, `logout`) |
+| `uiaudit glossary review`                                   | Review groups of terms that look like names for the same thing                       |
+| `uiaudit init <url\|file>`                                  | Write a starter config and context file                                              |
+
+Useful flags: `--format stylish|json|markdown|html|github`, `--max-warnings <n>`, `--quiet`, `--viewports mobile,desktop`, `--baseline <file>`, `--context <file>`, `--profile <name>`.
+
+uiaudit exits with `0` when there are no errors and the warning count is within `--max-warnings`. It exits with `1` when there are errors or too many warnings, and with `2` when the config is invalid or the run fails.
+
+### In CI
+
+```bash
+npx uiaudit --format github --max-warnings 0
+```
+
+The `github` format writes annotations onto the pull request diff. If you'd rather use an Action, `@uiaudit/action` does the same and adds a step summary.
+
+## What it checks
+
+36 rules in four built-in plugins:
+
+- **Visual.** Near-duplicate colours, spacing off the scale, too many type sizes, components that drift from their usual style, edges that are almost aligned, uneven gaps between siblings.
+- **Interaction.** Missing focus styles, inconsistent hover states, wrong cursors, navigation that shifts between pages, competing primary buttons, broken steps in a user flow.
+- **Accessibility.** The axe-core checks (contrast, accessible names, alt text, labels), plus a 24px minimum target size.
+- **Content.** One concept with several names, undefined abbreviations, vague link text, labels that don't match their destination, overlong text, readability, casing, mixed date and number formats, non-inclusive wording, and missing information.
+
+The full list is in [Rules](#rules) below. Run `npx uiaudit explain <rule>` for details on any of them.
+
+## Configuration
+
+uiaudit looks for `uiaudit.config.ts` in the current folder. `.mts`, `.js` and `.json` also work. The config imports the plugins it uses, so install them alongside the CLI:
+
+```bash
+npm install --save-dev @uiaudit/core @uiaudit/plugin-visual @uiaudit/plugin-interaction @uiaudit/plugin-a11y @uiaudit/plugin-content
+```
 
 ```ts
+// uiaudit.config.ts
 import { defineConfig } from '@uiaudit/core';
 import a11y from '@uiaudit/plugin-a11y';
 import content from '@uiaudit/plugin-content';
@@ -105,7 +115,12 @@ export default defineConfig({
   sources: [{ use: 'files', include: ['*.html'] }, { use: 'flows' }],
   viewports: ['desktop'],
   plugins: [visual, interaction, a11y, content],
-  extends: ['visual/recommended', 'interaction/recommended', 'a11y/recommended', 'content/recommended'],
+  extends: [
+    'visual/recommended',
+    'interaction/recommended',
+    'a11y/recommended',
+    'content/recommended',
+  ],
   rules: {
     'spacing/off-scale': ['warn', { base: 8 }],
     'content/length': ['warn', { button: 3, heading: 8 }],
@@ -114,15 +129,44 @@ export default defineConfig({
 });
 ```
 
-The optional **context file** (`uiaudit.context.yaml`) says what the product is, who it is for, what each page must show, the glossary, the voice and the user flows. Rules such as `content/glossary`, `content/missing-info` and the `flow/*` rules read it. See `examples/booking/uiaudit.context.yaml` for a full example.
+### Context file
 
-Suppress a single element with `data-uiaudit-disable="rule-id"` (covers its subtree) or `<!-- uiaudit-disable-next-element rule-id -- reason -->`. Suppressions that stop matching are reported as `core/unused-suppression`.
+`uiaudit.context.yaml` is optional. It describes the product in terms the rules can check against: who it's for, what each page has to show, your glossary, your voice and tone rules, and the user flows to step through. `content/glossary`, `content/casing`, `content/missing-info` and the `flow/*` rules all need it.
 
-**Integrations:** `@uiaudit/playwright` adds `await expect(page).toBeConsistent()`. `@uiaudit/action` is a GitHub Action that writes a step summary and annotations. `@uiaudit/mcp` (started with `uiaudit-mcp`) lets an agent call `lint`, `explain_rule` and `list_rules` on the HTML it just generated.
+`uiaudit init` writes a first draft for you. The [booking example](examples/booking/uiaudit.context.yaml) shows a complete one.
 
-## Writing a rule or plugin
+### Ignoring issues
 
-`uiaudit new plugin acme` scaffolds a plugin with a rule, its RuleTester test and its docs page. A rule declares metadata and returns visitors. The engine walks all pages once, and cross-page rules do their work in `siteEnd`.
+To silence a rule for one element and everything inside it, add an attribute:
+
+```html
+<section data-uiaudit-disable="color/near-duplicate">…</section>
+```
+
+To silence the next element only, add a comment with a reason:
+
+```html
+<!-- uiaudit-disable-next-element content/length -- legal wording, can't shorten -->
+<button>…</button>
+```
+
+If a suppression stops matching anything, uiaudit reports it as `core/unused-suppression`, so stale ones don't pile up.
+
+## Integrations
+
+- **Playwright.** `@uiaudit/playwright` adds a matcher you can use in existing tests: `await expect(page).toBeConsistent()`.
+- **GitHub Actions.** `@uiaudit/action` posts annotations and a step summary.
+- **AI agents.** `@uiaudit/mcp` is an MCP server (run `uiaudit-mcp`). It gives an agent `lint`, `explain_rule` and `list_rules` tools, so it can check HTML it has just generated.
+
+## Writing your own rules
+
+The built-in rules use the same public API as your own rules, so a custom rule can do anything a built-in one does. Generate a plugin with a sample rule, a test and a docs page:
+
+```bash
+npx uiaudit new plugin acme
+```
+
+A rule declares its metadata and returns visitors. The engine walks every page once. Rules that compare pages do that work in `siteEnd`.
 
 ```ts
 import { defineRule } from '@uiaudit/core';
@@ -145,12 +189,18 @@ export const onePrimaryButton = defineRule({
   create(ctx) {
     return {
       page(page) {
-        const primaries = page.nodes.filter((node) => node.role === 'button' && node.attrs.class?.includes('primary'));
+        const primaries = page.nodes.filter(
+          (node) =>
+            node.role === 'button' && node.attrs.class?.includes('primary'),
+        );
         if (primaries.length <= ctx.options.max) return;
         ctx.report({
           message: `${primaries.length} primary buttons on this page (max ${ctx.options.max})`,
           nodeIds: primaries.map((node) => node.id),
-          fix: { kind: 'suggestion', text: 'Keep one primary action; make the others secondary.' },
+          fix: {
+            kind: 'suggestion',
+            text: 'Keep one primary action; make the others secondary.',
+          },
         });
       },
     };
@@ -158,7 +208,7 @@ export const onePrimaryButton = defineRule({
 });
 ```
 
-Bundle rules into a plugin and add a preset:
+Group rules into a plugin and give it a preset:
 
 ```ts
 import { API_VERSION, definePlugin } from '@uiaudit/core';
@@ -172,133 +222,138 @@ export default definePlugin({
 });
 ```
 
-Test it in a real browser with `RuleTester`:
+Test rules in a real browser with `RuleTester` from `@uiaudit/testing`:
 
 ```ts
 import { RuleTester } from '@uiaudit/testing';
 
 new RuleTester({ viewports: ['desktop'] }).run(onePrimaryButton, {
-  valid: [{ html: '<button class="primary">Publish</button><button>Save draft</button>' }],
-  invalid: [{ html: '<button class="primary">Save</button><button class="primary">Publish</button>', issues: [{ messageIncludes: '2 primary buttons', nodeCount: 2 }] }],
+  valid: [
+    {
+      html: '<button class="primary">Publish</button><button>Save draft</button>',
+    },
+  ],
+  invalid: [
+    {
+      html: '<button class="primary">Save</button><button class="primary">Publish</button>',
+      issues: [{ messageIncludes: '2 primary buttons', nodeCount: 2 }],
+    },
+  ],
 });
 ```
 
-Rules can also use shared **analyzers** (`tokens`, `component-clusters`, `site-index`, `concepts`, `readability`) through `uses` and `ctx.analysis(id)`. Plugins can add extractors (extra data captured from the page), sources (what to lint) and formatters.
-
-## Repository layout
-
-| Path | Package |
-| --- | --- |
-| `packages/core` | engine, config, session, suppressions, baselines, fixes, contract types |
-| `packages/capture` | Playwright capture, static server, crawl and sitemap sources, auth |
-| `packages/cli` | the `uiaudit` command and `lintTargets` API |
-| `packages/testing` | `RuleTester` |
-| `packages/mcp`, `packages/playwright`, `packages/action` | integrations |
-| `packages/formatters` | stylish, json, markdown, html, github |
-| `plugins/*` | visual, interaction, a11y, content |
-| `tools/bench` | seeded-defect benchmark |
-| `docs` | generated rule docs |
-| `examples/booking` | three-page example with seeded defects |
-
-```bash
-pnpm typecheck     # strict TypeScript across the repo
-pnpm test          # vitest, with real Chromium
-pnpm build         # tsup for every package
-pnpm docs          # regenerate docs/rules from rule metadata
-pnpm bench         # run the seeded-defect benchmark
-```
+Rules can also reuse shared analyzers (`tokens`, `component-clusters`, `site-index`, `concepts`, `readability`) by listing them in `uses` and reading them with `ctx.analysis(id)`. Besides rules, plugins can add extractors (extra data captured from each page), sources (new kinds of target) and output formatters.
 
 ## Rules
 
-36 rules across 5 plugins. Each links to a page generated from the rule's metadata (`pnpm docs`); `uiaudit explain <rule>` prints the same in the terminal.
+Each rule has a docs page in [`docs/rules`](docs/rules), generated from its metadata. `npx uiaudit explain <rule>` prints the same page in your terminal.
 
-### a11y
+### Accessibility
 
-| rule | scope | default | description |
-| --- | --- | --- | --- |
-| [`a11y/axe`](docs/rules/a11y/axe.md) | page | error | Other axe-core accessibility violations. |
-| [`a11y/button-name`](docs/rules/a11y/button-name.md) | page | error | Buttons should have an accessible name. |
-| [`a11y/color-contrast`](docs/rules/a11y/color-contrast.md) | page | error | Text should have enough contrast against its background. |
-| [`a11y/image-alt`](docs/rules/a11y/image-alt.md) | page | error | Images should have alternative text. |
-| [`a11y/label`](docs/rules/a11y/label.md) | page | error | Form fields should have labels. |
-| [`a11y/link-name`](docs/rules/a11y/link-name.md) | page | error | Links should have discernible text. |
-| [`a11y/target-size`](docs/rules/a11y/target-size.md) | page | warning | Touch and click targets should be at least 24×24px or spaced well apart. |
+| Rule                  | Default | Checks that                                                        |
+| --------------------- | ------- | ------------------------------------------------------------------ |
+| `a11y/axe`            | error   | no other axe-core violations are present                           |
+| `a11y/button-name`    | error   | buttons have an accessible name                                    |
+| `a11y/color-contrast` | error   | text has enough contrast with its background                       |
+| `a11y/image-alt`      | error   | images have alt text                                               |
+| `a11y/label`          | error   | form fields have labels                                            |
+| `a11y/link-name`      | error   | links have readable text                                           |
+| `a11y/target-size`    | warning | click and touch targets are at least 24×24px, or spaced well apart |
 
-### interaction
+### Interaction
 
-| rule | scope | default | description |
-| --- | --- | --- | --- |
-| [`affordance/cursor`](docs/rules/affordance/cursor.md) | page | warning | Clickable elements should show a pointer cursor, and nothing else should. |
-| [`flow/broken-step`](docs/rules/flow/broken-step.md) | flow | error | Every action in a flow should work and move the user forward. |
-| [`flow/label-continuity`](docs/rules/flow/label-continuity.md) | flow | warning | The control that moves a flow forward should name the page it leads to. |
-| [`nav/position-shift`](docs/rules/nav/position-shift.md) | site | warning | The header and navigation should stay in the same place with the same links on every page. |
-| [`page/primary-action`](docs/rules/page/primary-action.md) | page | warning | Each page should have one visually dominant main action, labelled as the context expects. |
-| [`state/inconsistent-hover`](docs/rules/state/inconsistent-hover.md) | site | warning | Elements that look the same should react to hover the same way. |
-| [`state/missing-focus`](docs/rules/state/missing-focus.md) | node | error | Interactive elements should change visibly when they receive keyboard focus. |
+| Rule                       | Default | Checks that                                                                   |
+| -------------------------- | ------- | ----------------------------------------------------------------------------- |
+| `affordance/cursor`        | warning | clickable things show a pointer cursor, and nothing else does                 |
+| `flow/broken-step`         | error   | every action in a flow works and moves the user on                            |
+| `flow/label-continuity`    | warning | the control that moves a flow forward names the page it leads to              |
+| `nav/position-shift`       | warning | the header and nav stay in the same place, with the same links, on every page |
+| `page/primary-action`      | warning | each page has one dominant main action with the label you'd expect            |
+| `state/inconsistent-hover` | warning | elements that look the same react to hover the same way                       |
+| `state/missing-focus`      | error   | interactive elements change visibly on keyboard focus                         |
 
-### visual
+### Visual
 
-| rule | scope | default | description |
-| --- | --- | --- | --- |
-| [`color/near-duplicate`](docs/rules/color/near-duplicate.md) | site | warning | Colours that are almost, but not exactly, the same should be one colour. |
-| [`component/drift`](docs/rules/component/drift.md) | site | warning | Components of the same type should share one style. |
-| [`layout/near-alignment`](docs/rules/layout/near-alignment.md) | page | warning | Edges that are almost aligned should be exactly aligned. |
-| [`layout/sibling-spacing`](docs/rules/layout/sibling-spacing.md) | page | warning | Repeated sibling items (cards, list items, buttons) should be evenly spaced. |
-| [`spacing/off-scale`](docs/rules/spacing/off-scale.md) | node | warning | Padding, margins and gaps should sit on the spacing scale. |
-| [`type/scale-sprawl`](docs/rules/type/scale-sprawl.md) | site | warning | Typography should use a small, deliberate set of sizes and families. |
+| Rule                     | Default | Checks that                                                  |
+| ------------------------ | ------- | ------------------------------------------------------------ |
+| `color/near-duplicate`   | warning | colours that are almost the same are made the same           |
+| `component/drift`        | warning | components of one type share one style                       |
+| `layout/near-alignment`  | warning | edges that are almost aligned are exactly aligned            |
+| `layout/sibling-spacing` | warning | repeated items such as cards or list items are evenly spaced |
+| `spacing/off-scale`      | warning | padding, margins and gaps sit on the spacing scale           |
+| `type/scale-sprawl`      | warning | the site uses a small set of font sizes and families         |
 
-### content
+### Content
 
-| rule | scope | default | description |
-| --- | --- | --- | --- |
-| [`content/action-label-drift`](docs/rules/content/action-label-drift.md) | site | warning | The same action should have the same label on every page. |
-| [`content/casing`](docs/rules/content/casing.md) | text | warning | Buttons and headings should follow the casing set by the voice rules. |
-| [`content/format`](docs/rules/content/format.md) | site | warning | Dates, times, prices and numbers should use one format across the site. |
-| [`content/glossary`](docs/rules/content/glossary.md) | text | warning | Use the house term from the glossary instead of the terms it says to avoid. |
-| [`content/inclusive`](docs/rules/content/inclusive.md) | text | warning | Avoid gendered, ableist and other non-inclusive language. |
-| [`content/label-destination`](docs/rules/content/label-destination.md) | site | warning | Link and button text should match the title of the page it leads to. |
-| [`content/length`](docs/rules/content/length.md) | text | warning | Text should stay within the word or sentence limit for its role. |
-| [`content/missing-info`](docs/rules/content/missing-info.md) | page | error | Each page shows the information the context says it must show. |
-| [`content/placeholder-label`](docs/rules/content/placeholder-label.md) | node | warning | Form fields need a real label, not just placeholder text. |
-| [`content/readability`](docs/rules/content/readability.md) | page | warning | Text should not be harder to read than the audience's reading level. |
-| [`content/term-variants`](docs/rules/content/term-variants.md) | site | error | One concept should have one name across the whole site. |
-| [`content/undefined-abbreviation`](docs/rules/content/undefined-abbreviation.md) | page | warning | Define an abbreviation on the page before using it on its own. |
-| [`content/vague-link`](docs/rules/content/vague-link.md) | site | warning | Link text should say where it goes, and the same text should not go to different places. |
+| Rule                             | Default | Checks that                                                                   |
+| -------------------------------- | ------- | ----------------------------------------------------------------------------- |
+| `content/action-label-drift`     | warning | the same action has the same label on every page                              |
+| `content/casing`                 | warning | buttons and headings follow your casing rules                                 |
+| `content/format`                 | warning | dates, times, prices and numbers use one format across the site               |
+| `content/glossary`               | warning | the glossary's preferred term is used instead of the ones it lists to avoid   |
+| `content/inclusive`              | warning | wording avoids gendered, ableist and other non-inclusive terms                |
+| `content/label-destination`      | warning | link and button text matches the title of the page it opens                   |
+| `content/length`                 | warning | text stays within the word or sentence limit for its role                     |
+| `content/missing-info`           | error   | each page shows what the context file says it must                            |
+| `content/placeholder-label`      | warning | form fields have a real label, not only a placeholder                         |
+| `content/readability`            | warning | text is no harder to read than your audience's reading level                  |
+| `content/term-variants`          | error   | each concept has one name across the site                                     |
+| `content/undefined-abbreviation` | warning | abbreviations are spelled out on the page before they're used alone           |
+| `content/vague-link`             | warning | link text says where it goes, and the same text always goes to the same place |
 
-### core
+### Core
 
-| rule | scope | default | description |
-| --- | --- | --- | --- |
-| [`core/auth-expired`](docs/rules/core/auth-expired.md) | site | error | A login session could not be resolved or verified, so logged-in pages were not audited. |
-| [`core/rule-error`](docs/rules/core/rule-error.md) | site | error | A rule crashed while running; the rest of the run continued. |
-| [`core/unused-suppression`](docs/rules/core/unused-suppression.md) | site | warning | An inline suppression no longer matches any issue. |
+| Rule                      | Default | Reports when                                                        |
+| ------------------------- | ------- | ------------------------------------------------------------------- |
+| `core/auth-expired`       | error   | a saved login couldn't be verified, so signed-in pages were skipped |
+| `core/rule-error`         | error   | a rule crashed (the rest of the run still finishes)                 |
+| `core/unused-suppression` | warning | an inline suppression no longer matches any issue                   |
 
-## Benchmark
+## How accurate is it?
 
-`tools/bench/` generates small three-page clinic websites (home, services, contact) from a seed, with four brand themes. It then injects known faults: physical (button drift, a 13px gap, uneven sibling gaps, near-duplicate colours, near-alignment), communicational (no focus style, reordered nav, no pointer cursor, dead hover, competing primary buttons), content (one concept with three names, vague links, long button text, placeholder-only labels, undefined abbreviations, non-inclusive wording) and accessibility (missing alt, low contrast, empty buttons). Every fault carries a ground-truth label: the page and the rule IDs that count as finding it. Every fifth site is left clean.
+The repo includes a benchmark that generates small three-page sites, plants known defects in them and checks what uiaudit finds with its default settings. One site in five is left clean to catch false alarms. On the latest run (60 sites, 180 pages, 144 planted defects):
 
-Each site is linted with the zero-config defaults. An issue that matches no label counts as a false positive. A label counts as found when at least one matching issue is reported.
+| Precision      | Recall          | False positives on clean sites |
+| -------------- | --------------- | ------------------------------ |
+| 100% (198/198) | 98.6% (142/144) | 0                              |
 
-Latest run (`pnpm bench`, seed 20261201, 60 sites, 12 of them clean, 180 pages, 140s):
+Both misses were hover defects on buttons whose style had also been changed. Once a button no longer matches the others, there's nothing to compare its hover state against.
 
-| metric | value |
-| --- | --- |
-| precision | 100.0% (198/198 issues) |
-| recall | 98.6% (142/144 faults) |
-| F1 | 99.3% |
-| false positives on clean sites | 0 |
+Keep in mind that these sites are synthetic and tidy. The benchmark shows the rules find what they were built to find without false alarms. It doesn't tell you how precise uiaudit will be on a messy production site. Full results are in [`tools/bench/results/latest.md`](tools/bench/results/latest.md).
 
-| category | detected | recall |
-| --- | --- | --- |
-| accessibility | 23/23 | 100.0% |
-| communicational | 35/37 | 94.6% |
-| content | 38/38 | 100.0% |
-| physical | 46/46 | 100.0% |
+## Contributing
 
-The two misses are `dead-hover` faults that landed on a page whose only primary button was also restyled by `button-drift`. The button no longer matches the other primary buttons, so drift is reported and the hover comparison has nothing to compare it with. Full per-fault and per-rule tables are in `tools/bench/results/latest.md`.
+uiaudit is a pnpm monorepo. To work on it from source:
 
-These numbers measure seeded, synthetic defects on clean, simple pages. They show the rules find what they are designed to find without false alarms on a tidy base. They do not predict precision on messy real-world sites.
+```bash
+git clone <repo-url>
+cd uiaudit
+pnpm install
+npx playwright install chromium
+pnpm build
+pnpm uiaudit examples/booking/*.html
+```
 
-## Licence
+| Script           | What it does                               |
+| ---------------- | ------------------------------------------ |
+| `pnpm typecheck` | Strict TypeScript across the repo          |
+| `pnpm test`      | Vitest, with real Chromium                 |
+| `pnpm build`     | Build every package with tsup              |
+| `pnpm docs`      | Regenerate `docs/rules` from rule metadata |
+| `pnpm bench`     | Run the seeded-defect benchmark            |
 
-MIT
+| Path                                                     | Contents                                                     |
+| -------------------------------------------------------- | ------------------------------------------------------------ |
+| `packages/core`                                          | Engine, config, suppressions, baselines, fixes, public types |
+| `packages/capture`                                       | Playwright capture, static server, crawling, sitemaps, auth  |
+| `packages/cli`                                           | The `uiaudit` command                                        |
+| `packages/testing`                                       | `RuleTester`                                                 |
+| `packages/formatters`                                    | stylish, json, markdown, html, github                        |
+| `packages/mcp`, `packages/playwright`, `packages/action` | Integrations                                                 |
+| `plugins/*`                                              | The visual, interaction, a11y and content plugins            |
+| `tools/bench`                                            | The benchmark                                                |
+| `examples/booking`                                       | Three-page example site with planted defects                 |
+
+## License
+
+[MIT](./LICENSE)
