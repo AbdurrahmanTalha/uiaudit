@@ -3,31 +3,57 @@ import { describe, expect, it } from 'vitest';
 import { createCleanLintResult, createLintResult, PLAIN_CONTEXT } from './fixtures/index';
 
 describe('stylish', () => {
-  it('renders the plan section 10 layout', async () => {
+  it('numbers each issue and labels its element, fix, location and rule', async () => {
     const output = await stylish.format(createLintResult(), PLAIN_CONTEXT);
-    const width = 64;
-
-    const row = (severity: string, message: string, ruleId: string): string =>
-      `  ${severity.padEnd(9)}${message.padEnd(width)}  ${ruleId}`;
 
     expect(output).toBe(
       [
         'artifacts/booking.html (desktop)',
-        row('error', '3 buttons differ from the dominant button style', 'component/drift'),
-        '           radius 6px → 8px, height 38px → 40px · .confirm-btn, .back-btn, #retry',
-        row('warning', '13px gap is off the 8px spacing scale', 'spacing/off-scale'),
-        '           .card-list > .card:nth-child(2)',
-        row('warning', 'Button text is 6 words (max 3): "Click here to confirm your booking"', 'content/length'),
-        '           suggestion: "Confirm booking"',
+        '',
+        '  1  error    3 buttons differ from the dominant button style',
+        '     fix      radius 6px → 8px, height 38px → 40px',
+        '     where    .confirm-btn',
+        '              .back-btn',
+        '              #retry',
+        '     rule     component/drift',
+        '',
+        '  2  warning  13px gap is off the 8px spacing scale',
+        '     element  <div.card.wide> "Flu vaccines are available"',
+        '     where    .card-list > .card:nth-child(2)',
+        '     rule     spacing/off-scale',
+        '',
+        '  3  warning  Button text is 6 words (max 3): "Click here to confirm your booking"',
+        '     rewrite  "Confirm booking"',
+        '     where    .confirm-btn',
+        '     rule     content/length',
         '',
         'site (5 pages)',
-        row('error', '"Operation bulletin" is called 3 different things', 'content/term-variants'),
-        '           "Bulletin" in nav + 1 title · "OB" on dashboard (never defined)',
+        '',
+        '  1  error    "Operation bulletin" is called 3 different things',
+        '     pages    booking@desktop, dashboard@desktop, settings@desktop',
+        '     fix      "Bulletin" in nav + 1 title · "OB" on dashboard (never defined)',
+        '     rule     content/term-variants',
+        '',
+        'To see these on a screenshot, add: -f html -o report.html',
         '',
         '✖ 4 issues (2 errors, 2 warnings) · 1 suppressed · 0 stale suppressions · 5 pages · 2.4s',
         '',
       ].join('\n'),
     );
+  });
+
+  it('strips control characters from page text', async () => {
+    const result = createLintResult();
+
+    result.issues = result.issues.map((issue) => ({
+      ...issue,
+      location: { ...issue.location, elements: [{ tag: 'p', id: 'note', classes: [], text: 'red\u001b[31m' }] },
+    }));
+
+    const output = await stylish.format(result, PLAIN_CONTEXT);
+
+    expect(output).toContain('<p#note> "red[31m"');
+    expect(output).not.toContain('\u001b');
   });
 
   it('prints a clean summary when there are no issues', async () => {
@@ -63,7 +89,7 @@ describe('stylish', () => {
     const output = await stylish.format(result, PLAIN_CONTEXT);
 
     expect(output).toContain('ℹ Skipped 1 rule(s) that need flows');
-    expect(output).toContain('.a, .b, .c +2 more');
+    expect(output).toMatch(/where +\.a\n +\.b\n +\.c\n +\+2 more\n/);
     expect(output).toContain('✖ 1 issue (0 errors, 0 warnings, 1 info)');
   });
 

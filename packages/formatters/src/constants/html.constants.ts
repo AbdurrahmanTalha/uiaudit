@@ -33,7 +33,10 @@ h2 { font-size: 17px; margin: 40px 0 8px; word-break: break-all; }
 .shot.fixed { overflow: auto; }
 .shot.fixed img { max-width: none; }
 .box { position: absolute; border: 2px solid var(--sev); background: color-mix(in srgb, var(--sev) 12%, transparent); }
-.box span { position: absolute; top: -2px; left: -2px; min-width: 20px; padding: 0 5px; background: var(--sev); color: #fff; font: 600 12px/20px system-ui, sans-serif; text-align: center; }
+.pins { position: absolute; display: flex; gap: 2px; pointer-events: none; }
+.pins.outside { justify-content: flex-end; padding-right: 2px; }
+.pin { flex: none; height: 20px; min-width: 20px; padding: 0 5px; border-radius: 3px; background: var(--sev); color: #fff; font: 600 12px/20px system-ui, sans-serif; text-align: center; text-decoration: none; pointer-events: auto; }
+ol.issues li:target { outline: 2px solid var(--sev); }
 ol.issues { padding: 0; list-style: none; margin: 16px 0 0; }
 ol.issues li { display: grid; grid-template-columns: 32px 1fr; gap: 8px; padding: 10px 12px; border: 1px solid var(--line); border-left: 4px solid var(--sev); border-radius: 6px; background: var(--card); margin-bottom: 8px; }
 .num { font-weight: 600; color: var(--sev); }

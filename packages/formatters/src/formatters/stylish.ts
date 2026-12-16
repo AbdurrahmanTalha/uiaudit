@@ -1,69 +1,77 @@
-import { defineFormatter, type IIssue, type ILintResult, type TSeverity } from '@uiaudit/core';
+import { defineFormatter, type IIssue, type ILintResult } from '@uiaudit/core';
 import { createColors } from 'picocolors';
 import {
-  STYLISH_CLEAN_TEXT,
-  STYLISH_DETAIL_INDENT,
-  STYLISH_FAIL_MARK,
-  STYLISH_INDENT,
-  STYLISH_MAX_MESSAGE_WIDTH,
-  STYLISH_NOTICE_MARK,
-  STYLISH_PASS_MARK,
-  STYLISH_RULE_GAP,
-  STYLISH_SEPARATOR,
-  STYLISH_SEVERITY_WIDTH,
+  STYLISH_LABEL_WIDTH,
+  STYLISH_NUMBER_GAP,
+  STYLISH_SCREENSHOT_HINT,
+  TERMINAL_INDENT,
+  TERMINAL_SEVERITY_WIDTH,
 } from '../constants/index';
-import type { IIssueGroup, TColors, TPainter } from '../types/index';
-import { countSeverities, groupIssues, issueCountText, issueDetail, nonEmptyGroups, runFacts } from '../utils/index';
+import type { IIssueGroup, IIssueRow, TColors } from '../types/index';
+import {
+  capList,
+  elementLabel,
+  groupIssues,
+  nonEmptyGroups,
+  noticeLines,
+  severityPainter,
+  summaryLine,
+} from '../utils/index';
 
-const severityPainter = (colors: TColors, severity: TSeverity): TPainter =>
-  ({ error: colors.red, warning: colors.yellow, info: colors.blue })[severity];
+const issueRows = (issue: IIssue): IIssueRow[] => {
+  const { elements = [], pages, selectors } = issue.location;
 
-const messageColumnWidth = (groups: IIssueGroup[]): number => {
-  const lengths = groups.flatMap((group) => group.issues.map((issue) => issue.message.length));
+  const rows: IIssueRow[] = [
+    { label: 'element', values: capList(elements.map(elementLabel)) },
+    { label: 'pages', values: pages.length > 1 ? [capList(pages).join(', ')] : [] },
+    { label: 'fix', values: issue.fix ? [issue.fix.text] : [] },
+    { label: 'rewrite', values: issue.rewrite ? [`"${issue.rewrite.after}"`] : [] },
+    { label: 'where', values: capList(selectors), dim: true },
+    { label: 'rule', values: [issue.ruleId], dim: true },
+  ];
 
-  return Math.min(STYLISH_MAX_MESSAGE_WIDTH, Math.max(0, ...lengths));
+  return rows.filter((row) => row.values.length > 0);
 };
 
-const issueLines = (issue: IIssue, width: number, colors: TColors): string[] => {
-  const severity = severityPainter(colors, issue.severity)(issue.severity.padEnd(STYLISH_SEVERITY_WIDTH));
-  const message = issue.message.padEnd(width);
-  const headline = `${STYLISH_INDENT}${severity}${message}${STYLISH_RULE_GAP}${colors.dim(issue.ruleId)}`;
-  const detail = issueDetail(issue);
+const rowLines = (row: IIssueRow, indent: string, colors: TColors): string[] =>
+  row.values.map((value, index) => {
+    const label = (index === 0 ? row.label : '').padEnd(STYLISH_LABEL_WIDTH);
 
-  return detail ? [headline, `${STYLISH_DETAIL_INDENT}${colors.dim(detail)}`] : [headline];
+    return `${indent}${colors.dim(label)}${row.dim ? colors.dim(value) : value}`;
+  });
+
+const issueLines = (issue: IIssue, number: string, colors: TColors): string[] => {
+  const severity = severityPainter(colors, issue.severity)(issue.severity.padEnd(TERMINAL_SEVERITY_WIDTH));
+  const prefix = `${TERMINAL_INDENT}${number}${STYLISH_NUMBER_GAP}`;
+  const indent = ' '.repeat(prefix.length);
+
+  return [
+    `${prefix}${severity}${colors.bold(issue.message)}`,
+    ...issueRows(issue).flatMap((row) => rowLines(row, indent, colors)),
+    '',
+  ];
 };
 
-const groupLines = (group: IIssueGroup, width: number, colors: TColors): string[] => [
-  colors.underline(group.label),
-  ...group.issues.flatMap((issue) => issueLines(issue, width, colors)),
-  '',
-];
+const groupLines = (group: IIssueGroup, colors: TColors): string[] => {
+  const numberWidth = String(group.issues.length).length;
 
-const noticeLines = (result: ILintResult, colors: TColors): string[] =>
-  result.notices.length === 0
-    ? []
-    : [...result.notices.map((notice) => colors.cyan(`${STYLISH_NOTICE_MARK} ${notice}`)), ''];
-
-const summaryLine = (result: ILintResult, colors: TColors): string => {
-  const facts = runFacts(result);
-
-  if (result.issues.length === 0) {
-    return colors.green(colors.bold([`${STYLISH_PASS_MARK} ${STYLISH_CLEAN_TEXT}`, ...facts].join(STYLISH_SEPARATOR)));
-  }
-
-  const text = [`${STYLISH_FAIL_MARK} ${issueCountText(result.issues)}`, ...facts].join(STYLISH_SEPARATOR);
-  const painter = countSeverities(result.issues).error > 0 ? colors.red : colors.yellow;
-
-  return painter(colors.bold(text));
+  return [
+    colors.underline(group.label),
+    '',
+    ...group.issues.flatMap((issue, index) => issueLines(issue, String(index + 1).padStart(numberWidth), colors)),
+  ];
 };
+
+const screenshotHintLines = (groups: IIssueGroup[], colors: TColors): string[] =>
+  groups.some((group) => group.page?.screenshot) ? [colors.dim(STYLISH_SCREENSHOT_HINT), ''] : [];
 
 export const renderStylish = (result: ILintResult, cwd: string, color: boolean): string => {
   const colors = createColors(color);
   const groups = nonEmptyGroups(groupIssues(result, cwd));
-  const width = messageColumnWidth(groups);
 
   const lines = [
-    ...groups.flatMap((group) => groupLines(group, width, colors)),
+    ...groups.flatMap((group) => groupLines(group, colors)),
+    ...screenshotHintLines(groups, colors),
     ...noticeLines(result, colors),
     summaryLine(result, colors),
   ];
