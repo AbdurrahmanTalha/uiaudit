@@ -31,6 +31,7 @@ const listSection = (title: string, items: string[], empty: string): string[] =>
 
 export const renderExplain = (rule: IRuleDescription, color: boolean): string => {
   const colors = pc.createColors(color);
+
   const lines = [
     ...headerLines(rule, colors.bold),
     '',
@@ -45,5 +46,6 @@ export const renderExplain = (rule: IRuleDescription, color: boolean): string =>
     ...listSection('Requires', rule.requires, 'nothing extra'),
     ...(rule.docs.url ? ['', `More: ${rule.docs.url}`] : []),
   ];
+
   return `${lines.join('\n')}\n`;
 };

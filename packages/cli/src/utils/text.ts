@@ -8,7 +8,13 @@ export const formatTable = (rows: readonly string[][]): string[] => {
     (acc, row) => row.map((cell, index) => Math.max(acc[index] ?? 0, cell.length)),
     [],
   );
-  return rows.map((row) => row.map((cell, index) => (index === row.length - 1 ? cell : padEnd(cell, widths[index] ?? 0))).join('  ').trimEnd());
+
+  return rows.map((row) =>
+    row
+      .map((cell, index) => (index === row.length - 1 ? cell : padEnd(cell, widths[index] ?? 0)))
+      .join('  ')
+      .trimEnd(),
+  );
 };
 
 export const indentLines = (text: string, prefix: string): string =>

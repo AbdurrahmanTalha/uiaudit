@@ -6,9 +6,16 @@ export const toPascalCase = (value: string): string => words(value).map(capitali
 
 export const toCamelCase = (value: string): string => {
   const pascal = toPascalCase(value);
+
   return `${pascal.charAt(0).toLowerCase()}${pascal.slice(1)}`;
 };
 
-export const toUpperSnakeCase = (value: string): string => words(value).map((word) => word.toUpperCase()).join('_');
+export const toUpperSnakeCase = (value: string): string =>
+  words(value)
+    .map((word) => word.toUpperCase())
+    .join('_');
 
-export const toKebabCase = (value: string): string => words(value).map((word) => word.toLowerCase()).join('-');
+export const toKebabCase = (value: string): string =>
+  words(value)
+    .map((word) => word.toLowerCase())
+    .join('-');

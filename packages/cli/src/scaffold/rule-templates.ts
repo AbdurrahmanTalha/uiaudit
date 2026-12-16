@@ -6,6 +6,7 @@ const block = (lines: readonly string[], indent: string): string => indentLines(
 
 const ruleSource = (names: IRuleNames): string => {
   const template = RULE_SCOPE_TEMPLATES[names.scope];
+
   return `import { defineRule } from '@uiaudit/core';
 import type { ${names.optionsType} } from '../types/index';
 import { ${names.schemaConst} } from '../validators/index';
@@ -48,6 +49,7 @@ const caseList = (lines: readonly string[]): string => (lines.length === 0 ? '[]
 
 const testSource = (names: IRuleNames): string => {
   const template = RULE_SCOPE_TEMPLATES[names.scope];
+
   return `import { RuleTester } from '@uiaudit/testing';
 import { ${names.ruleConst} } from '../src/rules/index';
 
@@ -60,6 +62,7 @@ new RuleTester({ viewports: ['desktop'] }).run(${names.ruleConst}, {
 
 const docsSource = (names: IRuleNames): string => {
   const template = RULE_SCOPE_TEMPLATES[names.scope];
+
   return `# ${names.id}
 
 ${template.description}.

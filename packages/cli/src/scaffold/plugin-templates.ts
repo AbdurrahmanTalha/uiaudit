@@ -51,7 +51,10 @@ const constantsSource = (names: IPluginNames): string => `export const ${names.n
 export const ${names.prefixConst} = '${names.name}';
 `;
 
-const pluginSource = (names: IPluginNames, rule: IRuleNames): string => `import { API_VERSION, definePlugin } from '@uiaudit/core';
+const pluginSource = (
+  names: IPluginNames,
+  rule: IRuleNames,
+): string => `import { API_VERSION, definePlugin } from '@uiaudit/core';
 import { ${names.nameConst}, ${names.prefixConst} } from '../constants/index';
 import { ${rule.ruleConst} } from '../rules/index';
 

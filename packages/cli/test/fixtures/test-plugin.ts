@@ -1,5 +1,5 @@
-import type { z } from 'zod';
 import type { IPluginDefinition, IRuleDefinition, ITextUnit, IUINode } from '@uiaudit/core';
+import type { z } from 'zod';
 import { longTextOptionsSchema } from './validators/index';
 
 const emptyButtonRule: IRuleDefinition = {
@@ -9,12 +9,18 @@ const emptyButtonRule: IRuleDefinition = {
     description: 'Buttons have visible text',
     defaultSeverity: 'error',
     scope: 'node',
-    docs: { why: 'A button without text does not say what it does.', good: '<button>Save</button>', bad: '<button></button>' },
+    docs: {
+      why: 'A button without text does not say what it does.',
+      good: '<button>Save</button>',
+      bad: '<button></button>',
+    },
   },
   create(ctx) {
     return {
       node(node: IUINode) {
-        if (node.tag === 'button' && node.text.trim().length === 0) ctx.report({ message: 'Button has no text', nodeIds: [node.id] });
+        if (node.tag === 'button' && node.text.trim().length === 0) {
+          ctx.report({ message: 'Button has no text', nodeIds: [node.id] });
+        }
       },
     };
   },
@@ -34,7 +40,10 @@ const longTextRule: IRuleDefinition<z.infer<typeof longTextOptionsSchema>> = {
     return {
       text(unit: ITextUnit) {
         const words = unit.text.split(/\s+/).filter(Boolean).length;
-        if (unit.role === 'body' && words > ctx.options.maxWords) ctx.report({ message: `Text has ${words} words`, textIds: [unit.id] });
+
+        if (unit.role === 'body' && words > ctx.options.maxWords) {
+          ctx.report({ message: `Text has ${words} words`, textIds: [unit.id] });
+        }
       },
     };
   },
@@ -53,8 +62,12 @@ const imageAltRule: IRuleDefinition = {
   create(ctx) {
     return {
       node(node: IUINode) {
-        if (node.tag !== 'img' || node.attrs.alt !== undefined) return;
+        if (node.tag !== 'img' || node.attrs.alt !== undefined) {
+          return;
+        }
+
         const selector = node.attrs.id ? `#${node.attrs.id}` : node.selector;
+
         ctx.report({
           message: 'Image has no alt attribute',
           nodeIds: [node.id],

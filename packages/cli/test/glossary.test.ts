@@ -29,9 +29,11 @@ const termIssue = (data: Record<string, unknown>, message = ''): IIssue => ({
 
 describe('glossary', () => {
   let dir: string;
+
   beforeEach(async () => {
     dir = await mkdtemp(join(tmpdir(), 'uiaudit-glossary-'));
   });
+
   afterEach(async () => rm(dir, { recursive: true, force: true }));
 
   it('extracts clusters from term-variant issues', () => {
@@ -43,6 +45,7 @@ describe('glossary', () => {
       }),
       termIssue({}, '"Sign in" is called 2 different things: "Sign in", "Login"'),
     ]);
+
     expect(clusters).toEqual([
       {
         id: 'operation-bulletin',
@@ -63,16 +66,22 @@ describe('glossary', () => {
 
   it('accepts a cluster into the glossary and keeps the rest of the context', async () => {
     await writeFile(join(dir, 'uiaudit.context.yaml'), '# product context\nproduct:\n  name: Ops\nglossary: []\n');
+
     await saveReview(
       dir,
       extractClusters([
         termIssue({ canonical: 'Operation bulletin', variants: ['Operation bulletin', 'Bulletin', 'OB'] }),
       ]),
     );
+
     const memory = memoryIo(dir);
+
     expect(await runCli(['glossary', 'accept', 'operation-bulletin'], memory.io)).toBe(0);
+
     const text = await readFile(join(dir, 'uiaudit.context.yaml'), 'utf8');
+
     expect(text).toContain('# product context');
+
     expect(parse(text)).toEqual({
       product: { name: 'Ops' },
       glossary: [{ term: 'Operation bulletin', avoid: ['Bulletin'], abbreviation: 'OB' }],
@@ -84,7 +93,9 @@ describe('glossary', () => {
       dir,
       extractClusters([termIssue({ canonical: 'Bulletin', variants: ['Bulletin', 'Safety bulletin'] })]),
     );
+
     expect(await runCli(['glossary', 'accept', 'bulletin', '--distinct'], memoryIo(dir).io)).toBe(0);
+
     expect(parse(await readFile(join(dir, 'uiaudit.context.yaml'), 'utf8'))).toEqual({
       distinct: [['Bulletin', 'Safety bulletin']],
     });
@@ -92,6 +103,7 @@ describe('glossary', () => {
 
   it('fails clearly without a review', async () => {
     const memory = memoryIo(dir);
+
     expect(await runCli(['glossary', 'accept', 'x'], memory.io)).toBe(2);
     expect(memory.err()).toContain('uiaudit glossary review');
   });

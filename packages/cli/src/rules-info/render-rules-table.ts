@@ -13,12 +13,15 @@ const statusColor = (colors: ReturnType<typeof pc.createColors>, status: TRuleLe
   if (status === 'error') {
     return colors.red;
   }
+
   if (status === 'warning') {
     return colors.yellow;
   }
+
   if (status === 'info') {
     return colors.blue;
   }
+
   return colors.dim;
 };
 
@@ -35,10 +38,14 @@ export const renderRulesTable = (rules: readonly IRuleListing[], color: boolean)
   const colors = pc.createColors(color);
   const lines = formatTable([[...RULES_TABLE_HEADERS], ...rules.map(rowOf)]);
   const [header = '', ...body] = lines;
+
   const coloredBody = body.map((line, index) => {
     const rule = rules[index];
+
     return rule ? line.replace(` ${rule.status} `, ` ${statusColor(colors, rule.status)(rule.status)} `) : line;
   });
+
   const enabled = rules.filter((rule) => rule.status !== 'off').length;
+
   return `${[colors.bold(header), ...coloredBody, '', `${plural(rules.length, 'rule')}, ${enabled} enabled`].join('\n')}\n`;
 };

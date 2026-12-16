@@ -9,16 +9,31 @@ export const configSource = (extra = ''): string =>
 
 export const createProject = async (options: ICreateProjectOptions = {}): Promise<ITestProject> => {
   const dir = await mkdtemp(join(tmpdir(), TEMP_DIR_PREFIX));
+
   await copyFile(join(FIXTURES_DIR, FIXTURE_PAGE), join(dir, FIXTURE_PAGE));
-  if (options.config !== false) await writeFile(join(dir, 'uiaudit.config.js'), configSource());
+
+  if (options.config !== false) {
+    await writeFile(join(dir, 'uiaudit.config.js'), configSource());
+  }
+
   return { dir, cleanup: () => rm(dir, { recursive: true, force: true }) };
 };
 
 export const memoryIo = (cwd: string): IMemoryIo => {
   let out = '';
   let err = '';
+
   return {
-    io: { cwd, color: false, stdout: (text) => { out += text; }, stderr: (text) => { err += text; } },
+    io: {
+      cwd,
+      color: false,
+      stdout: (text) => {
+        out += text;
+      },
+      stderr: (text) => {
+        err += text;
+      },
+    },
     out: () => out,
     err: () => err,
   };

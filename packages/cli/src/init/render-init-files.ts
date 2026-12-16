@@ -1,20 +1,29 @@
-import { stringify } from 'yaml';
 import type { IPluginDefinition, TProductContextInput } from '@uiaudit/core';
+import { stringify } from 'yaml';
 import { DEFAULT_CONTEXT_FILE, INIT_PLUGIN_IMPORTS, RECOMMENDED_PRESET } from '../constants/index';
 import type { IInitDraft } from '../types/index';
 
 const importablePlugins = (plugins: readonly IPluginDefinition[]) =>
   plugins.flatMap((plugin) => {
     const entry = INIT_PLUGIN_IMPORTS[plugin.name];
-    return entry ? [{ ...entry, name: plugin.name, hasRecommended: Boolean(plugin.presets?.[RECOMMENDED_PRESET]) }] : [];
+
+    return entry
+      ? [{ ...entry, name: plugin.name, hasRecommended: Boolean(plugin.presets?.[RECOMMENDED_PRESET]) }]
+      : [];
   });
 
 const sourcesLine = (draft: IInitDraft): string =>
-  draft.sourceTargets.length > 0 ? `  sources: [{ use: 'files', include: ${JSON.stringify(draft.sourceTargets)} }],\n` : '';
+  draft.sourceTargets.length > 0
+    ? `  sources: [{ use: 'files', include: ${JSON.stringify(draft.sourceTargets)} }],\n`
+    : '';
 
 export const renderConfigSource = (draft: IInitDraft, plugins: readonly IPluginDefinition[]): string => {
   const imports = importablePlugins(plugins);
-  const presets = imports.filter((entry) => entry.hasRecommended).map((entry) => `'${entry.name}/${RECOMMENDED_PRESET}'`);
+
+  const presets = imports
+    .filter((entry) => entry.hasRecommended)
+    .map((entry) => `'${entry.name}/${RECOMMENDED_PRESET}'`);
+
   return `import { defineConfig } from '@uiaudit/core';
 ${imports.map((entry) => `import ${entry.variable} from '${entry.module}';`).join('\n')}
 

@@ -42,7 +42,9 @@ const writeIfAllowed = async (path: string, content: string, force: boolean): Pr
   if (existsSync(path) && !force) {
     return false;
   }
+
   await writeTextFile(path, content);
+
   return true;
 };
 
@@ -62,6 +64,7 @@ const pluginsForInit = async (cwd: string): Promise<IPluginDefinition[]> => {
     if (isConfigError(error)) {
       return withBuiltinPlugins(defaultPlugins());
     }
+
     throw error;
   }
 };
@@ -72,13 +75,16 @@ export const runInit = async (options: IInitOptions): Promise<IInitOutcome> => {
   const snapshots = await captureForInit(await initTargets(options), plugins, options.cwd);
   const pages = draftPages(snapshots, baseUrl, options.cwd);
   const glossary = await draftGlossary(snapshots, plugins, options.cwd);
+
   const draft: IInitDraft = {
     context: buildContext(pages, glossary, baseUrl),
     sourceTargets: sourceFilesFor(options, snapshots),
     ...(baseUrl ? { baseUrl } : {}),
   };
+
   const configPath = resolve(options.cwd, DEFAULT_CONFIG_FILE);
   const contextPath = resolve(options.cwd, DEFAULT_CONTEXT_FILE);
+
   return {
     configPath,
     contextPath,

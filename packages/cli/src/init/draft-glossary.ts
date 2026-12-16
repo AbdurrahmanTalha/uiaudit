@@ -15,6 +15,7 @@ export const draftGlossary = async (
   if (!providesTermVariants(plugins)) {
     return [];
   }
+
   const run = await lint({
     cwd,
     config: { plugins, rules: { [TERM_VARIANTS_RULE_ID]: 'warn' } },
@@ -23,5 +24,6 @@ export const draftGlossary = async (
     baselinePath: false,
     onlyRules: [TERM_VARIANTS_RULE_ID],
   });
+
   return extractClusters(run.result.issues).slice(0, INIT_MAX_GLOSSARY_ENTRIES).map(glossaryEntryFor);
 };

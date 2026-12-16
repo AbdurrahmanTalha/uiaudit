@@ -16,26 +16,44 @@ const actionScore = (node: IUINode): number =>
 
 export const guessPrimaryAction = (snapshot: IPageSnapshot): string | undefined => {
   const candidates = snapshot.nodes.filter(isActionCandidate);
+
   const best = candidates.reduce<IUINode | undefined>(
     (winner, node) => (winner === undefined || actionScore(node) > actionScore(winner) ? node : winner),
     undefined,
   );
+
   return best?.text.trim();
 };
 
 const relativeUrl = (snapshot: IPageSnapshot, baseUrl: string | undefined, cwd: string): string => {
-  if (snapshot.file) return projectRelative(cwd, snapshot.file);
-  if (baseUrl && snapshot.url.startsWith(baseUrl)) return snapshot.url.slice(baseUrl.length) || '/';
+  if (snapshot.file) {
+    return projectRelative(cwd, snapshot.file);
+  }
+
+  if (baseUrl && snapshot.url.startsWith(baseUrl)) {
+    return snapshot.url.slice(baseUrl.length) || '/';
+  }
+
   return snapshot.url;
 };
 
-export const draftPages = (snapshots: readonly IPageSnapshot[], baseUrl: string | undefined, cwd: string): IPageDraft[] => {
+export const draftPages = (
+  snapshots: readonly IPageSnapshot[],
+  baseUrl: string | undefined,
+  cwd: string,
+): IPageDraft[] => {
   const seen = new Set<string>();
+
   return snapshots.flatMap((snapshot) => {
-    if (seen.has(snapshot.pageId)) return [];
+    if (seen.has(snapshot.pageId)) {
+      return [];
+    }
+
     seen.add(snapshot.pageId);
+
     const primaryAction = guessPrimaryAction(snapshot);
     const draft: IPageDraft = { id: snapshot.pageId, url: relativeUrl(snapshot, baseUrl, cwd), title: snapshot.title };
+
     return [primaryAction ? { ...draft, primaryAction } : draft];
   });
 };

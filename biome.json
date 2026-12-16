@@ -116,6 +116,14 @@
   },
   "overrides": [
     {
+      "includes": ["**/test/fixtures/**/*.html"],
+      "linter": {
+        "rules": {
+          "a11y": "off"
+        }
+      }
+    },
+    {
       "includes": ["packages/core/src/types/snapshot.types.ts"],
       "linter": {
         "rules": {

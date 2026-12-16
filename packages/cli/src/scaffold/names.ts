@@ -1,16 +1,18 @@
 import type { TRuleScope } from '@uiaudit/core';
 import { PLUGIN_PACKAGE_PREFIX } from '../constants/index';
-import { pluginNameSchema, ruleIdSchema } from '../validators/index';
 import type { IPluginNames, IRuleNames } from '../types/index';
 import { parseWith, toCamelCase, toPascalCase } from '../utils/index';
+import { pluginNameSchema, ruleIdSchema } from '../validators/index';
 
 const ruleConstFor = (name: string): string => {
   const camel = toCamelCase(name);
+
   return camel.endsWith('Rule') ? camel : `${camel}Rule`;
 };
 
 export const ruleNames = (id: string, scope: TRuleScope): IRuleNames => {
   const [prefix = '', name = ''] = parseWith(ruleIdSchema, id, 'rule id').split('/');
+
   return {
     id,
     prefix,
@@ -25,6 +27,7 @@ export const ruleNames = (id: string, scope: TRuleScope): IRuleNames => {
 
 export const pluginNames = (name: string): IPluginNames => {
   const valid = parseWith(pluginNameSchema, name, 'plugin name');
+
   return {
     name: valid,
     packageName: `${PLUGIN_PACKAGE_PREFIX}${valid}`,

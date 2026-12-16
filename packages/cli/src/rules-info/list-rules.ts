@@ -9,6 +9,7 @@ const effectiveLevels = (ruleSet: IResolvedRuleSet): Map<string, TRuleLevel> =>
 
 export const ruleListings = (config: IUiauditConfig, plugins: readonly IPluginDefinition[]): IRuleListing[] => {
   const levels = effectiveLevels(resolveRules(config, plugins));
+
   return allRules(plugins)
     .map(({ rule, plugin }) => ({
       id: rule.meta.id,
@@ -26,10 +27,12 @@ export const ruleListings = (config: IUiauditConfig, plugins: readonly IPluginDe
 
 export const listRules = async (query: IRulesQuery): Promise<IRuleListing[]> => {
   const runConfig = await resolveRunConfig(query.cwd, query.configPath);
+
   return ruleListings(runConfig.config, runConfig.plugins);
 };
 
 export const explainRule = async (ruleId: string, query: IRulesQuery): Promise<IRuleDescription> => {
   const runConfig = await resolveRunConfig(query.cwd, query.configPath);
+
   return describeRule(findRule(ruleId, runConfig.plugins));
 };

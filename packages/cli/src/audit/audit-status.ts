@@ -3,8 +3,14 @@ import { AUDIT_STATUS_LABELS } from '../constants/index';
 import type { IAuditSummary, TAuditStatus } from '../types/index';
 
 export const auditStatusOf = (result: ILintResult, maxWarnings?: number): TAuditStatus => {
-  if (result.summary.errors > 0) return 'fail';
-  if (maxWarnings !== undefined && result.summary.warnings > maxWarnings) return 'fail';
+  if (result.summary.errors > 0) {
+    return 'fail';
+  }
+
+  if (maxWarnings !== undefined && result.summary.warnings > maxWarnings) {
+    return 'fail';
+  }
+
   return result.summary.warnings > 0 ? 'warn' : 'pass';
 };
 
