@@ -35,6 +35,13 @@ export interface IIssueInput {
   key?: string;
 }
 
+export interface IIssueElement {
+  tag: string;
+  id?: string;
+  classes: string[];
+  text: string;
+}
+
 export interface IIssueLocation {
   pageId: string | null;
   url: string | null;
@@ -44,6 +51,7 @@ export interface IIssueLocation {
   textIds: string[];
   selectors: string[];
   boxes: IBox[];
+  elements?: IIssueElement[];
   file?: string;
 }
 

@@ -19,6 +19,13 @@ export const fixSchema = z.object({
 
 export const rewriteSchema = z.object({ before: z.string(), after: z.string() });
 
+export const issueElementSchema = z.object({
+  tag: z.string(),
+  id: z.string().optional(),
+  classes: z.array(z.string()),
+  text: z.string(),
+});
+
 export const issueLocationSchema = z.object({
   pageId: z.string().nullable(),
   url: z.string().nullable(),
@@ -28,6 +35,7 @@ export const issueLocationSchema = z.object({
   textIds: z.array(z.string()),
   selectors: z.array(z.string()),
   boxes: z.array(boxSchema),
+  elements: z.array(issueElementSchema).optional(),
   file: z.string().optional(),
 });
 

@@ -8,8 +8,9 @@ import type {
   ITextUnit,
   IUINode,
 } from '../types/index';
+import { describeNode } from './describe-node';
 import { fingerprintIssue } from './fingerprint';
-import { findNode, findText } from './snapshot-lookup';
+import { findNode, findText, pageNodeIndex } from './snapshot-lookup';
 
 const unique = <T>(values: T[]): T[] => [...new Set(values)];
 
@@ -53,7 +54,11 @@ export const primarySnapshot = (env: IIssueBuildEnv, pages: string[]): IPageSnap
   return env.session.page(firstPage) ?? flowStep ?? null;
 };
 
+const pageOfNode = (env: IIssueBuildEnv, node: IUINode): IPageSnapshot | null =>
+  env.page && pageNodeIndex(env.page).has(node.id) ? env.page : (env.session.page(node.pageId) ?? null);
+
 const buildLocation = (
+  env: IIssueBuildEnv,
   input: IIssueInput,
   pages: string[],
   nodes: IUINode[],
@@ -68,6 +73,7 @@ const buildLocation = (
     textIds: input.textIds ?? [],
     selectors: nodes.map((node) => node.selector),
     boxes: nodes.map((node) => node.box),
+    elements: nodes.map((node) => describeNode(node, pageOfNode(env, node))),
   };
 
   return snapshot?.file ? { ...location, file: snapshot.file } : location;
@@ -108,7 +114,7 @@ export const buildIssue = (input: IIssueInput, identity: IIssueIdentity, env: II
     severity: identity.severity,
     message: input.message,
     why: input.why ?? identity.why,
-    location: buildLocation(input, pages, nodes, snapshot),
+    location: buildLocation(env, input, pages, nodes, snapshot),
     fingerprint,
     ...optionalFields(input, env),
   };

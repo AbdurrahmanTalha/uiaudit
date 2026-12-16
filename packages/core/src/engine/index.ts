@@ -1,5 +1,6 @@
 export * from './analyzers';
 export * from './core-rules';
+export * from './describe-node';
 export * from './exit-code';
 export * from './fingerprint';
 export * from './instances';
