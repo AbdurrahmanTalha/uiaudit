@@ -8,6 +8,6 @@ export const SCAFFOLD_SOURCE_DIR = 'src';
 export const SCAFFOLD_TEST_DIR = 'test';
 export const SCAFFOLD_DOCS_DIR = 'docs/rules';
 export const SCAFFOLD_FOLDERS: readonly string[] = ['rules', 'types', 'constants', 'validators'];
-export const SCAFFOLD_DEPENDENCY_VERSION = '^0.1.0';
+export const SCAFFOLD_DEPENDENCY_VERSION = '^0.2.0';
 export const SCAFFOLD_ZOD_VERSION = '^3.24.1';
 export const SCAFFOLD_VITEST_VERSION = '^2.1.8';

@@ -1,5 +1,5 @@
 export const MCP_SERVER_NAME = 'uiaudit';
-export const MCP_SERVER_VERSION = '0.1.0';
+export const MCP_SERVER_VERSION = '0.2.0';
 export const LINT_TOOL_NAME = 'lint';
 export const EXPLAIN_RULE_TOOL_NAME = 'explain_rule';
 export const LIST_RULES_TOOL_NAME = 'list_rules';
