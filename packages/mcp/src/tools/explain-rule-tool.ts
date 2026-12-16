@@ -1,4 +1,4 @@
-import { explainRule } from '@uiaudit/cli';
+import { explainRule } from 'uiaudit';
 import type { IMcpServerOptions, IToolResult } from '../types/index';
 import { guarded, jsonResult } from '../utils/index';
 import { explainRuleInputSchema } from '../validators/index';

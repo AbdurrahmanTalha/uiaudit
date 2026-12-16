@@ -1,4 +1,4 @@
-import type { IRuleDescription, IRuleOptionInfo } from '@uiaudit/cli';
+import type { IRuleDescription, IRuleOptionInfo } from 'uiaudit';
 import { GENERATED_NOTICE, NOTHING_EXTRA } from './constants/index';
 
 const exampleLanguage = (code: string): string => (code.trimStart().startsWith('<') ? 'html' : 'css');

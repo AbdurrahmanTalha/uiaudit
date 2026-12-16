@@ -1,4 +1,4 @@
-import type { IRuleDescription } from '@uiaudit/cli';
+import type { IRuleDescription } from 'uiaudit';
 
 export interface IRuleDocPage {
   relativePath: string;

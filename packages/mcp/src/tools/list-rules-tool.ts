@@ -1,4 +1,4 @@
-import { listRules } from '@uiaudit/cli';
+import { listRules } from 'uiaudit';
 import type { IMcpServerOptions, IToolResult } from '../types/index';
 import { guarded, jsonResult } from '../utils/index';
 import { listRulesInputSchema } from '../validators/index';

@@ -8,7 +8,7 @@
     "lint:ui": "uiaudit"
   },
   "dependencies": {
-    "@uiaudit/cli": "workspace:*",
+    "uiaudit": "workspace:*",
     "@uiaudit/core": "workspace:*",
     "@uiaudit/plugin-a11y": "workspace:*",
     "@uiaudit/plugin-content": "workspace:*",

@@ -1,4 +1,4 @@
-import { EXIT_RUN_FAILURE } from '@uiaudit/cli';
+import { EXIT_RUN_FAILURE } from 'uiaudit';
 import { runAction } from './run/index';
 
 const reportFailure = (error: unknown): number => {
