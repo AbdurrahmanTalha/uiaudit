@@ -28,10 +28,15 @@ You need Node 20 or later.
 
 ```bash
 npm install --save-dev @uiaudit/cli
-npx playwright install chromium
 ```
 
-The second command downloads the browser uiaudit renders pages in. You only need to run it once per machine.
+This also downloads Chromium, the browser uiaudit renders pages in. The download is shared between projects, so it normally happens once per machine. Set `PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD=1` to skip it.
+
+Some setups don't run install scripts, including pnpm 10 and `npm install --ignore-scripts`. In that case, download Chromium yourself:
+
+```bash
+npx playwright install chromium
+```
 
 ## Usage
 
@@ -329,7 +334,6 @@ uiaudit is a pnpm monorepo. To work on it from source:
 git clone <repo-url>
 cd uiaudit
 pnpm install
-npx playwright install chromium
 pnpm build
 pnpm uiaudit examples/booking/*.html
 ```

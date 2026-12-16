@@ -23,7 +23,8 @@
     "dist"
   ],
   "scripts": {
-    "build": "tsup src/index.ts --format esm --dts --clean --target node20"
+    "build": "tsup src/index.ts --format esm --dts --clean --target node20",
+    "postinstall": "node -e \"process.exit(process.env.PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD ? 0 : 1)\" || playwright install chromium || exit 0"
   },
   "dependencies": {
     "@axe-core/playwright": "^4.10.1",
