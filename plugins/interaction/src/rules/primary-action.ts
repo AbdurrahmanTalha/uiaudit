@@ -1,5 +1,5 @@
 import type { IPageSnapshot, IUINode, TProductContext } from '@uiaudit/core';
-import { defineRule } from '@uiaudit/core';
+import { defineRule, isDisabled, isRendered } from '@uiaudit/core';
 import {
   BACKGROUND_TAGS,
   BUTTON_ROLE,
@@ -12,9 +12,7 @@ import {
   colorDistance,
   compositeOver,
   describeNode,
-  isDisabled,
   isOpaqueEnough,
-  isRendered,
   meaningfulWords,
   normalizeLabel,
   parseColor,

@@ -77,6 +77,9 @@ importers:
       '@uiaudit/formatters':
         specifier: workspace:*
         version: link:../formatters
+      '@uiaudit/plugin-a11y':
+        specifier: workspace:*
+        version: link:../../plugins/a11y
       '@uiaudit/plugin-interaction':
         specifier: workspace:*
         version: link:../../plugins/interaction

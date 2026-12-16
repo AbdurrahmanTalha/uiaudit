@@ -1,8 +1,8 @@
 import type { IUINode } from '@uiaudit/core';
-import { defineRule } from '@uiaudit/core';
+import { defineRule, isDisabled, isRendered } from '@uiaudit/core';
 import { COMMUNICATIONAL_CATEGORY, MISSING_FOCUS_RULE_ID } from '../constants/index';
 import type { TMissingFocusOptions } from '../types/index';
-import { describeNode, isDisabled, isRendered, visibleChangedProperties } from '../utils/index';
+import { describeNode, visibleChangedProperties } from '../utils/index';
 import { missingFocusOptionsSchema } from '../validators/index';
 
 const lacksFocusIndicator = (node: IUINode, indicators: readonly string[]): boolean => {
