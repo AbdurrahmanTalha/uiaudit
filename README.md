@@ -2,9 +2,9 @@
 
 A linter for rendered web pages. It checks the parts of a UI that code linters can't see, such as spacing, colours, focus states, accessibility and wording.
 
-[![npm](https://img.shields.io/npm/v/uiaudit.svg)](https://www.npmjs.com/package/uiaudit)
-[![node](https://img.shields.io/node/v/uiaudit.svg)](https://nodejs.org)
-[![license](https://img.shields.io/npm/l/uiaudit.svg)](./LICENSE)
+[![npm](https://img.shields.io/npm/v/@uiaudit/cli.svg)](https://www.npmjs.com/package/@uiaudit/cli)
+[![node](https://img.shields.io/node/v/@uiaudit/cli.svg)](https://nodejs.org)
+[![license](https://img.shields.io/npm/l/@uiaudit/cli.svg)](./LICENSE)
 
 uiaudit opens each page in Chromium and audits all of them together as one site. That lets it find problems that only show up across pages. One example is a nav that moves between pages. Another is a button that is 44px tall everywhere except checkout. A third is a feature called "Bulletins" in the menu, "Operation bulletin" in a heading and "OB" on the dashboard.
 
@@ -27,7 +27,7 @@ examples/booking/home.html (desktop)
 You need Node 20 or later.
 
 ```bash
-npm install --save-dev uiaudit
+npm install --save-dev @uiaudit/cli
 npx playwright install chromium
 ```
 

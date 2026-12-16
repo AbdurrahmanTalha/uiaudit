@@ -8,7 +8,7 @@ export default defineConfig({
       '@uiaudit/core': r('./packages/core/src/index.ts'),
       '@uiaudit/capture': r('./packages/capture/src/index.ts'),
       '@uiaudit/testing': r('./packages/testing/src/index.ts'),
-      uiaudit: r('./packages/cli/src/index.ts'),
+      '@uiaudit/cli': r('./packages/cli/src/index.ts'),
       '@uiaudit/mcp': r('./packages/mcp/src/index.ts'),
       '@uiaudit/playwright': r('./packages/playwright/src/index.ts'),
       '@uiaudit/formatters': r('./packages/formatters/src/index.ts'),

@@ -1,5 +1,5 @@
-import type { ILintTargetsOptions } from 'uiaudit';
-import { INLINE_HTML_DEFAULT_NAME, lintTargets } from 'uiaudit';
+import type { ILintTargetsOptions } from '@uiaudit/cli';
+import { INLINE_HTML_DEFAULT_NAME, lintTargets } from '@uiaudit/cli';
 import type { IMcpServerOptions, IToolResult, TLintToolInput } from '../types/index';
 import { guarded, jsonResult, toMcpLintOutput } from '../utils/index';
 import { lintToolInputSchema } from '../validators/index';

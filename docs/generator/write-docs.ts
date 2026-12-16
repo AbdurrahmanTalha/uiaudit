@@ -1,7 +1,7 @@
 import { mkdir, rm, writeFile } from 'node:fs/promises';
 import { dirname, join } from 'node:path';
+import type { IRuleDescription } from '@uiaudit/cli';
 import type { IPluginDefinition } from '@uiaudit/core';
-import type { IRuleDescription } from 'uiaudit';
 import { collectRuleDescriptions } from './collect-rules';
 import { RULES_DIRECTORY, RULES_INDEX_FILE } from './constants/index';
 import { renderRulesIndex } from './render-index';

@@ -2,8 +2,8 @@ import { mkdtemp, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import type { ILintTargetsResult } from 'uiaudit';
-import { lintTargets } from 'uiaudit';
+import type { ILintTargetsResult } from '@uiaudit/cli';
+import { lintTargets } from '@uiaudit/cli';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { BOOKING_CONFIG, FALSE_ALARM_RULE_IDS, SEEDED_RULE_IDS } from './constants/index';
 
