@@ -12,12 +12,18 @@ It works like ESLint. Every issue comes with a rule ID, a severity and the eleme
 
 ```
 examples/booking/home.html (desktop)
-  warning  #2463ea is nearly identical to #2563eb (ΔE 0.2)          color/near-duplicate
-           Use #2563eb instead of #2463ea. · #bulletins > div > div:nth-of-type(1) > p
-  warning  margin-top 13px off the 8px spacing scale                spacing/off-scale
-           margin-top: use 16px · #bulletins > div > div:nth-of-type(2)
-  warning  "click here" does not say where the link goes            content/vague-link
-           Describe the destination, for example "See clinic opening hours". · #bulletins > p > a
+
+  1  warning  #2463ea is nearly identical to #2563eb (ΔE 0.2)
+     element  <p.notice> "Operation bulletin: the Leeds clinic is closed on 12 June."
+     fix      Use #2563eb instead of #2463ea.
+     where    #bulletins > div > div:nth-of-type(1) > p
+     rule     color/near-duplicate
+
+  2  warning  margin-top 13px off the 8px spacing scale
+     element  <div.card> "Flu vaccines are available from September."
+     fix      margin-top: use 16px
+     where    #bulletins > div > div:nth-of-type(2)
+     rule     spacing/off-scale
 
 ✖ 12 issues (1 error, 11 warnings) · 3 pages · 2.8s
 ```
@@ -76,7 +82,9 @@ This writes `uiaudit.config.ts` and `uiaudit.context.yaml`, which you can then e
 | `uiaudit glossary review`                                   | Review groups of terms that look like names for the same thing                       |
 | `uiaudit init <url\|file>`                                  | Write a starter config and context file                                              |
 
-Useful flags: `--format stylish|json|markdown|html|github`, `--max-warnings <n>`, `--quiet`, `--viewports mobile,desktop`, `--baseline <file>`, `--context <file>`, `--profile <name>`.
+Useful flags: `--format stylish|compact|json|markdown|html|github`, `--max-warnings <n>`, `--quiet`, `--viewports mobile,desktop`, `--baseline <file>`, `--context <file>`, `--profile <name>`.
+
+The default `stylish` format shows each issue with the element it applies to. `compact` prints two lines per issue, which suits long reports. `-f html -o report.html` marks every issue on a screenshot, using the same numbers as the terminal.
 
 uiaudit exits with `0` when there are no errors and the warning count is within `--max-warnings`. It exits with `1` when there are errors or too many warnings, and with `2` when the config is invalid or the run fails.
 
@@ -352,7 +360,7 @@ pnpm uiaudit examples/booking/*.html
 | `packages/capture`                                       | Playwright capture, static server, crawling, sitemaps, auth  |
 | `packages/cli`                                           | The `uiaudit` command                                        |
 | `packages/testing`                                       | `RuleTester`                                                 |
-| `packages/formatters`                                    | stylish, json, markdown, html, github                        |
+| `packages/formatters`                                    | stylish, compact, json, markdown, html, github               |
 | `packages/mcp`, `packages/playwright`, `packages/action` | Integrations                                                 |
 | `plugins/*`                                              | The visual, interaction, a11y and content plugins            |
 | `tools/bench`                                            | The benchmark                                                |
