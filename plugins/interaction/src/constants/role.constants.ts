@@ -1,5 +1,13 @@
 export const POINTER_ROLES = [
-  'button', 'link', 'tab', 'menuitem', 'menuitemcheckbox', 'menuitemradio', 'option', 'switch', 'treeitem',
+  'button',
+  'link',
+  'tab',
+  'menuitem',
+  'menuitemcheckbox',
+  'menuitemradio',
+  'option',
+  'switch',
+  'treeitem',
 ];
 
 export const POINTER_TAGS = ['summary'];

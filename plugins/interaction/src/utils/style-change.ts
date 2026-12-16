@@ -1,9 +1,16 @@
-import { INVISIBLE_STYLE_CHECKS } from '../constants/index';
+import { NO_STYLE_VALUE } from '../constants/index';
 import type { TStyleChanges, TStyleKey } from '../types/index';
 
 const isVisibleValue = (property: TStyleKey, value: unknown): boolean => {
-  const isInvisible = INVISIBLE_STYLE_CHECKS[property];
-  return isInvisible ? !isInvisible(value) : true;
+  if (property === 'outline') {
+    return value !== NO_STYLE_VALUE && !String(value).startsWith('0px');
+  }
+
+  if (property === 'boxShadow') {
+    return value !== NO_STYLE_VALUE;
+  }
+
+  return property !== 'borderWidth' || value !== 0;
 };
 
 export const visibleChangedProperties = (changes: TStyleChanges, properties: readonly string[]): TStyleKey[] =>

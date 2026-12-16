@@ -12,6 +12,7 @@ export const truncateLabel = (text: string): string =>
 export const describeNode = (node: IUINode): string => {
   const kind = node.role ?? node.tag;
   const label = truncateLabel(node.text.trim());
+
   return label ? `${kind} "${label}"` : `${kind} <${node.tag}>`;
 };
 

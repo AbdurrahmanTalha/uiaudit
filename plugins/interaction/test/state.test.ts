@@ -1,5 +1,5 @@
-import { RuleTester } from '@uiaudit/testing';
 import { inconsistentHover, missingFocus } from '@uiaudit/plugin-interaction';
+import { RuleTester } from '@uiaudit/testing';
 import {
   CONSISTENT_HOVER_HTML,
   FOCUS_RING_CSS,
@@ -10,7 +10,11 @@ import {
 
 new RuleTester().run(missingFocus, {
   valid: [
-    { name: 'outline and box-shadow focus styles', html: '<button>Save</button><a href="#x">Read</a>', css: FOCUS_RING_CSS },
+    {
+      name: 'outline and box-shadow focus styles',
+      html: '<button>Save</button><a href="#x">Read</a>',
+      css: FOCUS_RING_CSS,
+    },
     { name: 'disabled buttons are ignored', html: '<button disabled>Save</button>', css: NO_FOCUS_CSS },
   ],
   invalid: [
@@ -18,7 +22,9 @@ new RuleTester().run(missingFocus, {
       name: 'focus outline removed',
       html: '<button>Save</button>',
       css: NO_FOCUS_CSS,
-      issues: [{ messageIncludes: 'button "Save" shows no visible change when focused', nodeCount: 1, severity: 'error' }],
+      issues: [
+        { messageIncludes: 'button "Save" shows no visible change when focused', nodeCount: 1, severity: 'error' },
+      ],
     },
   ],
 });

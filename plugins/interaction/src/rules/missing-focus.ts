@@ -1,5 +1,5 @@
-import { defineRule } from '@uiaudit/core';
 import type { IUINode } from '@uiaudit/core';
+import { defineRule } from '@uiaudit/core';
 import { COMMUNICATIONAL_CATEGORY, MISSING_FOCUS_RULE_ID } from '../constants/index';
 import type { TMissingFocusOptions } from '../types/index';
 import { describeNode, isDisabled, isRendered, visibleChangedProperties } from '../utils/index';
@@ -7,7 +7,11 @@ import { missingFocusOptionsSchema } from '../validators/index';
 
 const lacksFocusIndicator = (node: IUINode, indicators: readonly string[]): boolean => {
   const focus = node.states?.focus;
-  if (!focus || isDisabled(node) || !isRendered(node)) return false;
+
+  if (!focus || isDisabled(node) || !isRendered(node)) {
+    return false;
+  }
+
   return visibleChangedProperties(focus, indicators).length === 0;
 };
 
@@ -30,11 +34,17 @@ export const missingFocus = defineRule<TMissingFocusOptions>({
   create(ctx) {
     return {
       'node[interactive]'(node: IUINode) {
-        if (!lacksFocusIndicator(node, ctx.options.indicators)) return;
+        if (!lacksFocusIndicator(node, ctx.options.indicators)) {
+          return;
+        }
+
         ctx.report({
           message: `${describeNode(node)} shows no visible change when focused`,
           nodeIds: [node.id],
-          fix: { kind: 'suggestion', text: 'Add a :focus-visible style, for example outline: 2px solid currentColor; outline-offset: 2px.' },
+          fix: {
+            kind: 'suggestion',
+            text: 'Add a :focus-visible style, for example outline: 2px solid currentColor; outline-offset: 2px.',
+          },
         });
       },
     };

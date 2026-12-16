@@ -1,5 +1,5 @@
-import { defineRule } from '@uiaudit/core';
 import type { IFlowRun, IFlowStep, IPageSnapshot } from '@uiaudit/core';
+import { defineRule } from '@uiaudit/core';
 import { BROKEN_STEP_RULE_ID, COMMUNICATIONAL_CATEGORY } from '../constants/index';
 import type { TBrokenStepOptions } from '../types/index';
 import { brokenStepOptionsSchema } from '../validators/index';
@@ -38,6 +38,7 @@ export const brokenStep = defineRule<TBrokenStepOptions>({
         data: { step: index + 1, action: step.actionTaken ?? null },
         key: `${flow.name}|${index}|error`,
       });
+
     const reportNoChange = (flow: IFlowRun, step: IFlowStep, next: IFlowStep, index: number): void =>
       ctx.report({
         message: `Flow '${flow.name}' step ${index + 1} on '${step.pageId}': "${step.actionTaken}" did nothing, so '${next.pageId}' was never reached`,
@@ -46,12 +47,17 @@ export const brokenStep = defineRule<TBrokenStepOptions>({
         data: { step: index + 1, action: step.actionTaken ?? null, expected: next.pageId },
         key: `${flow.name}|${index}|no-change`,
       });
+
     return {
       flow(flow: IFlowRun) {
         flow.steps.forEach((step, index) => {
           const next = flow.steps[index + 1];
-          if (step.error) reportError(flow, step, index);
-          else if (ctx.options.detectNoChange && didNothing(step, next)) reportNoChange(flow, step, next, index);
+
+          if (step.error) {
+            reportError(flow, step, index);
+          } else if (ctx.options.detectNoChange && didNothing(step, next)) {
+            reportNoChange(flow, step, next, index);
+          }
         });
       },
     };

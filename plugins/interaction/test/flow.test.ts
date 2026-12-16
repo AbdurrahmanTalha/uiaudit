@@ -1,6 +1,6 @@
-import { RuleTester } from '@uiaudit/testing';
-import { brokenStep, labelContinuity } from '@uiaudit/plugin-interaction';
 import type { TLabelContinuityOptions } from '@uiaudit/plugin-interaction';
+import { brokenStep, labelContinuity } from '@uiaudit/plugin-interaction';
+import { RuleTester } from '@uiaudit/testing';
 import {
   CART_PAGE,
   CHECKOUT_PAGE,
@@ -10,18 +10,37 @@ import {
   PAYMENT_PAGE,
 } from './fixtures/index';
 
-const CHECKOUT_FLOW = [{ name: 'checkout', steps: [{ page: 'cart', do: ['click text=Continue to payment'] }, { page: 'checkout' }] }];
-const PAYMENT_FLOW = [{ name: 'checkout', steps: [{ page: 'cart', do: ['click text=Continue to payment'] }, { page: 'payment' }] }];
-const GENERIC_FLOW = [{ name: 'checkout', steps: [{ page: 'cart', do: ['click text=Continue'] }, { page: 'checkout' }] }];
+const CHECKOUT_FLOW = [
+  { name: 'checkout', steps: [{ page: 'cart', do: ['click text=Continue to payment'] }, { page: 'checkout' }] },
+];
+const PAYMENT_FLOW = [
+  { name: 'checkout', steps: [{ page: 'cart', do: ['click text=Continue to payment'] }, { page: 'payment' }] },
+];
+const GENERIC_FLOW = [
+  { name: 'checkout', steps: [{ page: 'cart', do: ['click text=Continue'] }, { page: 'checkout' }] },
+];
 
 new RuleTester().run(brokenStep, {
-  valid: [{ name: 'every step reaches the next page', pages: { cart: CART_PAGE, checkout: CHECKOUT_PAGE }, flows: CHECKOUT_FLOW }],
+  valid: [
+    {
+      name: 'every step reaches the next page',
+      pages: { cart: CART_PAGE, checkout: CHECKOUT_PAGE },
+      flows: CHECKOUT_FLOW,
+    },
+  ],
   invalid: [
     {
       name: 'missing control breaks the flow',
       pages: { cart: '<h1>Cart</h1>', checkout: CHECKOUT_PAGE },
       flows: CHECKOUT_FLOW,
-      issues: [{ flow: 'checkout', pageId: 'cart', messageIncludes: "Flow 'checkout' broke at step 1 on 'cart'", severity: 'error' }],
+      issues: [
+        {
+          flow: 'checkout',
+          pageId: 'cart',
+          messageIncludes: "Flow 'checkout' broke at step 1 on 'cart'",
+          severity: 'error',
+        },
+      ],
     },
     {
       name: 'control that does nothing',
@@ -34,8 +53,16 @@ new RuleTester().run(brokenStep, {
 
 new RuleTester().run(labelContinuity, {
   valid: [
-    { name: 'label names the destination', pages: { cart: PAYMENT_LINK_CART_PAGE, payment: PAYMENT_PAGE }, flows: PAYMENT_FLOW },
-    { name: 'generic labels are not judged', pages: { cart: GENERIC_CART_PAGE, checkout: CHECKOUT_PAGE }, flows: GENERIC_FLOW },
+    {
+      name: 'label names the destination',
+      pages: { cart: PAYMENT_LINK_CART_PAGE, payment: PAYMENT_PAGE },
+      flows: PAYMENT_FLOW,
+    },
+    {
+      name: 'generic labels are not judged',
+      pages: { cart: GENERIC_CART_PAGE, checkout: CHECKOUT_PAGE },
+      flows: GENERIC_FLOW,
+    },
     {
       name: 'synonyms from options',
       pages: { cart: CART_PAGE, checkout: CHECKOUT_PAGE },
@@ -53,7 +80,14 @@ new RuleTester().run(labelContinuity, {
       name: 'continue to payment lands on checkout',
       pages: { cart: CART_PAGE, checkout: CHECKOUT_PAGE },
       flows: CHECKOUT_FLOW,
-      issues: [{ flow: 'checkout', pageId: 'cart', nodeCount: 1, messageIncludes: `"Continue to payment" leads to 'Checkout'` }],
+      issues: [
+        {
+          flow: 'checkout',
+          pageId: 'cart',
+          nodeCount: 1,
+          messageIncludes: `"Continue to payment" leads to 'Checkout'`,
+        },
+      ],
     },
   ],
 });

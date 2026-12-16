@@ -1,5 +1,10 @@
 import { API_VERSION, definePlugin } from '@uiaudit/core';
-import { COMMUNICATIONAL_CATEGORY, INTERACTION_PLUGIN_NAME, INTERACTION_PREFIXES, RECOMMENDED_PRESET } from '../constants/index';
+import {
+  COMMUNICATIONAL_CATEGORY,
+  INTERACTION_PLUGIN_NAME,
+  INTERACTION_PREFIXES,
+  RECOMMENDED_PRESET,
+} from '../constants/index';
 import {
   brokenStep,
   cursorAffordance,
@@ -15,6 +20,14 @@ export const interactionPlugin = definePlugin({
   apiVersion: API_VERSION,
   prefixes: INTERACTION_PREFIXES,
   categories: [COMMUNICATIONAL_CATEGORY],
-  rules: [missingFocus, inconsistentHover, cursorAffordance, navPositionShift, primaryAction, brokenStep, labelContinuity],
+  rules: [
+    missingFocus,
+    inconsistentHover,
+    cursorAffordance,
+    navPositionShift,
+    primaryAction,
+    brokenStep,
+    labelContinuity,
+  ],
   presets: { recommended: RECOMMENDED_PRESET },
 });

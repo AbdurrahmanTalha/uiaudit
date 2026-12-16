@@ -2,13 +2,20 @@ import { MAX_RGB_DISTANCE, RGB_FUNCTION_PATTERN, WHITE } from '../constants/inde
 import type { IRgba } from '../types/index';
 
 const parseAlpha = (raw: string | undefined): number => {
-  if (raw === undefined) return 1;
+  if (raw === undefined) {
+    return 1;
+  }
+
   return raw.endsWith('%') ? Number.parseFloat(raw) / 100 : Number.parseFloat(raw);
 };
 
 export const parseColor = (value: string): IRgba | null => {
   const match = RGB_FUNCTION_PATTERN.exec(value.trim());
-  if (!match) return null;
+
+  if (!match) {
+    return null;
+  }
+
   return { r: Number(match[1]), g: Number(match[2]), b: Number(match[3]), a: parseAlpha(match[4]) };
 };
 
@@ -26,5 +33,6 @@ export const colorDistance = (first: IRgba, second: IRgba): number =>
 
 export const solidColorOr = (value: string, fallback: IRgba = WHITE): IRgba => {
   const parsed = parseColor(value);
+
   return isOpaqueEnough(parsed) ? compositeOver(parsed, fallback) : fallback;
 };

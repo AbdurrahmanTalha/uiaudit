@@ -1,5 +1,5 @@
-import { defineRule } from '@uiaudit/core';
 import type { IUINode } from '@uiaudit/core';
+import { defineRule } from '@uiaudit/core';
 import {
   COMMUNICATIONAL_CATEGORY,
   COMPONENT_SIGNATURE_PROPERTIES,
@@ -7,16 +7,22 @@ import {
   INCONSISTENT_HOVER_RULE_ID,
 } from '../constants/index';
 import type { TInconsistentHoverOptions } from '../types/index';
-import { groupBy, isDisabled, isRendered, pickStyles, truncateLabel, unique } from '../utils/index';
+import { groupBy, isDisabled, isRendered, pagesByViewport, pickStyles, truncateLabel, unique } from '../utils/index';
 import { inconsistentHoverOptionsSchema } from '../validators/index';
 
 const componentSignature = (node: IUINode): string =>
-  JSON.stringify([node.role ?? node.tag, Math.round(node.box.h), ...COMPONENT_SIGNATURE_PROPERTIES.map((key) => node.styles[key])]);
+  JSON.stringify([
+    node.role ?? node.tag,
+    Math.round(node.box.h),
+    ...COMPONENT_SIGNATURE_PROPERTIES.map((key) => node.styles[key]),
+  ]);
 
-const hoverSignature = (node: IUINode): string => JSON.stringify(pickStyles(node.states?.hover ?? {}, HOVER_FEEDBACK_PROPERTIES));
+const hoverSignature = (node: IUINode): string =>
+  JSON.stringify(pickStyles(node.states?.hover ?? {}, HOVER_FEEDBACK_PROPERTIES));
 
 const describeHover = (node: IUINode): string => {
   const changed = pickStyles(node.states?.hover ?? {}, HOVER_FEEDBACK_PROPERTIES).map(([key]) => key);
+
   return changed.length > 0 ? `changes ${changed.join(', ')}` : 'no hover change';
 };
 
@@ -24,10 +30,13 @@ const isHoverCandidate = (node: IUINode): boolean =>
   node.interactive && node.states?.hover !== undefined && !isDisabled(node) && isRendered(node);
 
 const byPopularity = (first: IUINode[], second: IUINode[]): number =>
-  second.length - first.length || hoverSignature(second[0] as IUINode).length - hoverSignature(first[0] as IUINode).length;
+  second.length - first.length ||
+  hoverSignature(second[0] as IUINode).length - hoverSignature(first[0] as IUINode).length;
 
 const labelsOf = (nodes: IUINode[]): string =>
-  unique(nodes.map((node) => `"${truncateLabel(node.text.trim())}"`)).slice(0, 3).join(', ');
+  unique(nodes.map((node) => `"${truncateLabel(node.text.trim())}"`))
+    .slice(0, 3)
+    .join(', ');
 
 export const inconsistentHover = defineRule<TInconsistentHoverOptions>({
   meta: {
@@ -49,8 +58,13 @@ export const inconsistentHover = defineRule<TInconsistentHoverOptions>({
     const reportOutliers = (group: IUINode[]): void => {
       const behaviours = [...groupBy(group, hoverSignature).values()].sort(byPopularity);
       const [canonical, ...outliers] = behaviours;
-      if (!canonical) return;
+
+      if (!canonical) {
+        return;
+      }
+
       const kind = canonical[0]?.role ?? canonical[0]?.tag ?? 'element';
+
       for (const outlier of outliers) {
         ctx.report({
           message: `${outlier.length} ${kind}(s) ${labelsOf(outlier)} ${describeHover(outlier[0] as IUINode)} on hover, unlike ${canonical.length} matching ${kind}(s) that ${describeHover(canonical[0] as IUINode)}`,
@@ -61,13 +75,16 @@ export const inconsistentHover = defineRule<TInconsistentHoverOptions>({
         });
       }
     };
+
     return {
       siteEnd() {
-        for (const viewport of ctx.session.viewports()) {
-          const pages = ctx.session.pages.filter((page) => page.viewport.name === viewport);
+        for (const pages of pagesByViewport(ctx.session)) {
           const candidates = pages.flatMap((page) => page.nodes.filter(isHoverCandidate));
+
           for (const group of groupBy(candidates, componentSignature).values()) {
-            if (group.length >= ctx.options.minGroupSize) reportOutliers(group);
+            if (group.length >= ctx.options.minGroupSize) {
+              reportOutliers(group);
+            }
           }
         }
       },

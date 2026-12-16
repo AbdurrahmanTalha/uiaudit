@@ -9,4 +9,5 @@ export const TWO_PRIMARY_HTML = '<button class="primary">Publish</button><button
 
 export const NO_PRIMARY_HTML = '<button class="secondary">Publish</button><button class="secondary">Save</button>';
 
-export const REPEATED_PRIMARY_HTML = '<button class="primary">Sign up</button><p>Text</p><button class="primary">Sign up</button>';
+export const REPEATED_PRIMARY_HTML =
+  '<button class="primary">Sign up</button><p>Text</p><button class="primary">Sign up</button>';
