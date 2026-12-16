@@ -4,19 +4,37 @@ import type { IPullRequestTarget } from '../types/index';
 import { pullRequestEventSchema } from '../validators/index';
 
 const pullRequestNumber = async (eventPath: string | undefined): Promise<number | null> => {
-  if (!eventPath) return null;
+  if (!eventPath) {
+    return null;
+  }
+
   const parsed = pullRequestEventSchema.safeParse(JSON.parse(await readFile(eventPath, 'utf8')));
-  if (!parsed.success) return null;
+
+  if (!parsed.success) {
+    return null;
+  }
+
   return parsed.data.pull_request?.number ?? parsed.data.number ?? null;
 };
 
-export const pullRequestTarget = async (env: NodeJS.ProcessEnv, token: string | undefined): Promise<IPullRequestTarget | null> => {
+export const pullRequestTarget = async (
+  env: NodeJS.ProcessEnv,
+  token: string | undefined,
+): Promise<IPullRequestTarget | null> => {
   const number = await pullRequestNumber(env.GITHUB_EVENT_PATH);
-  if (number === null || !token || !env.GITHUB_REPOSITORY) return null;
+
+  if (number === null || !token || !env.GITHUB_REPOSITORY) {
+    return null;
+  }
+
   return { apiUrl: env.GITHUB_API_URL ?? DEFAULT_GITHUB_API_URL, repository: env.GITHUB_REPOSITORY, number, token };
 };
 
-export const postPullRequestComment = async (target: IPullRequestTarget, markdown: string, fetcher: typeof fetch): Promise<boolean> => {
+export const postPullRequestComment = async (
+  target: IPullRequestTarget,
+  markdown: string,
+  fetcher: typeof fetch,
+): Promise<boolean> => {
   const response = await fetcher(`${target.apiUrl}/repos/${target.repository}/issues/${target.number}/comments`, {
     method: 'POST',
     headers: {
@@ -26,5 +44,6 @@ export const postPullRequestComment = async (target: IPullRequestTarget, markdow
     },
     body: JSON.stringify({ body: `${PR_COMMENT_MARKER}\n${markdown}` }),
   });
+
   return response.ok;
 };

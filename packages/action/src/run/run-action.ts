@@ -1,13 +1,11 @@
 import { resolve } from 'node:path';
 import type { ILintTargetsOptions, ILintTargetsResult } from '@uiaudit/cli';
-import { formatResult, lintTargets, writeTextFile } from '@uiaudit/cli';
+import { formatResult, lintTargets } from '@uiaudit/cli';
 import {
   ANNOTATIONS_FORMAT,
   OUTPUT_ERRORS,
   OUTPUT_EXIT_CODE,
-  OUTPUT_SARIF_FILE,
   OUTPUT_WARNINGS,
-  SARIF_FORMAT,
   SUMMARY_FORMAT,
 } from '../constants/index';
 import { appendStepSummary, postPullRequestComment, pullRequestTarget, setOutputs } from '../github/index';
@@ -31,10 +29,13 @@ const maybeComment = async (inputs: TActionInputs, actionEnv: IActionEnv, markdo
   if (!inputs.comment) {
     return false;
   }
+
   const target = await pullRequestTarget(actionEnv.env, inputs.githubToken);
+
   if (!target) {
     return false;
   }
+
   return postPullRequestComment(target, markdown, actionEnv.fetch ?? fetch);
 };
 
@@ -43,25 +44,26 @@ export const runAction = async (actionEnv: IActionEnv): Promise<IActionOutcome> 
   const cwd = resolve(actionEnv.cwd, inputs.workingDirectory ?? '.');
   const run = await lintTargets(lintOptionsFor(inputs, cwd));
   const markdown = await render(run, SUMMARY_FORMAT, cwd);
-  const sarifPath = resolve(cwd, inputs.sarifFile);
-  await writeTextFile(sarifPath, await render(run, SARIF_FORMAT, cwd));
   const annotations = await render(run, ANNOTATIONS_FORMAT, cwd);
+
   if (annotations.length > 0) {
     actionEnv.stdout(annotations.endsWith('\n') ? annotations : `${annotations}\n`);
   }
+
   const summaryWritten = await appendStepSummary(actionEnv.env, markdown);
   const commentPosted = await maybeComment(inputs, actionEnv, markdown);
+
   await setOutputs(actionEnv.env, {
     [OUTPUT_EXIT_CODE]: run.exitCode,
     [OUTPUT_ERRORS]: run.result.summary.errors,
     [OUTPUT_WARNINGS]: run.result.summary.warnings,
-    [OUTPUT_SARIF_FILE]: sarifPath,
   });
+
   const stepExitCode = run.exitCode === 1 && !inputs.failOnIssues ? 0 : run.exitCode;
+
   return {
     exitCode: run.exitCode,
     stepExitCode,
-    sarifPath,
     summaryWritten,
     annotations: countAnnotations(annotations),
     commentPosted,

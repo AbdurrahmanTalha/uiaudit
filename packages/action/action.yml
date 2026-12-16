@@ -1,5 +1,5 @@
 name: uiaudit
-description: Lint UI design and content of HTML files or preview deploys, with a Markdown summary, SARIF and annotations.
+description: Lint UI design and content of HTML files or preview deploys, with a Markdown summary and annotations.
 branding:
   icon: check-square
   color: blue
@@ -16,10 +16,6 @@ inputs:
     description: Directory to run in.
     required: false
     default: "."
-  sarif-file:
-    description: Where to write the SARIF report (upload it with github/codeql-action/upload-sarif).
-    required: false
-    default: uiaudit.sarif
   max-warnings:
     description: Fail when there are more warnings than this.
     required: false
@@ -47,8 +43,6 @@ outputs:
     description: Number of errors.
   warnings:
     description: Number of warnings.
-  sarif-file:
-    description: Path of the SARIF report.
 runs:
   using: node20
   main: dist/main.js

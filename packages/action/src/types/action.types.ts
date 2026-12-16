@@ -13,7 +13,6 @@ export interface IActionEnv {
 export interface IActionOutcome {
   exitCode: number;
   stepExitCode: number;
-  sarifPath: string;
   summaryWritten: boolean;
   annotations: number;
   commentPosted: boolean;

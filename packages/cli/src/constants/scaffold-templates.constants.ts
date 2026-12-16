@@ -19,10 +19,10 @@ export const RULE_SCOPE_TEMPLATES: Record<TRuleScope, IRuleScopeTemplate> = {
       '  });',
       '},',
     ],
-    valid: ["{ html: '<button style=\"width:120px;height:40px\">Save</button>' }"],
+    valid: ['{ html: \'<button style="width:120px;height:40px">Save</button>\' }'],
     invalid: [
       '{',
-      "  html: '<button style=\"width:12px;height:12px;padding:0;border:0\">x</button>',",
+      '  html: \'<button style="width:12px;height:12px;padding:0;border:0">x</button>\',',
       "  issues: [{ messageIncludes: 'below 24px', nodeCount: 1 }],",
       '}',
     ],

@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import { DEFAULT_SARIF_FILE, INPUT_LIST_SEPARATOR, TRUE_INPUT } from '../constants/index';
+import { INPUT_LIST_SEPARATOR, TRUE_INPUT } from '../constants/index';
 
 const optionalText = z
   .string()
@@ -19,7 +19,6 @@ export const actionInputsSchema = z.object({
     .transform((value) => (value ?? '').split(INPUT_LIST_SEPARATOR).filter((item) => item.length > 0)),
   config: optionalText,
   workingDirectory: optionalText,
-  sarifFile: optionalText.transform((value) => value ?? DEFAULT_SARIF_FILE),
   maxWarnings: optionalText.pipe(z.coerce.number().int().min(0).optional()),
   baseline: optionalText,
   failOnIssues: booleanInput(true),

@@ -12,7 +12,6 @@ export const readActionInputs = (env: NodeJS.ProcessEnv): TActionInputs =>
     targets: readInput(env, 'targets'),
     config: readInput(env, 'config'),
     workingDirectory: readInput(env, 'working-directory'),
-    sarifFile: readInput(env, 'sarif-file'),
     maxWarnings: readInput(env, 'max-warnings'),
     baseline: readInput(env, 'baseline'),
     failOnIssues: readInput(env, 'fail-on-issues'),

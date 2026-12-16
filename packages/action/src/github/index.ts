@@ -1,2 +1,2 @@
-export * from './step-outputs';
 export * from './pull-request-comment';
+export * from './step-outputs';
