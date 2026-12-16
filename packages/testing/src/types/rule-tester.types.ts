@@ -67,3 +67,7 @@ export interface IIssueMismatch {
 
 export type TIssueFieldReader = (issue: IIssue) => unknown;
 export type TIssueFieldMatcher = (expected: unknown, actual: unknown) => boolean;
+
+export interface IRuleTester {
+  run<O>(rule: IRuleDefinition<O>, cases: IRuleTesterCases<O>): void;
+}

@@ -2,23 +2,32 @@ import type { IRuleDefinition } from '@uiaudit/core';
 import { afterAll, describe, it } from 'vitest';
 import { INVALID_GROUP_NAME, VALID_GROUP_NAME } from '../constants/index';
 import { releaseHarness, retainHarness } from '../fixtures/index';
-import type { IRuleTesterCase, IRuleTesterCases, IRuleTesterInvalidCase, IRuleTesterOptions } from '../types/index';
+import type {
+  IRuleTester,
+  IRuleTesterCase,
+  IRuleTesterCases,
+  IRuleTesterInvalidCase,
+  IRuleTesterOptions,
+} from '../types/index';
 import { assertIssuesMatch, assertNoIssues } from './assert-issues';
 import { caseName } from './case-name';
 import { runRuleCase } from './run-rule-case';
 
-export class RuleTester {
+export class RuleTester implements IRuleTester {
   constructor(private readonly options: IRuleTesterOptions = {}) {}
 
   run<O>(rule: IRuleDefinition<O>, cases: IRuleTesterCases<O>): void {
     retainHarness();
+
     describe(rule.meta.id, () => {
       afterAll(releaseHarness);
+
       describe(VALID_GROUP_NAME, () => {
         for (const [index, testCase] of cases.valid.entries()) {
           this.registerValidCase(rule, testCase, index);
         }
       });
+
       describe(INVALID_GROUP_NAME, () => {
         for (const [index, testCase] of cases.invalid.entries()) {
           this.registerInvalidCase(rule, testCase, index);
