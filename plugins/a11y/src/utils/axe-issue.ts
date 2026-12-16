@@ -14,12 +14,19 @@ export const failureDetail = (node: IAxeViolationNode): string | undefined =>
 const messageFor = (violation: IAxeViolation, node: IAxeViolationNode, withAxeId: boolean): string => {
   const detail = failureDetail(node);
   const prefix = withAxeId ? `[${violation.id}] ` : '';
+
   return detail ? `${prefix}${violation.help}: ${detail}` : `${prefix}${violation.help}`;
 };
 
-export const axeIssue = (page: IPageSnapshot, violation: IAxeViolation, node: IAxeViolationNode, withAxeId: boolean): IIssueInput => {
+export const axeIssue = (
+  page: IPageSnapshot,
+  violation: IAxeViolation,
+  node: IAxeViolationNode,
+  withAxeId: boolean,
+): IIssueInput => {
   const nodeId = resolveAxeNodeId(page, node.target);
   const selector = axeTargetKey(node.target);
+
   return {
     message: messageFor(violation, node, withAxeId),
     why: violation.description,
@@ -39,6 +46,9 @@ export const axeIssue = (page: IPageSnapshot, violation: IAxeViolation, node: IA
 };
 
 export const pageViolations = (page: IPageSnapshot, includeIncomplete: boolean): IAxeViolation[] => {
-  if (!page.a11y) return [];
+  if (!page.a11y) {
+    return [];
+  }
+
   return includeIncomplete ? [...page.a11y.violations, ...page.a11y.incomplete] : page.a11y.violations;
 };

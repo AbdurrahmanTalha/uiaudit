@@ -1,5 +1,12 @@
+import a11yPlugin, {
+  axeCatchAll,
+  buttonName,
+  colorContrast,
+  fieldLabel,
+  imageAlt,
+  linkName,
+} from '@uiaudit/plugin-a11y';
 import { RuleTester } from '@uiaudit/testing';
-import a11yPlugin, { axeCatchAll, buttonName, colorContrast, fieldLabel, imageAlt, linkName } from '@uiaudit/plugin-a11y';
 import {
   EMPTY_BUTTON_PAGE,
   EMPTY_LINK_PAGE,
@@ -30,22 +37,46 @@ tester.run(colorContrast, {
 
 tester.run(buttonName, {
   valid: [{ name: 'button with aria-label', html: NAMED_BUTTON_PAGE }],
-  invalid: [{ name: 'empty button', html: EMPTY_BUTTON_PAGE, issues: [{ messageIncludes: 'Buttons must have discernible text', nodeCount: 1 }] }],
+  invalid: [
+    {
+      name: 'empty button',
+      html: EMPTY_BUTTON_PAGE,
+      issues: [{ messageIncludes: 'Buttons must have discernible text', nodeCount: 1 }],
+    },
+  ],
 });
 
 tester.run(linkName, {
   valid: [{ name: 'link with text', html: NAMED_LINK_PAGE }],
-  invalid: [{ name: 'empty link', html: EMPTY_LINK_PAGE, issues: [{ messageIncludes: 'Links must have discernible text', nodeCount: 1 }] }],
+  invalid: [
+    {
+      name: 'empty link',
+      html: EMPTY_LINK_PAGE,
+      issues: [{ messageIncludes: 'Links must have discernible text', nodeCount: 1 }],
+    },
+  ],
 });
 
 tester.run(imageAlt, {
   valid: [{ name: 'image with alt', html: IMAGE_WITH_ALT_PAGE }],
-  invalid: [{ name: 'image without alt', html: IMAGE_WITHOUT_ALT_PAGE, issues: [{ messageIncludes: 'alternative text', nodeCount: 1, severity: 'error' }] }],
+  invalid: [
+    {
+      name: 'image without alt',
+      html: IMAGE_WITHOUT_ALT_PAGE,
+      issues: [{ messageIncludes: 'alternative text', nodeCount: 1, severity: 'error' }],
+    },
+  ],
 });
 
 tester.run(fieldLabel, {
   valid: [{ name: 'input with label', html: LABELLED_INPUT_PAGE }],
-  invalid: [{ name: 'input without a label', html: UNLABELLED_INPUT_PAGE, issues: [{ messageIncludes: 'Form elements must have labels', nodeCount: 1 }] }],
+  invalid: [
+    {
+      name: 'input without a label',
+      html: UNLABELLED_INPUT_PAGE,
+      issues: [{ messageIncludes: 'Form elements must have labels', nodeCount: 1 }],
+    },
+  ],
 });
 
 tester.run(axeCatchAll, {
@@ -54,7 +85,11 @@ tester.run(axeCatchAll, {
     { name: 'dedicated rules are not repeated', html: LOW_CONTRAST_PAGE },
   ],
   invalid: [
-    { name: 'invalid list markup', html: INVALID_LIST_PAGE, issues: [{ messageIncludes: '[list]', nodeCount: 1, severity: 'error' }] },
+    {
+      name: 'invalid list markup',
+      html: INVALID_LIST_PAGE,
+      issues: [{ messageIncludes: '[list]', nodeCount: 1, severity: 'error' }],
+    },
     {
       name: 'content outside landmarks',
       html: NO_LANDMARK_PAGE,

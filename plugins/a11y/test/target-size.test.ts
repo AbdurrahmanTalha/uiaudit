@@ -1,6 +1,6 @@
-import { RuleTester } from '@uiaudit/testing';
-import a11yPlugin, { targetSize } from '@uiaudit/plugin-a11y';
 import type { TTargetSizeOptions } from '@uiaudit/plugin-a11y';
+import a11yPlugin, { targetSize } from '@uiaudit/plugin-a11y';
+import { RuleTester } from '@uiaudit/testing';
 import {
   CROWDED_TARGETS_PAGE,
   INLINE_LINK_PAGE,

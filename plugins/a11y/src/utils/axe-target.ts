@@ -11,10 +11,12 @@ const nodeIdBySelector = (page: IPageSnapshot, selector: string): string | undef
 
 const nodeIdByElementId = (page: IPageSnapshot, selector: string): string | undefined => {
   const elementId = ID_SELECTOR_PATTERN.exec(selector)?.[1];
+
   return elementId ? page.nodes.find((node) => node.attrs.id === elementId)?.id : undefined;
 };
 
 export const resolveAxeNodeId = (page: IPageSnapshot, target: string[]): string | undefined => {
   const key = axeTargetKey(target);
+
   return extractedTargets(page)[key] ?? nodeIdBySelector(page, key) ?? nodeIdByElementId(page, key);
 };

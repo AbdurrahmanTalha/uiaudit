@@ -1,5 +1,5 @@
-import { defineRule } from '@uiaudit/core';
 import type { IPageSnapshot, IRuleDefinition } from '@uiaudit/core';
+import { defineRule } from '@uiaudit/core';
 import { ACCESSIBILITY_CATEGORY, AXE_DOCS_URL } from '../constants/index';
 import type { IAxeRuleFactoryInput, IAxeRuleSpec, TAxeRuleOptions } from '../types/index';
 import { axeIssue, pageViolations } from '../utils/index';
@@ -26,7 +26,9 @@ export const createAxeRule = ({ spec, matches, showAxeId }: IAxeRuleFactoryInput
       return {
         page(page: IPageSnapshot) {
           for (const violation of pageViolations(page, ctx.options.includeIncomplete).filter(matches)) {
-            for (const node of violation.nodes) ctx.report(axeIssue(page, violation, node, showAxeId));
+            for (const node of violation.nodes) {
+              ctx.report(axeIssue(page, violation, node, showAxeId));
+            }
           }
         },
       };

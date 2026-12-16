@@ -1,19 +1,19 @@
-import { describe, expect, it } from 'vitest';
 import type { IPageSnapshot, IUINode } from '@uiaudit/core';
-import { AXE_TARGETS_EXTRACTOR_ID, resolveAxeNodeId } from '@uiaudit/plugin-a11y';
+import a11yPlugin, { AXE_TARGETS_EXTRACTOR_ID, resolveAxeNodeId } from '@uiaudit/plugin-a11y';
 import { renderSnapshot } from '@uiaudit/testing';
-import a11yPlugin from '@uiaudit/plugin-a11y';
+import { describe, expect, it } from 'vitest';
 import { IMAGE_WITHOUT_ALT_PAGE } from './fixtures/index';
 
 const nodeWith = (id: string, selector: string, attrs: Record<string, string> = {}): IUINode =>
-  ({ id, selector, attrs } as IUINode);
+  ({ id, selector, attrs }) as IUINode;
 
 const snapshotWith = (nodes: IUINode[], ext: Record<string, unknown> = {}): IPageSnapshot =>
-  ({ pageId: 'home', nodes, ext } as IPageSnapshot);
+  ({ pageId: 'home', nodes, ext }) as IPageSnapshot;
 
 describe('resolveAxeNodeId', () => {
   it('prefers the extracted target map', () => {
     const page = snapshotWith([nodeWith('n1', 'main > img')], { [AXE_TARGETS_EXTRACTOR_ID]: { img: 'n1' } });
+
     expect(resolveAxeNodeId(page, ['img'])).toBe('n1');
   });
 
@@ -32,9 +32,14 @@ describe('resolveAxeNodeId', () => {
 
 describe('axe target extractor', () => {
   it('maps axe targets to captured node ids in the browser', async () => {
-    const snapshot = await renderSnapshot(IMAGE_WITHOUT_ALT_PAGE, { a11y: true, extractors: a11yPlugin.extractors ?? [] });
+    const snapshot = await renderSnapshot(IMAGE_WITHOUT_ALT_PAGE, {
+      a11y: true,
+      extractors: a11yPlugin.extractors ?? [],
+    });
+
     const map = snapshot.ext[AXE_TARGETS_EXTRACTOR_ID] ?? {};
     const image = snapshot.nodes.find((node) => node.tag === 'img');
+
     expect(image).toBeDefined();
     expect(Object.values(map)).toContain(image?.id);
   });

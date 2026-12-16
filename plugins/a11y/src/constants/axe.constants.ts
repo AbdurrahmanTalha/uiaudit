@@ -55,7 +55,13 @@ export const LABEL_SPEC: IAxeRuleSpec = {
   good: '<label for="email">Email</label><input id="email">',
 };
 
-export const AXE_RULE_SPECS: IAxeRuleSpec[] = [COLOR_CONTRAST_SPEC, BUTTON_NAME_SPEC, LINK_NAME_SPEC, IMAGE_ALT_SPEC, LABEL_SPEC];
+export const AXE_RULE_SPECS: IAxeRuleSpec[] = [
+  COLOR_CONTRAST_SPEC,
+  BUTTON_NAME_SPEC,
+  LINK_NAME_SPEC,
+  IMAGE_ALT_SPEC,
+  LABEL_SPEC,
+];
 
 export const IMPACT_SEVERITY: Record<Exclude<TAxeImpact, null>, TSeverity> = {
   critical: 'error',
