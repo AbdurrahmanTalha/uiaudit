@@ -48,6 +48,10 @@ export interface IVisitors {
   page?: TVisitorFn<IPageSnapshot>;
   flow?: TVisitorFn<IFlowRun>;
   siteEnd?: () => void | Promise<void>;
+  [nodeSelector: `node[${string}`]: TVisitorFn<IUINode> | undefined;
+  [textSelector: `text[${string}`]: TVisitorFn<ITextUnit> | undefined;
+  [pageSelector: `page[${string}`]: TVisitorFn<IPageSnapshot> | undefined;
+  [flowSelector: `flow[${string}`]: TVisitorFn<IFlowRun> | undefined;
   [selector: string]:
     | TVisitorFn<IUINode>
     | TVisitorFn<ITextUnit>
@@ -77,7 +81,8 @@ export interface IAnalyzerDefinition<T = unknown> {
 export interface IPageLike {
   evaluate<R, A = unknown>(fn: (arg: A) => R | Promise<R>, arg?: A): Promise<R>;
   url(): string;
-  [k: string]: unknown;
+  // biome-ignore lint/suspicious/noExplicitAny: a Playwright Page is only assignable when the index signature is any
+  [k: string]: any;
 }
 
 export interface IExtractorDefinition<T = unknown> {
