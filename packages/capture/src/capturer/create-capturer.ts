@@ -49,9 +49,9 @@ export const createCapturer = (): ICapturer => {
   const capture = async (targets: ITarget[], options: ICaptureOptions): Promise<ICaptureResult> => {
     browser ??= launchBrowser();
 
+    const activeBrowser = await browser;
     const errors: ICaptureResult['errors'] = [];
     const resolved = await resolveAllTargets(targets, options, servers, { errors });
-    const activeBrowser = await browser;
     const { sessions, failures } = await resolveProfiles(activeBrowser, resolved, options);
 
     const runnable = resolved.filter((target) => {
@@ -87,9 +87,7 @@ export const createCapturer = (): ICapturer => {
 
     browser = null;
 
-    if (opened) {
-      await (await opened).close().catch(() => undefined);
-    }
+    await opened?.then((active) => active.close()).catch(() => undefined);
 
     await servers.closeAll();
   };
