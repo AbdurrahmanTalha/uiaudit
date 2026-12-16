@@ -9,6 +9,7 @@ import { describeError } from '../utils/index';
 const lintOnce = async (file: string, flags: ILintFlags, env: ICommandEnv): Promise<void> => {
   try {
     const result = await lintTargets(lintOptionsFromFlags([file], flags, env));
+
     printNotices(result, env.io, true);
     await writeReport(result.output, flags.output, env.io);
     env.setExitCode(result.exitCode);

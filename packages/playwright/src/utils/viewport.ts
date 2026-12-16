@@ -1,5 +1,5 @@
-import type { Page } from 'playwright';
 import type { IViewport } from '@uiaudit/core';
+import type { Page } from 'playwright';
 import { DESKTOP_VIEWPORT_NAME, FALLBACK_VIEWPORT, VIEWPORT_BREAKPOINTS } from '../constants/index';
 
 export const viewportNameFor = (width: number): string =>
@@ -7,6 +7,10 @@ export const viewportNameFor = (width: number): string =>
 
 export const currentViewport = (page: Page, name?: string): IViewport => {
   const size = page.viewportSize();
-  if (!size) return name ? { ...FALLBACK_VIEWPORT, name } : FALLBACK_VIEWPORT;
+
+  if (!size) {
+    return name ? { ...FALLBACK_VIEWPORT, name } : FALLBACK_VIEWPORT;
+  }
+
   return { name: name ?? viewportNameFor(size.width), width: size.width, height: size.height };
 };

@@ -1,6 +1,8 @@
 import type { IToolResult } from '../types/index';
 
-export const jsonResult = (value: unknown): IToolResult => ({ content: [{ type: 'text', text: JSON.stringify(value, null, 2) }] });
+export const jsonResult = (value: unknown): IToolResult => ({
+  content: [{ type: 'text', text: JSON.stringify(value, null, 2) }],
+});
 
 export const errorResult = (error: unknown): IToolResult => ({
   content: [{ type: 'text', text: error instanceof Error ? error.message : String(error) }],

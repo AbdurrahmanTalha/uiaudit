@@ -17,6 +17,7 @@ export const lintPage = async (page: Page, options: IToBeConsistentOptions = {})
   const runConfig = await resolveRunConfig(cwd, options.configPath);
   const config = configWithRules(runConfig.config, options);
   const context = config.context ? await loadContext(config.context, cwd) : null;
+
   const snapshot = await snapshotPage(page, {
     pageId: options.pageId ?? idFromUrl(page.url()),
     viewport: currentViewport(page, options.viewport),
@@ -26,6 +27,7 @@ export const lintPage = async (page: Page, options: IToBeConsistentOptions = {})
     states: options.states ?? true,
     a11y: true,
   });
+
   return lint({
     cwd,
     config,

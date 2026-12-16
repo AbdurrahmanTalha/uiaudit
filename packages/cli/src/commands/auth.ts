@@ -1,20 +1,22 @@
 import { relative } from 'node:path';
-import type { Command } from 'commander';
-import { authCheck, authExport, authLogin, authLogout } from '@uiaudit/capture';
 import type { IAuthCheckResult } from '@uiaudit/capture';
+import { authCheck, authExport, authLogin, authLogout } from '@uiaudit/capture';
 import type { IUiauditConfig } from '@uiaudit/core';
+import type { Command } from 'commander';
 import { EXIT_LINT_FAILURE, MINUTE_MS } from '../constants/index';
 import { addConfigOption } from '../program/lint-options';
 import { resolveRunConfig } from '../runtime/index';
 import type { ICommandEnv } from '../types/index';
-import { profileNameSchema } from '../validators/index';
 import { CliUsageError, parseWith } from '../utils/index';
+import { profileNameSchema } from '../validators/index';
 
 const loadAuthConfig = async (env: ICommandEnv, configPath: string | undefined): Promise<IUiauditConfig> => {
   const { config } = await resolveRunConfig(env.io.cwd, configPath);
+
   if (!config.auth || Object.keys(config.auth.profiles).length === 0) {
     throw new CliUsageError('No auth profiles configured. Add `auth.profiles` to your uiaudit config.');
   }
+
   return config;
 };
 
@@ -23,15 +25,29 @@ const profileArg = (value: string): string => parseWith(profileNameSchema, value
 const profilesToCheck = (config: IUiauditConfig, profile: string | undefined): string[] =>
   profile ? [profileArg(profile)] : Object.keys(config.auth?.profiles ?? {});
 
-const expiryNote = (check: IAuthCheckResult): string =>
-  check.expiresInMs === null ? '' : check.expiresInMs > 0 ? ` Refresh due in ${Math.round(check.expiresInMs / MINUTE_MS)} min.` : ' Past maxAge: it will be refreshed.';
+const expiryNote = (check: IAuthCheckResult): string => {
+  if (check.expiresInMs === null) {
+    return '';
+  }
+
+  return check.expiresInMs > 0
+    ? ` Refresh due in ${Math.round(check.expiresInMs / MINUTE_MS)} min.`
+    : ' Past maxAge: it will be refreshed.';
+};
 
 const registerLogin = (auth: Command, env: ICommandEnv): void => {
   addConfigOption(auth.command('login <profile>').description('log in by hand in a visible browser; saves the session'))
     .option('--timeout <ms>', 'how long to wait for the login', Number)
     .action(async (profile: string, flags: { config?: string; timeout?: number }) => {
       const config = await loadAuthConfig(env, flags.config);
-      const result = await authLogin(profileArg(profile), config, env.io.cwd, flags.timeout ? { timeoutMs: flags.timeout } : {});
+
+      const result = await authLogin(
+        profileArg(profile),
+        config,
+        env.io.cwd,
+        flags.timeout ? { timeoutMs: flags.timeout } : {},
+      );
+
       env.io.stdout(`Saved session for '${result.profile}' to ${relative(env.io.cwd, result.path)}\n`);
     });
 };
@@ -40,22 +56,28 @@ const registerCheck = (auth: Command, env: ICommandEnv): void => {
   addConfigOption(auth.command('check [profile]').description('verify saved sessions still work')).action(
     async (profile: string | undefined, flags: { config?: string }) => {
       const config = await loadAuthConfig(env, flags.config);
+
       for (const name of profilesToCheck(config, profile)) {
         const check = await authCheck(name, config, env.io.cwd);
+
         env.io.stdout(`${check.ok ? 'ok  ' : 'FAIL'} ${check.message}${check.ok ? expiryNote(check) : ''}\n`);
-        if (!check.ok) env.setExitCode(EXIT_LINT_FAILURE);
+
+        if (!check.ok) {
+          env.setExitCode(EXIT_LINT_FAILURE);
+        }
       }
     },
   );
 };
 
 const registerExport = (auth: Command, env: ICommandEnv): void => {
-  addConfigOption(auth.command('export <profile>').description('print the session as base64, to store as a CI secret')).action(
-    async (profile: string, flags: { config?: string }) => {
-      const config = await loadAuthConfig(env, flags.config);
-      env.io.stdout(`${await authExport(profileArg(profile), config, env.io.cwd)}\n`);
-    },
-  );
+  addConfigOption(
+    auth.command('export <profile>').description('print the session as base64, to store as a CI secret'),
+  ).action(async (profile: string, flags: { config?: string }) => {
+    const config = await loadAuthConfig(env, flags.config);
+
+    env.io.stdout(`${await authExport(profileArg(profile), config, env.io.cwd)}\n`);
+  });
 };
 
 const registerLogout = (auth: Command, env: ICommandEnv): void => {
@@ -63,6 +85,7 @@ const registerLogout = (auth: Command, env: ICommandEnv): void => {
     async (profile: string, flags: { config?: string }) => {
       const config = await loadAuthConfig(env, flags.config);
       const removed = await authLogout(profileArg(profile), config, env.io.cwd);
+
       env.io.stdout(removed ? `Deleted the saved session for '${profile}'.\n` : `No saved session for '${profile}'.\n`);
     },
   );
@@ -70,6 +93,7 @@ const registerLogout = (auth: Command, env: ICommandEnv): void => {
 
 export const registerAuthCommand = (program: Command, env: ICommandEnv): void => {
   const auth = program.command('auth').description('manage logged-in sessions for auth profiles');
+
   registerLogin(auth, env);
   registerCheck(auth, env);
   registerExport(auth, env);

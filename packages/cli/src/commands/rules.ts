@@ -11,6 +11,7 @@ export const registerRulesCommand = (program: Command, env: ICommandEnv): void =
         cwd: env.io.cwd,
         ...(flags.config ? { configPath: flags.config } : {}),
       });
+
       env.io.stdout(flags.json ? `${JSON.stringify(rules, null, 2)}\n` : renderRulesTable(rules, env.io.color));
     });
 };

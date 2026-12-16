@@ -21,6 +21,7 @@ const applyOverrides = (config: IUiauditConfig, cwd: string, overrides: IRunConf
   const { cacheDir, ...rest } = config;
   const context = overrides.contextPath ?? config.context ?? discoverContext(cwd);
   const baseline = config.baseline ?? discoverBaseline(cwd);
+
   return {
     ...rest,
     ...(overrides.noCache || cacheDir === undefined ? {} : { cacheDir }),
@@ -45,8 +46,10 @@ export const resolveRunConfig = async (
   const loaded = await loadConfig(cwd, configPath);
   const zeroConfig = loaded.path === null;
   const plugins = withBuiltinPlugins(loaded.config.plugins ?? defaultPlugins());
+
   const base: IUiauditConfig = zeroConfig
     ? withZeroConfigPresets(loaded.config, plugins)
     : { ...loaded.config, plugins };
+
   return { config: applyOverrides(base, cwd, overrides), path: loaded.path, zeroConfig, plugins };
 };

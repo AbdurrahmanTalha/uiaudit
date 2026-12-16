@@ -21,7 +21,7 @@ export const addTargetOptions = (command: Command): Command =>
 
 export const addLintOptions = (command: Command): Command =>
   addTargetOptions(command)
-    .option('-f, --format <id>', 'stylish|json|sarif|markdown|html|csv|github|junit', DEFAULT_FORMAT)
+    .option('-f, --format <id>', 'stylish|json|markdown|html|github', DEFAULT_FORMAT)
     .option('-o, --output <file>', 'write the report to a file instead of stdout')
     .option('--max-warnings <n>', 'fail when there are more warnings than this', parseMaxWarnings)
     .option('-q, --quiet', 'report errors only');

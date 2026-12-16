@@ -5,6 +5,8 @@ import { createMcpServer } from './create-server';
 
 export const startMcpServer = async (options: IMcpServerOptions): Promise<McpServer> => {
   const server = createMcpServer(options);
+
   await server.connect(new StdioServerTransport());
+
   return server;
 };

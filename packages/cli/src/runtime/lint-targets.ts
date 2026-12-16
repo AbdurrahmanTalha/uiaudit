@@ -16,18 +16,23 @@ const withProfile = (targets: ITarget[], profile: string | null | undefined): IT
 const inlineTargets = async (inline: IInlineHtmlFile, options: ILintTargetsOptions): Promise<ITarget[]> => {
   const targets = await resolveTargetArgs([inline.path], options.cwd);
   const id = options.htmlName ?? INLINE_HTML_DEFAULT_NAME;
+
   return targets.map((target) => ({ ...target, id }));
 };
 
 const argumentTargets = async (options: ILintTargetsOptions, runConfig: IRunConfig): Promise<ITarget[] | undefined> => {
   const args = options.targets ?? [];
+
   if (args.length === 0) {
     return undefined;
   }
+
   const targets = await resolveTargetArgs(args, options.cwd, runConfig.config.baseUrl);
+
   if (targets.length === 0) {
     throw new CliUsageError(`No pages matched: ${args.join(', ')}`);
   }
+
   return targets;
 };
 
@@ -49,8 +54,10 @@ const lintOptionsFor = (
 
 const runLint = async (options: ILintTargetsOptions, runConfig: IRunConfig, targets: ITarget[] | undefined) => {
   const capturer = recordingCapturer(createCapturer(), options.selectPages);
+
   try {
     const run = await lint({ ...lintOptionsFor(options, runConfig, targets), capturer });
+
     return { run, snapshots: capturer.snapshots() };
   } finally {
     await capturer.close();
@@ -65,6 +72,7 @@ const renderOutput = async (
   if (!options.format) {
     return null;
   }
+
   return formatResult(run.result, options.format, runConfig.plugins, {
     cwd: options.cwd,
     color: options.color ?? false,
@@ -80,14 +88,17 @@ const resolveTargetsFor = async (
 
 export const lintTargets = async (options: ILintTargetsOptions): Promise<ILintTargetsResult> => {
   const runConfig = await resolveRunConfig(options.cwd, options.configPath, options);
+
   const inline =
     options.html !== undefined
       ? await writeInlineHtml(options.html, options.htmlName ?? INLINE_HTML_DEFAULT_NAME)
       : null;
+
   try {
     const targets = await resolveTargetsFor(options, runConfig, inline);
     const { run, snapshots } = await runLint(options, runConfig, targets);
     const shown = options.quiet ? keepErrorsOnly(run) : run;
+
     return { ...shown, output: await renderOutput(shown, options, runConfig), snapshots, runConfig };
   } finally {
     await inline?.cleanup();

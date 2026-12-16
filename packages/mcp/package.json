@@ -11,12 +11,15 @@
       "import": "./dist/index.js"
     }
   },
+  "bin": {
+    "uiaudit-mcp": "./dist/bin.js"
+  },
   "files": [
     "dist",
     "src"
   ],
   "scripts": {
-    "build": "tsup src/index.ts --format esm --clean --target node20"
+    "build": "tsup src/index.ts src/bin.ts --format esm --clean --target node20"
   },
   "dependencies": {
     "@uiaudit/core": "workspace:*",

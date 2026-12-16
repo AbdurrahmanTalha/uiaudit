@@ -7,7 +7,11 @@ export const availableFormatters = (plugins: readonly IPluginDefinition[]): IFor
 export const findFormatter = (id: string, plugins: readonly IPluginDefinition[]): IFormatterDefinition => {
   const formatters = availableFormatters(plugins);
   const formatter = formatters.find((candidate) => candidate.id === id);
-  if (!formatter) throw new CliUsageError(`Unknown format '${id}'. Available: ${formatters.map((f) => f.id).join(', ')}.`);
+
+  if (!formatter) {
+    throw new CliUsageError(`Unknown format '${id}'. Available: ${formatters.map((f) => f.id).join(', ')}.`);
+  }
+
   return formatter;
 };
 

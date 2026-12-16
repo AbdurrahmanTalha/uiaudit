@@ -20,5 +20,6 @@ export const handleLint = (rawInput: unknown, options: IMcpServerOptions): Promi
     const input = lintToolInputSchema.parse(rawInput);
     const run = options.runLint ?? lintTargets;
     const result = await run(lintOptionsFor(input, options));
+
     return jsonResult(toMcpLintOutput(result.result, result.exitCode));
   });

@@ -21,8 +21,7 @@
   "dependencies": {
     "@uiaudit/capture": "workspace:*",
     "@uiaudit/cli": "workspace:*",
-    "@uiaudit/core": "workspace:*",
-    "zod": "^3.25.76"
+    "@uiaudit/core": "workspace:*"
   },
   "devDependencies": {
     "playwright": "^1.65.1"

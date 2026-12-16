@@ -77,21 +77,6 @@ importers:
       '@uiaudit/formatters':
         specifier: workspace:*
         version: link:../formatters
-      '@uiaudit/mcp':
-        specifier: workspace:*
-        version: link:../mcp
-      '@uiaudit/plugin-a11y':
-        specifier: workspace:*
-        version: link:../../plugins/a11y
-      '@uiaudit/plugin-content':
-        specifier: workspace:*
-        version: link:../../plugins/content
-      '@uiaudit/plugin-interaction':
-        specifier: workspace:*
-        version: link:../../plugins/interaction
-      '@uiaudit/plugin-visual':
-        specifier: workspace:*
-        version: link:../../plugins/visual
       commander:
         specifier: ^12.1.0
         version: 12.1.0
@@ -165,9 +150,6 @@ importers:
       '@uiaudit/core':
         specifier: workspace:*
         version: link:../core
-      zod:
-        specifier: ^3.25.76
-        version: 3.25.76
     devDependencies:
       playwright:
         specifier: ^1.65.1

@@ -1,6 +1,6 @@
-import type { z } from 'zod';
 import type { ILintTargetsOptions, ILintTargetsResult } from '@uiaudit/cli';
 import type { IFix, IIssue, ILintSummary, IRewrite } from '@uiaudit/core';
+import type { z } from 'zod';
 import type { explainRuleInputSchema, lintToolInputSchema, listRulesInputSchema } from '../validators/tools.validators';
 
 export type TLintToolInput = z.infer<typeof lintToolInputSchema>;
