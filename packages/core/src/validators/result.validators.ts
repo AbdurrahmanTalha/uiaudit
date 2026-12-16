@@ -78,6 +78,7 @@ export const lintResultRuleSchema = z.object({
   id: z.string(),
   severity: severitySchema,
   source: z.string(),
+  docsUrl: z.string().optional(),
 });
 
 export const lintResultSchema = z.object({

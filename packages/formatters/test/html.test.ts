@@ -68,4 +68,17 @@ describe('html', () => {
   it('renders a clean report', async () => {
     expect(await html.format(createCleanLintResult(), PLAIN_CONTEXT)).toContain('No issues found.');
   });
+
+  it('links to the rule docs only for rules that have them', async () => {
+    const result = createLintResult();
+
+    result.rules = result.rules.map((rule) =>
+      rule.id === 'content/length' ? { ...rule, docsUrl: 'https://example.com/length?a=1&b=2' } : rule,
+    );
+
+    const output = await html.format(result, PLAIN_CONTEXT);
+
+    expect(output.match(/>Learn more</g)).toHaveLength(1);
+    expect(output).toContain('href="https://example.com/length?a=1&amp;b=2"');
+  });
 });

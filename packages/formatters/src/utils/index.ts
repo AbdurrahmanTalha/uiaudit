@@ -1,5 +1,6 @@
 export * from './cap-list';
 export * from './detail';
+export * from './docs-url';
 export * from './element';
 export * from './escape';
 export * from './grouping';

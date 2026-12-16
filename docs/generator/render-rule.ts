@@ -44,6 +44,11 @@ const exampleSections = (rule: IRuleDescription): string[] => [
   ...(rule.docs.good ? ['## Correct', '', codeBlock(rule.docs.good), ''] : []),
 ];
 
+const detailsSection = (details: string | undefined): string[] => (details ? ['## How it works', '', details, ''] : []);
+
+const linksToOwnPage = (rule: IRuleDescription): boolean =>
+  rule.docs.url?.endsWith(`/docs/rules/${rule.id}.md`) ?? false;
+
 const configExample = (rule: IRuleDescription): string =>
   [
     '```ts',
@@ -69,6 +74,7 @@ export const renderRuleMarkdown = (rule: IRuleDescription): string =>
     '',
     rule.docs.why,
     '',
+    ...detailsSection(rule.docs.details),
     ...exampleSections(rule),
     '## Options',
     '',
@@ -79,6 +85,6 @@ export const renderRuleMarkdown = (rule: IRuleDescription): string =>
     configExample(rule),
     '',
     `Uses analyzers: ${listOrNothing(rule.uses)}. Requires: ${listOrNothing(rule.requires)}.`,
-    ...(rule.docs.url ? ['', `More: ${rule.docs.url}`] : []),
+    ...(rule.docs.url && !linksToOwnPage(rule) ? ['', `More: ${rule.docs.url}`] : []),
     '',
   ].join('\n');

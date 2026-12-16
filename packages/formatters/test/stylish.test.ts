@@ -109,4 +109,16 @@ describe('stylish', () => {
     expect(siteSection).toContain('content/term-variants');
     expect(pageSection).not.toContain('content/term-variants');
   });
+
+  it('links to the rule docs only for rules that have them', async () => {
+    const result = createLintResult();
+
+    result.rules = result.rules.map((rule) =>
+      rule.id === 'content/length' ? { ...rule, docsUrl: 'https://example.com/length?a=1&b=2' } : rule,
+    );
+
+    const output = await stylish.format(result, PLAIN_CONTEXT);
+
+    expect(output.match(/learn +https:\/\/example\.com\/length/g)).toHaveLength(1);
+  });
 });

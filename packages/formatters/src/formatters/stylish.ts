@@ -12,13 +12,14 @@ import {
   capList,
   elementLabel,
   groupIssues,
+  issueDocsUrl,
   nonEmptyGroups,
   noticeLines,
   severityPainter,
   summaryLine,
 } from '../utils/index';
 
-const issueRows = (issue: IIssue): IIssueRow[] => {
+const issueRows = (issue: IIssue, docsUrl: string | null): IIssueRow[] => {
   const { elements = [], pages, selectors } = issue.location;
 
   const rows: IIssueRow[] = [
@@ -28,6 +29,7 @@ const issueRows = (issue: IIssue): IIssueRow[] => {
     { label: 'rewrite', values: issue.rewrite ? [`"${issue.rewrite.after}"`] : [] },
     { label: 'where', values: capList(selectors), dim: true },
     { label: 'rule', values: [issue.ruleId], dim: true },
+    { label: 'learn', values: docsUrl ? [docsUrl] : [], dim: true },
   ];
 
   return rows.filter((row) => row.values.length > 0);
@@ -40,25 +42,27 @@ const rowLines = (row: IIssueRow, indent: string, colors: TColors): string[] =>
     return `${indent}${colors.dim(label)}${row.dim ? colors.dim(value) : value}`;
   });
 
-const issueLines = (issue: IIssue, number: string, colors: TColors): string[] => {
+const issueLines = (issue: IIssue, number: string, docsUrl: string | null, colors: TColors): string[] => {
   const severity = severityPainter(colors, issue.severity)(issue.severity.padEnd(TERMINAL_SEVERITY_WIDTH));
   const prefix = `${TERMINAL_INDENT}${number}${STYLISH_NUMBER_GAP}`;
   const indent = ' '.repeat(prefix.length);
 
   return [
     `${prefix}${severity}${colors.bold(issue.message)}`,
-    ...issueRows(issue).flatMap((row) => rowLines(row, indent, colors)),
+    ...issueRows(issue, docsUrl).flatMap((row) => rowLines(row, indent, colors)),
     '',
   ];
 };
 
-const groupLines = (group: IIssueGroup, colors: TColors): string[] => {
+const groupLines = (group: IIssueGroup, result: ILintResult, colors: TColors): string[] => {
   const numberWidth = String(group.issues.length).length;
 
   return [
     colors.underline(group.label),
     '',
-    ...group.issues.flatMap((issue, index) => issueLines(issue, String(index + 1).padStart(numberWidth), colors)),
+    ...group.issues.flatMap((issue, index) =>
+      issueLines(issue, String(index + 1).padStart(numberWidth), issueDocsUrl(issue, result), colors),
+    ),
   ];
 };
 
@@ -70,7 +74,7 @@ export const renderStylish = (result: ILintResult, cwd: string, color: boolean):
   const groups = nonEmptyGroups(groupIssues(result, cwd));
 
   const lines = [
-    ...groups.flatMap((group) => groupLines(group, colors)),
+    ...groups.flatMap((group) => groupLines(group, result, colors)),
     ...screenshotHintLines(groups, colors),
     ...noticeLines(result, colors),
     summaryLine(result, colors),

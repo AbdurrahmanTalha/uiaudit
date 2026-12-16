@@ -22,7 +22,14 @@ const resultRules = (instances: IRuleInstance[]): ILintResultRule[] => {
 
   for (const instance of instances) {
     if (!byId.has(instance.ruleId)) {
-      byId.set(instance.ruleId, { id: instance.ruleId, severity: instance.severity, source: instance.plugin.name });
+      const docsUrl = instance.rule.meta.docs.url;
+
+      byId.set(instance.ruleId, {
+        id: instance.ruleId,
+        severity: instance.severity,
+        source: instance.plugin.name,
+        ...(docsUrl ? { docsUrl } : {}),
+      });
     }
   }
 

@@ -42,6 +42,7 @@ ol.issues li { display: grid; grid-template-columns: 32px 1fr; gap: 8px; padding
 .num { font-weight: 600; color: var(--sev); }
 .rule { color: var(--muted); font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 12px; }
 .detail { color: var(--muted); margin-top: 2px; overflow-wrap: anywhere; }
+.learn { color: inherit; text-decoration: underline; }
 .rewrite del { color: #d92d20; }
 .rewrite ins { color: #079455; text-decoration: none; }
 .clean { padding: 16px; border: 1px solid var(--line); border-radius: 6px; background: var(--card); }

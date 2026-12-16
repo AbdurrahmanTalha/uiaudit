@@ -9,6 +9,7 @@ import {
   groupIssues,
   issueCountText,
   issueDetail,
+  issueDocsUrl,
   nonEmptyGroups,
   placeMarkers,
   relativeToCwd,
@@ -63,7 +64,12 @@ const rewriteHtml = (issue: IIssue): string =>
     ? `<div class="detail rewrite"><del>${escapeHtml(issue.rewrite.before)}</del> → <ins>${escapeHtml(issue.rewrite.after)}</ins></div>`
     : '';
 
-const issueItem = (issue: IIssue, number: number, groupNumber: number): string => {
+const learnMoreLink = (docsUrl: string | null): string =>
+  docsUrl
+    ? `<div class="detail"><a class="learn" href="${escapeHtml(docsUrl)}" target="_blank" rel="noreferrer">Learn more</a></div>`
+    : '';
+
+const issueItem = (issue: IIssue, number: number, groupNumber: number, docsUrl: string | null): string => {
   const detail = issueDetail(issue);
 
   return [
@@ -74,12 +80,13 @@ const issueItem = (issue: IIssue, number: number, groupNumber: number): string =
     rewriteHtml(issue),
     detail && !issue.rewrite ? `<div class="detail">${escapeHtml(detail)}</div>` : '',
     issue.why ? `<div class="detail">${escapeHtml(issue.why)}</div>` : '',
+    learnMoreLink(docsUrl),
     '</div>',
     '</li>',
   ].join('');
 };
 
-const groupSection = (group: IIssueGroup, groupNumber: number, searchDirs: string[]): string => {
+const groupSection = (group: IIssueGroup, groupNumber: number, result: ILintResult, searchDirs: string[]): string => {
   const image = group.page ? embedImage(group.page.screenshot, searchDirs) : null;
   const title = group.page?.title ? `<p class="meta">${escapeHtml(group.page.title)}</p>` : '';
 
@@ -88,7 +95,7 @@ const groupSection = (group: IIssueGroup, groupNumber: number, searchDirs: strin
     `<h2>${escapeHtml(group.label)}</h2>`,
     title,
     screenshotFigure(image, group.issues, groupNumber),
-    `<ol class="issues">${group.issues.map((issue, index) => issueItem(issue, index + 1, groupNumber)).join('')}</ol>`,
+    `<ol class="issues">${group.issues.map((issue, index) => issueItem(issue, index + 1, groupNumber, issueDocsUrl(issue, result))).join('')}</ol>`,
     '</section>',
   ].join('\n');
 };
@@ -101,7 +108,7 @@ export const renderHtml = (result: ILintResult, ctx: IFormatterContext): string 
   const groups = nonEmptyGroups(groupIssues(result, ctx.cwd));
 
   const body = groups.length
-    ? groups.map((group, index) => groupSection(group, index + 1, searchDirs)).join('\n')
+    ? groups.map((group, index) => groupSection(group, index + 1, result, searchDirs)).join('\n')
     : '<p class="clean">No issues found.</p>';
 
   return [
