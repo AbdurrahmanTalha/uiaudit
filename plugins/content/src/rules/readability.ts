@@ -1,6 +1,13 @@
 import type { IPageSnapshot } from '@uiaudit/core';
 import { defineRule } from '@uiaudit/core';
-import { CONTENT_CATEGORY, DEFAULT_READING_LEVEL, PAGE_MIN_WORDS, READABILITY_ANALYZER_ID } from '../constants/index';
+import {
+  CONTENT_CATEGORY,
+  DEFAULT_READING_LEVEL,
+  PAGE_MIN_WORDS,
+  READABILITY_ANALYZER_ID,
+  READABILITY_DETAILS,
+  READABILITY_DOCS_URL,
+} from '../constants/index';
 import type { IReadabilityAnalysis, TReadabilityOptions } from '../types/index';
 import { isPrimaryPage } from '../utils/index';
 import { readabilityOptionsSchema } from '../validators/index';
@@ -22,6 +29,8 @@ export const readability = defineRule<TReadabilityOptions>({
       why: 'Text above the reading level of the audience is skipped, misread or abandoned.',
       bad: '<p>Appointments necessitate confirmation utilising the electronic correspondence previously transmitted.</p>',
       good: '<p>Please confirm your appointment using the email we sent you.</p>',
+      details: READABILITY_DETAILS,
+      url: READABILITY_DOCS_URL,
     },
   },
   create(ctx) {

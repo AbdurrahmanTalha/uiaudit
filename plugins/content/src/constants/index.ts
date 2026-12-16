@@ -8,6 +8,7 @@ export * from './links.constants';
 export * from './plugin.constants';
 export * from './preset.constants';
 export * from './readability.constants';
+export * from './readability-docs.constants';
 export * from './rule-docs.constants';
 export * from './term-policy.constants';
 export * from './terms.constants';
