@@ -116,7 +116,7 @@
   },
   "overrides": [
     {
-      "includes": ["**/test/fixtures/**/*.html"],
+      "includes": ["**/test/fixtures/**/*.html", "examples/**/*.html"],
       "linter": {
         "rules": {
           "a11y": "off"

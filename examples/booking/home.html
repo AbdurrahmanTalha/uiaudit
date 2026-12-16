@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>ClinicBook</title>
+  <link rel="stylesheet" href="styles.css">
+  <style>
+    .card-list > .card.news + .card { margin-top: 13px; }
+    .notice { color: #2463ea; }
+  </style>
+</head>
+<body>
+  <header class="site-header">
+    <a class="logo" href="home.html">ClinicBook</a>
+    <nav class="site-nav" aria-label="Main">
+      <a href="home.html">Home</a>
+      <a href="pick-time.html">Book</a>
+      <a href="home.html#bulletins">Bulletins</a>
+    </nav>
+  </header>
+  <main>
+    <h1>Book a clinic appointment</h1>
+    <p>See a nurse or doctor at a clinic near you. It takes about two minutes.</p>
+    <p><a class="btn btn-primary" href="pick-time.html">Book an appointment</a></p>
+    <section id="bulletins">
+      <h2>Operation bulletins</h2>
+      <div class="card-list">
+        <div class="card news">
+          <p class="notice">Operation bulletin: the Leeds clinic is closed on 12 June.</p>
+        </div>
+        <div class="card">
+          <p>Flu vaccines are available from September.</p>
+        </div>
+        <div class="card">
+          <p>Parking is free for patients after 5pm.</p>
+        </div>
+      </div>
+      <p>To read every bulletin, <a href="home.html#bulletins">click here</a>.</p>
+    </section>
+  </main>
+  <footer class="site-footer">ClinicBook, 1 High Street, Leeds</footer>
+</body>
+</html>

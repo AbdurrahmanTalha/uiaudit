@@ -1,0 +1,59 @@
+product:
+  name: ClinicBook
+  purpose: Let patients book and change clinic appointments online.
+  domain: healthcare booking
+
+audience:
+  who: Adult patients, many 60+, low-to-medium confidence with technology
+  readingLevel: 7
+  locale: en-GB
+
+voice:
+  tone: calm, plain, reassuring
+  rules:
+    - Sentence case for buttons and headings
+    - Address the user as "you"
+
+glossary:
+  - term: Book
+    avoid: [Reserve, Schedule]
+  - term: Appointment
+    avoid: [Slot, Session]
+  - term: Operation bulletin
+    short: Bulletin
+    abbreviation: OB
+    abbreviationPolicy: define-first
+    avoid: [Ops bulletin, Notice]
+
+distinct:
+  - [Bulletin, Safety bulletin]
+
+locked:
+  - pattern: "£\\d+"
+
+pages:
+  - id: home
+    url: home.html
+    purpose: Explain the service and start a booking
+    primaryAction: Book an appointment
+  - id: pick-time
+    url: pick-time.html
+    purpose: Choose a date and time
+    primaryAction: Continue
+    arrivesFrom: [home]
+  - id: confirm
+    url: confirm.html
+    purpose: Review details and confirm
+    primaryAction: Confirm booking
+    arrivesFrom: [pick-time]
+    mustShow: [date, time, clinic address, price]
+
+flows:
+  - name: Book an appointment
+    goal: Book for 1 person on 6 June at 10:00
+    steps:
+      - page: home
+        do: ["click text=Book an appointment"]
+      - page: pick-time
+        do: ["click text=10:00", "click text=Continue"]
+      - page: confirm
