@@ -19,8 +19,11 @@
     "build": "tsup src/index.ts --format esm --clean --target node20"
   },
   "dependencies": {
-    "@uiaudit/core": "workspace:*",
     "@uiaudit/capture": "workspace:*",
-    "@uiaudit/cli": "workspace:*"
+    "@uiaudit/cli": "workspace:*",
+    "@uiaudit/core": "workspace:*"
+  },
+  "devDependencies": {
+    "playwright": "^1.65.1"
   }
 }
