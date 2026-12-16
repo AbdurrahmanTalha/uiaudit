@@ -32,18 +32,22 @@ describe('resolveRules', () => {
     const set = resolveRules({ extends: ['visual/recommended'], rules: { 'color/b': 'warn', 'color/a': 'off' } }, [
       visual,
     ]);
+
     expect(levels(set)).toEqual({ 'color/b': 'warning', 'spacing/c': 'warning' });
   });
 
   it('enables every recommended preset in zero-config mode', () => {
     const set = resolveRules({}, [visual, testPlugin, coreSourcesPlugin]);
+
     expect(levels(set)).toMatchObject({ 'color/a': 'error', 'spacing/c': 'warning', 'test/with-options': 'info' });
     expect(levels(set)['core/rule-error']).toBe('error');
   });
 
   it('validates options and applies defaults', () => {
     const set = resolveRules({ rules: { 'test/with-options': 'warn' } }, [testPlugin]);
+
     expect(set.rules[0]?.variants[0]?.options).toEqual({ max: 3 });
+
     expect(() => resolveRules({ rules: { 'test/with-options': ['warn', { max: 'x' }] } }, [testPlugin])).toThrow(
       /Invalid options for rule 'test\/with-options'.*max/,
     );
@@ -59,6 +63,7 @@ describe('resolveRules', () => {
     expect(() => resolveRules({}, [visual, makePlugin({ name: 'other', prefixes: ['color'] })])).toThrow(
       /both claim the rule prefix 'color'/,
     );
+
     expect(() => resolveRules({}, [makePlugin({ name: 'p', rules: [reportEveryNodeRule('q/x')] })])).toThrow(
       /prefix the plugin owns/,
     );
@@ -72,10 +77,13 @@ describe('resolveRules', () => {
 
   it('honours onlyRules and onlyPlugins', () => {
     const only = resolveRules({ extends: ['visual/recommended'] }, [visual, testPlugin], { onlyRules: ['color/b'] });
+
     expect(levels(only)).toEqual({ 'color/b': 'warning' });
+
     const plugins = resolveRules({ extends: ['visual/recommended', 'test/recommended'] }, [visual, testPlugin], {
       onlyPlugins: ['test'],
     });
+
     expect(Object.keys(levels(plugins))).toEqual(['test/with-options']);
   });
 
@@ -84,6 +92,7 @@ describe('resolveRules', () => {
       { rules: { 'color/a': 'warn' }, overrides: [{ pages: ['legal/*'], rules: { 'color/a': 'off' } }] },
       [visual],
     );
+
     expect(set.rules[0]?.variants.map((variant) => [variant.level, variant.pages])).toEqual([
       ['warning', null],
       ['off', ['legal/*']],

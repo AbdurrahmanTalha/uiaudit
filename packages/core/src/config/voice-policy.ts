@@ -11,23 +11,29 @@ const detectPerson = (rule: string): IVoicePolicy['person'] => {
   if (/(address|refer to|speak to|talk to)[^.]*["'“]?\byou\b/i.test(rule) || /\buse ["'“]you["'”]/i.test(rule)) {
     return 'you';
   }
+
   if (/(first[\s-]person plural|["'“]we["'”])/i.test(rule)) {
     return 'we';
   }
+
   return undefined;
 };
 
 const applyCaseRule = (policy: IVoicePolicy, rule: string): void => {
   const textCase = detectCase(rule);
+
   if (!textCase) {
     return;
   }
+
   const buttons = mentionsButtons(rule);
   const headings = mentionsHeadings(rule);
   const appliesToAll = !buttons && !headings;
+
   if (buttons || appliesToAll) {
     policy.buttonCase = textCase;
   }
+
   if (headings || appliesToAll) {
     policy.headingCase = textCase;
   }
@@ -35,13 +41,17 @@ const applyCaseRule = (policy: IVoicePolicy, rule: string): void => {
 
 export const parseVoiceRules = (rules: readonly string[]): IVoicePolicy => {
   const policy: IVoicePolicy = {};
+
   for (const rule of rules) {
     applyCaseRule(policy, rule);
+
     const person = detectPerson(rule);
+
     if (person) {
       policy.person = person;
     }
   }
+
   return policy;
 };
 

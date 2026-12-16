@@ -6,8 +6,10 @@ describe('stylish', () => {
   it('renders the plan section 10 layout', async () => {
     const output = await stylish.format(createLintResult(), PLAIN_CONTEXT);
     const width = 64;
+
     const row = (severity: string, message: string, ruleId: string): string =>
       `  ${severity.padEnd(9)}${message.padEnd(width)}  ${ruleId}`;
+
     expect(output).toBe(
       [
         'artifacts/booking.html (desktop)',
@@ -30,6 +32,7 @@ describe('stylish', () => {
 
   it('prints a clean summary when there are no issues', async () => {
     const output = await stylish.format(createCleanLintResult(), PLAIN_CONTEXT);
+
     expect(output.startsWith('✔ No issues')).toBe(true);
     expect(output).toContain('0 suppressed · 0 stale suppressions · 5 pages · 2.4s');
   });
@@ -37,21 +40,28 @@ describe('stylish', () => {
   it('emits ANSI colors only when ctx.color is true', async () => {
     const colored = await stylish.format(createLintResult(), { ...PLAIN_CONTEXT, color: true });
     const plain = await stylish.format(createLintResult(), PLAIN_CONTEXT);
+
     expect(colored).toContain('\u001b[');
     expect(plain).not.toContain('\u001b[');
   });
 
   it('shows notices, info counts and truncates long selector lists', async () => {
     const result = createLintResult();
+
     result.notices = ['Skipped 1 rule(s) that need flows'];
+
     const first = result.issues[0];
+
     if (!first) {
       throw new Error('fixture has no issues');
     }
+
     result.issues = [
       { ...first, severity: 'info', location: { ...first.location, selectors: ['.a', '.b', '.c', '.d', '.e'] } },
     ];
+
     const output = await stylish.format(result, PLAIN_CONTEXT);
+
     expect(output).toContain('ℹ Skipped 1 rule(s) that need flows');
     expect(output).toContain('.a, .b, .c +2 more');
     expect(output).toContain('✖ 1 issue (0 errors, 0 warnings, 1 info)');

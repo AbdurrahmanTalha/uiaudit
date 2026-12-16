@@ -7,6 +7,7 @@ describe('formattersPlugin', () => {
     expect(formattersPlugin.name).toBe('formatters');
     expect(formattersPlugin.prefixes).toEqual(['fmt']);
     expect(formattersPlugin.apiVersion).toBe(API_VERSION);
+
     expect(formattersPlugin.formatters?.map((formatter) => formatter.id)).toEqual([
       'stylish',
       'json',

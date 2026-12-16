@@ -6,9 +6,12 @@ import { idFromUrl, resolveUrl } from './url-resolution';
 const targetFromEntry = (entry: TUrlEntry, ctx: ISourceContext): ITarget => {
   if (typeof entry === 'string') {
     const url = resolveUrl(entry, ctx.baseUrl);
+
     return { id: idFromUrl(url), url };
   }
+
   const url = resolveUrl(entry.url, ctx.baseUrl);
+
   return {
     id: entry.id ?? idFromUrl(url),
     url,
@@ -33,6 +36,7 @@ export const urlsSource = defineSource<TUrlsSourceOptions>({
     const fromContext = options.fromContext
       ? (ctx.context?.pages ?? []).map((page) => targetFromPageDef(page, ctx))
       : [];
+
     return [...options.urls.map((entry) => targetFromEntry(entry, ctx)), ...fromContext];
   },
 });

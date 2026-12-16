@@ -12,6 +12,7 @@ const severityTable = (severity: TSeverity, issues: IIssue[], result: ILintResul
   if (issues.length === 0) {
     return [];
   }
+
   const rows = issues.map((issue) =>
     tableRow([
       codeCell(issue.ruleId),
@@ -20,6 +21,7 @@ const severityTable = (severity: TSeverity, issues: IIssue[], result: ILintResul
       escapeMarkdownCell(issueDetail(issue)),
     ]),
   );
+
   return [
     `### ${SEVERITY_HEADINGS[severity]} (${issues.length})`,
     '',
@@ -31,9 +33,11 @@ const severityTable = (severity: TSeverity, issues: IIssue[], result: ILintResul
 
 const rewriteTable = (result: ILintResult, cwd: string): string[] => {
   const rewrites = result.issues.filter((issue) => issue.rewrite);
+
   if (rewrites.length === 0) {
     return [];
   }
+
   const rows = rewrites.map((issue) =>
     tableRow([
       escapeMarkdownCell(issuePageLabel(issue, result, cwd)),
@@ -42,6 +46,7 @@ const rewriteTable = (result: ILintResult, cwd: string): string[] => {
       codeCell(issue.ruleId),
     ]),
   );
+
   return [
     `### Content rewrites (${rewrites.length})`,
     '',
@@ -78,6 +83,7 @@ export const renderMarkdown = (result: ILintResult, cwd: string): string => {
     ),
     ...rewriteTable(result, cwd),
   ];
+
   return `${lines.join('\n').trimEnd()}\n`;
 };
 

@@ -9,9 +9,11 @@ import { baselineFileSchema } from '../validators/index';
 const parseBaseline = (raw: unknown, path: string): TBaselineFile => {
   const candidate = Array.isArray(raw) ? { schemaVersion: BASELINE_SCHEMA_VERSION, fingerprints: raw } : raw;
   const parsed = baselineFileSchema.safeParse(candidate);
+
   if (!parsed.success) {
     throw new UiauditConfigError(`Invalid baseline ${path}: ${describeZodError(parsed.error)}`);
   }
+
   return parsed.data;
 };
 
@@ -19,12 +21,15 @@ export const loadBaseline = async (path: string): Promise<Set<string>> => {
   if (!existsSync(path)) {
     return new Set();
   }
+
   let raw: unknown;
+
   try {
     raw = JSON.parse(await readFile(path, 'utf8'));
   } catch (error) {
     throw new UiauditConfigError(`Could not read baseline ${path}: ${errorMessage(error)}`);
   }
+
   return new Set(parseBaseline(raw, path).fingerprints);
 };
 
@@ -42,5 +47,6 @@ export const isBaselineable = (issue: IIssue): boolean => !NEVER_BASELINED_RULE_
 
 export const applyBaseline = (issues: readonly IIssue[], fingerprints: ReadonlySet<string>): IBaselineOutcome => {
   const kept = issues.filter((issue) => !isBaselineable(issue) || !fingerprints.has(issue.fingerprint));
+
   return { kept, baselined: issues.length - kept.length };
 };

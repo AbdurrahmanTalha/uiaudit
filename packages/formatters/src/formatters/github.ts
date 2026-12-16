@@ -4,10 +4,12 @@ import { escapeGithubData, escapeGithubProperty, issueFile, issuePageLabel } fro
 
 const annotationProperties = (issue: IIssue, result: ILintResult, cwd: string): string => {
   const file = issueFile(issue, result, cwd);
+
   const properties = [
     file ? `file=${escapeGithubProperty(file)}` : null,
     `title=${escapeGithubProperty(issue.ruleId)}`,
   ];
+
   return properties.filter((property): property is string => property !== null).join(',');
 };
 
@@ -16,6 +18,7 @@ const annotationMessage = (issue: IIssue, result: ILintResult, cwd: string): str
   const rewrite = issue.rewrite ? ` Suggested: "${issue.rewrite.after}"` : '';
   const fix = issue.fix ? ` Fix: ${issue.fix.text}` : '';
   const location = where ? ` [${where}]` : '';
+
   return escapeGithubData(`${issue.message}${rewrite}${fix}${location}`);
 };
 

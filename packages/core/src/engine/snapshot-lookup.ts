@@ -14,6 +14,7 @@ export const pageNodeIndex = (page: IPageSnapshot): Map<string, IUINode> => {
   }
 
   const index = indexById(page.nodes);
+
   nodeIndexes.set(page, index);
 
   return index;
@@ -27,6 +28,7 @@ const pageTextIndex = (page: IPageSnapshot): Map<string, ITextUnit> => {
   }
 
   const index = indexById(page.text);
+
   textIndexes.set(page, index);
 
   return index;

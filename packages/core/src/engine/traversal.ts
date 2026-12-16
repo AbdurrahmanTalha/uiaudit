@@ -98,6 +98,7 @@ export const startRuleRunner = async (instance: IRuleInstance, env: ITraversalEn
 
   try {
     const compiled = compileVisitors(await instance.rule.create(ruleContext(runner, env)));
+
     runner.entries = compiled.entries;
 
     if (compiled.siteEnd) {
