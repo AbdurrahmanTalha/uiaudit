@@ -1,3 +1,4 @@
+export * from './compact';
 export * from './github';
 export * from './html';
 export * from './json';

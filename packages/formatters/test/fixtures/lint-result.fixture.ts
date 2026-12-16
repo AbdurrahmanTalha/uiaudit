@@ -53,6 +53,7 @@ const spacingOffScale: IIssue = {
   location: bookingLocation({
     nodeIds: ['n40'],
     selectors: ['.card-list > .card:nth-child(2)'],
+    elements: [{ tag: 'div', classes: ['card', 'wide', 'extra'], text: 'Flu vaccines are available' }],
     boxes: [{ x: 10, y: 10, w: 180, h: 30 }],
   }),
   fingerprint: 'f6e5d4c3b2',

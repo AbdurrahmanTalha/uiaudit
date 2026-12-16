@@ -24,6 +24,9 @@ const headerLines = (rule: IRuleDescription, bold: (text: string) => string): st
 const exampleSection = (title: string, example: string | undefined): string[] =>
   example ? ['', `${title}:`, indentLines(example, '  ')] : [];
 
+const detailsSection = (details: string | undefined): string[] =>
+  details ? ['', 'How it works:', indentLines(details, '  ')] : [];
+
 const listSection = (title: string, items: string[], empty: string): string[] => [
   '',
   `${title}: ${items.length > 0 ? items.join(', ') : empty}`,
@@ -37,6 +40,7 @@ export const renderExplain = (rule: IRuleDescription, color: boolean): string =>
     '',
     'Why it matters:',
     indentLines(rule.docs.why, '  '),
+    ...detailsSection(rule.docs.details),
     ...exampleSection(colors.green('Good'), rule.docs.good),
     ...exampleSection(colors.red('Bad'), rule.docs.bad),
     '',

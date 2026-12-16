@@ -15,6 +15,7 @@ export interface IRuleDocs {
   why: string;
   good?: string;
   bad?: string;
+  details?: string;
   url?: string;
 }
 
@@ -139,6 +140,7 @@ export interface ILintResultRule {
   id: string;
   severity: TSeverity;
   source: string;
+  docsUrl?: string;
 }
 
 export interface ILintResult {

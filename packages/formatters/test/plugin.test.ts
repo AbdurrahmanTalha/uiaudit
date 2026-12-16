@@ -10,6 +10,7 @@ describe('formattersPlugin', () => {
 
     expect(formattersPlugin.formatters?.map((formatter) => formatter.id)).toEqual([
       'stylish',
+      'compact',
       'json',
       'markdown',
       'html',

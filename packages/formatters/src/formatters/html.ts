@@ -2,14 +2,16 @@ import { mkdir, writeFile } from 'node:fs/promises';
 import { join, resolve } from 'node:path';
 import { defineFormatter, type IBox, type IFormatterContext, type IIssue, type ILintResult } from '@uiaudit/core';
 import { HTML_REPORT_FILENAME, HTML_REPORT_STYLES, HTML_SEVERITY_COLORS } from '../constants/index';
-import type { IEmbeddedImage, IImageSize, IIssueGroup } from '../types/index';
+import type { IEmbeddedImage, IImageSize, IIssueGroup, INumberedIssue, IPlacedMarker } from '../types/index';
 import {
   embedImage,
   escapeHtml,
   groupIssues,
   issueCountText,
   issueDetail,
+  issueDocsUrl,
   nonEmptyGroups,
+  placeMarkers,
   relativeToCwd,
   runFacts,
 } from '../utils/index';
@@ -24,23 +26,37 @@ const boxPosition = (box: IBox, size: IImageSize | null): string =>
     ? `left:${percent(box.x, size.width)};top:${percent(box.y, size.height)};width:${percent(box.w, size.width)};height:${percent(box.h, size.height)}`
     : `left:${box.x}px;top:${box.y}px;width:${box.w}px;height:${box.h}px`;
 
-const issueBoxes = (issue: IIssue, number: number, size: IImageSize | null): string[] =>
-  issue.location.boxes.map(
-    (box) =>
-      `<div class="box" style="${severityStyle(issue)};${boxPosition(box, size)}" title="${escapeHtml(
-        `${number}. ${issue.message}`,
-      )}"><span>${number}</span></div>`,
-  );
+const issueAnchor = (groupNumber: number, issueNumber: number): string => `issue-${groupNumber}-${issueNumber}`;
 
-const screenshotFigure = (image: IEmbeddedImage | null, issues: IIssue[]): string => {
+const pinLink = ({ issue, number }: INumberedIssue, groupNumber: number): string =>
+  `<a class="pin" href="#${issueAnchor(groupNumber, number)}" style="${severityStyle(issue)}" title="${escapeHtml(
+    `${number}. ${issue.message}`,
+  )}">${number}</a>`;
+
+const markerBox = (marker: IPlacedMarker, size: IImageSize | null): string =>
+  marker.issues
+    .slice(0, 1)
+    .map(({ issue }) => `<div class="box" style="${severityStyle(issue)};${boxPosition(marker.box, size)}"></div>`)
+    .join('');
+
+const markerPins = (marker: IPlacedMarker, size: IImageSize | null, groupNumber: number): string => {
+  const side = marker.pins.x < marker.box.x ? ' outside' : '';
+  const pins = marker.issues.map((entry) => pinLink(entry, groupNumber)).join('');
+
+  return `<div class="pins${side}" style="${boxPosition(marker.pins, size)}">${pins}</div>`;
+};
+
+const screenshotFigure = (image: IEmbeddedImage | null, issues: IIssue[], groupNumber: number): string => {
   if (!image) {
     return '';
   }
 
-  const boxes = issues.flatMap((issue, index) => issueBoxes(issue, index + 1, image.size));
+  const markers = placeMarkers(issues);
+  const boxes = markers.map((marker) => markerBox(marker, image.size));
+  const pins = markers.map((marker) => markerPins(marker, image.size, groupNumber));
   const sizing = image.size ? '' : ' fixed';
 
-  return `<div class="shot${sizing}"><img src="${image.dataUri}" alt="Screenshot">${boxes.join('')}</div>`;
+  return `<div class="shot${sizing}"><img src="${image.dataUri}" alt="Screenshot">${[...boxes, ...pins].join('')}</div>`;
 };
 
 const rewriteHtml = (issue: IIssue): string =>
@@ -48,23 +64,29 @@ const rewriteHtml = (issue: IIssue): string =>
     ? `<div class="detail rewrite"><del>${escapeHtml(issue.rewrite.before)}</del> → <ins>${escapeHtml(issue.rewrite.after)}</ins></div>`
     : '';
 
-const issueItem = (issue: IIssue, number: number): string => {
+const learnMoreLink = (docsUrl: string | null): string =>
+  docsUrl
+    ? `<div class="detail"><a class="learn" href="${escapeHtml(docsUrl)}" target="_blank" rel="noreferrer">Learn more</a></div>`
+    : '';
+
+const issueItem = (issue: IIssue, number: number, groupNumber: number, docsUrl: string | null): string => {
   const detail = issueDetail(issue);
 
   return [
-    `<li style="${severityStyle(issue)}">`,
+    `<li id="${issueAnchor(groupNumber, number)}" style="${severityStyle(issue)}">`,
     `<span class="num">${number}</span>`,
     '<div>',
     `<div><strong>${escapeHtml(issue.severity)}</strong> ${escapeHtml(issue.message)} <span class="rule">${escapeHtml(issue.ruleId)}</span></div>`,
     rewriteHtml(issue),
     detail && !issue.rewrite ? `<div class="detail">${escapeHtml(detail)}</div>` : '',
     issue.why ? `<div class="detail">${escapeHtml(issue.why)}</div>` : '',
+    learnMoreLink(docsUrl),
     '</div>',
     '</li>',
   ].join('');
 };
 
-const groupSection = (group: IIssueGroup, searchDirs: string[]): string => {
+const groupSection = (group: IIssueGroup, groupNumber: number, result: ILintResult, searchDirs: string[]): string => {
   const image = group.page ? embedImage(group.page.screenshot, searchDirs) : null;
   const title = group.page?.title ? `<p class="meta">${escapeHtml(group.page.title)}</p>` : '';
 
@@ -72,8 +94,8 @@ const groupSection = (group: IIssueGroup, searchDirs: string[]): string => {
     '<section>',
     `<h2>${escapeHtml(group.label)}</h2>`,
     title,
-    screenshotFigure(image, group.issues),
-    `<ol class="issues">${group.issues.map((issue, index) => issueItem(issue, index + 1)).join('')}</ol>`,
+    screenshotFigure(image, group.issues, groupNumber),
+    `<ol class="issues">${group.issues.map((issue, index) => issueItem(issue, index + 1, groupNumber, issueDocsUrl(issue, result))).join('')}</ol>`,
     '</section>',
   ].join('\n');
 };
@@ -86,7 +108,7 @@ export const renderHtml = (result: ILintResult, ctx: IFormatterContext): string 
   const groups = nonEmptyGroups(groupIssues(result, ctx.cwd));
 
   const body = groups.length
-    ? groups.map((group) => groupSection(group, searchDirs)).join('\n')
+    ? groups.map((group, index) => groupSection(group, index + 1, result, searchDirs)).join('\n')
     : '<p class="clean">No issues found.</p>';
 
   return [
