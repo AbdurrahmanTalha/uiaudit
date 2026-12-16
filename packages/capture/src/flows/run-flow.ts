@@ -1,50 +1,13 @@
-import type { IFlowRun, IFlowStep, TFlowDef } from '@uiaudit/core';
+import type { IFlowRun, TFlowDef } from '@uiaudit/core';
 import type { Page } from 'playwright';
-import { runActions } from '../actions/index';
 import { gotoAndSettle, waitForSelectorIfAny } from '../browser/index';
 import { snapshotPage } from '../snapshot/index';
 import { landedOnLoginPage, reportLoginRedirect, runInTaskPage, snapshotOptionsFor, timeoutOf } from '../tasks/index';
 import type { ICaptureRun, ICaptureTask } from '../types/index';
+import { walkFlowSteps } from './walk-flow-steps';
 
 const flowScreenshotName = (flow: TFlowDef, stepIndex: number, pageId: string, task: ICaptureTask): string =>
   [flow.name, String(stepIndex + 1), pageId, task.viewport.name, task.resolved.profile].filter(Boolean).join('-');
-
-const snapshotStep = (run: ICaptureRun, task: ICaptureTask, page: Page, flow: TFlowDef, stepIndex: number) => {
-  const pageId = flow.steps[stepIndex].page;
-
-  return snapshotPage(page, {
-    ...snapshotOptionsFor(run, task, pageId),
-    screenshotName: flowScreenshotName(flow, stepIndex, pageId, task),
-  });
-};
-
-const runSteps = async (run: ICaptureRun, task: ICaptureTask, page: Page, flow: TFlowDef): Promise<IFlowStep[]> => {
-  const steps: IFlowStep[] = [];
-
-  for (let index = 0; index < flow.steps.length; index++) {
-    const definition = flow.steps[index];
-    const step: IFlowStep = { pageId: definition.page, snapshot: await snapshotStep(run, task, page, flow, index) };
-
-    steps.push(step);
-
-    const outcome = await runActions(page, definition.do);
-
-    if (outcome.actionTaken) {
-      step.actionTaken = outcome.actionTaken;
-    }
-
-    if (outcome.triggerLabel) {
-      step.triggerLabel = outcome.triggerLabel;
-    }
-
-    if (outcome.error) {
-      step.error = outcome.error;
-      break;
-    }
-  }
-
-  return steps;
-};
 
 const flowOf = (task: ICaptureTask): TFlowDef => {
   const flow = task.resolved.target.flow;
@@ -72,7 +35,12 @@ const runFlowOnPage = async (run: ICaptureRun, task: ICaptureTask, page: Page): 
     name: flow.name,
     goal: flow.goal,
     viewport: task.viewport,
-    steps: await runSteps(run, task, page, flow),
+    steps: await walkFlowSteps(page, flow, (pageId, stepIndex) =>
+      snapshotPage(page, {
+        ...snapshotOptionsFor(run, task, pageId),
+        screenshotName: flowScreenshotName(flow, stepIndex, pageId, task),
+      }),
+    ),
   };
 
   run.flows.push(flowRun);

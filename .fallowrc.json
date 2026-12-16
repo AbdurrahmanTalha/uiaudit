@@ -5,6 +5,7 @@
     "patterns": ["packages/*", "plugins/*", "tools/*"]
   },
   "ignorePatterns": ["**/test/**", "**/__mocks__/**", "**/*.test.*"],
+  "usedClassMembers": [{ "implements": "IRuleTester", "members": ["run"] }],
   "duplicates": {
     "mode": "mild",
     "minTokens": 50,
