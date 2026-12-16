@@ -2,9 +2,9 @@ import { mkdtemp, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { afterAll, beforeAll, describe, expect, it } from 'vitest';
-import { lintTargets } from '@uiaudit/cli';
 import type { ILintTargetsResult } from '@uiaudit/cli';
+import { lintTargets } from '@uiaudit/cli';
+import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { BOOKING_CONFIG, FALSE_ALARM_RULE_IDS, SEEDED_RULE_IDS } from './constants/index';
 
 const exampleDirectory = fileURLToPath(new URL('..', import.meta.url));
@@ -15,7 +15,9 @@ describe('booking example', () => {
 
   beforeAll(async () => {
     configDirectory = await mkdtemp(join(tmpdir(), 'uiaudit-booking-'));
+
     const configPath = join(configDirectory, 'uiaudit.config.json');
+
     await writeFile(configPath, JSON.stringify(BOOKING_CONFIG));
     run = await lintTargets({ cwd: exampleDirectory, configPath, format: 'stylish' });
   }, 120000);
@@ -36,6 +38,7 @@ describe('booking example', () => {
 
   it('reports the bulletin naming variants as one site issue', () => {
     const variants = run.result.issues.filter((issue) => issue.ruleId === 'content/term-variants');
+
     expect(variants).toHaveLength(1);
     expect(variants[0]?.message).toContain('"Operation bulletin" is called 3 different things across 3 pages');
     expect(run.output).toContain('site (3 pages)');

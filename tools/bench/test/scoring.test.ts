@@ -9,7 +9,12 @@ const label = (faultId: string, ruleIds: string[], pageId: IGroundTruthLabel['pa
   pageId,
 });
 
-const issue = (ruleId: string, pages: string[]): IObservedIssue => ({ ruleId, category: 'physical', pages, message: ruleId });
+const issue = (ruleId: string, pages: string[]): IObservedIssue => ({
+  ruleId,
+  category: 'physical',
+  pages,
+  message: ruleId,
+});
 
 const outcomeOf = (caseId: string, labels: IGroundTruthLabel[], issues: IObservedIssue[]): ICaseOutcome => ({
   caseId,
@@ -22,14 +27,23 @@ const outcomeOf = (caseId: string, labels: IGroundTruthLabel[], issues: IObserve
 describe('matchIssues', () => {
   it('matches an issue by accepted rule and page', () => {
     const labels = [label('gap', ['spacing/off-scale', 'layout/sibling-spacing'], 'home')];
-    const result = matchIssues(labels, [issue('layout/sibling-spacing', ['home']), issue('spacing/off-scale', ['contact'])]);
+
+    const result = matchIssues(labels, [
+      issue('layout/sibling-spacing', ['home']),
+      issue('spacing/off-scale', ['contact']),
+    ]);
+
     expect(result.matchedLabels).toHaveLength(1);
     expect(result.matchedIssues.map((item) => item.ruleId)).toEqual(['layout/sibling-spacing']);
     expect(result.falsePositives.map((item) => item.pages)).toEqual([['contact']]);
   });
 
   it('lets site-wide labels match issues on any page', () => {
-    const result = matchIssues([label('terms', ['content/term-variants'], 'site')], [issue('content/term-variants', ['home', 'services'])]);
+    const result = matchIssues(
+      [label('terms', ['content/term-variants'], 'site')],
+      [issue('content/term-variants', ['home', 'services'])],
+    );
+
     expect(result.missedLabels).toHaveLength(0);
     expect(result.falsePositives).toHaveLength(0);
   });
@@ -38,10 +52,16 @@ describe('matchIssues', () => {
 describe('scoreOutcomes', () => {
   it('computes precision over issues and recall over faults', () => {
     const outcomes = [
-      outcomeOf('a', [label('gap', ['spacing/off-scale'], 'home'), label('alt', ['a11y/image-alt'], 'home')], [issue('spacing/off-scale', ['home']), issue('spacing/off-scale', ['home'])]),
+      outcomeOf(
+        'a',
+        [label('gap', ['spacing/off-scale'], 'home'), label('alt', ['a11y/image-alt'], 'home')],
+        [issue('spacing/off-scale', ['home']), issue('spacing/off-scale', ['home'])],
+      ),
       outcomeOf('b', [], [issue('component/drift', ['services'])]),
     ];
+
     const report = scoreOutcomes(outcomes, { seed: 1, pagesPerCase: 3, durationMs: 10 });
+
     expect(report.overall.recall).toBe(0.5);
     expect(report.overall.precision).toBeCloseTo(2 / 3);
     expect(report.cleanCases).toBe(1);

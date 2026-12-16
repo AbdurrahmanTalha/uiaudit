@@ -12,5 +12,6 @@ export const matchIssues = (labels: IGroundTruthLabel[], issues: IObservedIssue[
   const falsePositives = issues.filter((issue) => !matchedIssues.includes(issue));
   const matchedLabels = labels.filter((label) => issues.some((issue) => issueMatchesLabel(issue, label)));
   const missedLabels = labels.filter((label) => !matchedLabels.includes(label));
+
   return { matchedIssues, falsePositives, matchedLabels, missedLabels };
 };

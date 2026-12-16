@@ -1,5 +1,5 @@
-import type { IFaultDefinition, ISiteDraft, TPageId } from '../types/index';
 import { PAGE_IDS } from '../constants/index';
+import type { IFaultDefinition, ISiteDraft, TPageId } from '../types/index';
 import { nudgeHex } from '../utils/index';
 
 const addCss = (site: ISiteDraft, pageId: TPageId, css: string): void => {
@@ -62,7 +62,8 @@ const communicationalFaults: IFaultDefinition[] = [
     ruleIds: ['state/missing-focus'],
     pages: allPages(),
     slot: 'btn-focus',
-    apply: (site, pageId) => addCss(site, pageId, '.btn:focus, .btn:focus-visible { outline: none; box-shadow: none; }'),
+    apply: (site, pageId) =>
+      addCss(site, pageId, '.btn:focus, .btn:focus-visible { outline: none; box-shadow: none; }'),
   },
   {
     id: 'nav-reordered',
@@ -97,7 +98,11 @@ const communicationalFaults: IFaultDefinition[] = [
     pages: ['home'],
     slot: 'home-actions',
     apply: (site, pageId) =>
-      addExtra(site, pageId, '<a class="btn btn-primary" href="contact.html">Call us</a> <a class="btn btn-primary" href="contact.html">Email us</a>'),
+      addExtra(
+        site,
+        pageId,
+        '<a class="btn btn-primary" href="contact.html">Call us</a> <a class="btn btn-primary" href="contact.html">Email us</a>',
+      ),
   },
 ];
 
@@ -190,7 +195,7 @@ const accessibilityFaults: IFaultDefinition[] = [
   },
 ];
 
-export const faultCatalog: readonly IFaultDefinition[] = [
+export const faultCatalog = (): IFaultDefinition[] => [
   ...physicalFaults,
   ...communicationalFaults,
   ...contentFaults,

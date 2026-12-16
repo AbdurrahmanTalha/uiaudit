@@ -18,6 +18,7 @@ const pluginSection = (plugin: string, pages: IRuleDocPage[]): string =>
 
 export const renderRulesIndex = (pages: IRuleDocPage[]): string => {
   const plugins = [...new Set(pages.map(pluginOf))];
+
   return [
     '# Rules',
     '',

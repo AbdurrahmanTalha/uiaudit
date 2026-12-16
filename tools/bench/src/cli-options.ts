@@ -4,6 +4,7 @@ import type { IBenchOptions } from './types/index';
 const numberFlag = (args: string[], name: string): number | undefined => {
   const index = args.indexOf(`--${name}`);
   const value = index >= 0 ? Number(args[index + 1]) : Number.NaN;
+
   return Number.isFinite(value) ? value : undefined;
 };
 

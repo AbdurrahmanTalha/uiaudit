@@ -7,6 +7,7 @@ const benchDirectory = fileURLToPath(new URL('..', import.meta.url));
 const main = async (): Promise<void> => {
   const options = parseBenchArgs(process.argv.slice(2));
   const report = await runBench(options, benchDirectory, (line) => console.log(line));
+
   console.log(`\n${await writeReport(report, benchDirectory)}`);
 };
 

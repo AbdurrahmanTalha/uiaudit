@@ -4,7 +4,7 @@
   "workspaces": {
     "patterns": ["packages/*", "plugins/*", "tools/*"]
   },
-  "ignorePatterns": ["**/test/**", "**/__mocks__/**", "**/*.test.*"],
+  "ignorePatterns": ["examples/**", "**/test/**", "**/__mocks__/**", "**/*.test.*"],
   "usedClassMembers": [{ "implements": "IRuleTester", "members": ["run"] }],
   "duplicates": {
     "mode": "mild",
@@ -28,7 +28,8 @@
       { "name": "testing", "patterns": ["packages/testing/**"] },
       { "name": "cli", "patterns": ["packages/cli/**"] },
       { "name": "integrations", "patterns": ["packages/action/**", "packages/mcp/**", "packages/playwright/**"] },
-      { "name": "tools", "patterns": ["tools/**"] }
+      { "name": "tools", "patterns": ["tools/**"] },
+      { "name": "docs", "patterns": ["docs/**"] }
     ],
     "rules": [
       { "from": "core", "allow": [] },
@@ -38,7 +39,8 @@
       { "from": "testing", "allow": ["core", "capture"] },
       { "from": "cli", "allow": ["core", "capture", "formatters", "plugins"] },
       { "from": "integrations", "allow": ["core", "capture", "cli"] },
-      { "from": "tools", "allow": ["core"] }
+      { "from": "tools", "allow": ["core", "cli"] },
+      { "from": "docs", "allow": ["core", "cli", "plugins"] }
     ],
     "coverage": {
       "requireAllFiles": true,

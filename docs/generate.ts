@@ -6,6 +6,7 @@ const docsDirectory = fileURLToPath(new URL('.', import.meta.url));
 const main = async (): Promise<void> => {
   const docs = generateRuleDocs(documentedPlugins());
   const rulesDirectory = await writeRuleDocs(docs, docsDirectory);
+
   console.log(`Wrote ${docs.pages.length} rule pages to ${rulesDirectory}`);
 };
 

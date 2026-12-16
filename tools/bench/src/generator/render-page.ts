@@ -1,11 +1,6 @@
-import { NAV_LABELS } from '../constants/index';
+import { HERO_IMAGE_SOURCE, NAV_LABELS, PAGE_TITLES } from '../constants/index';
 import type { IPageDraft, ISiteDraft, TPageId } from '../types/index';
 import { baseCss } from './base-css';
-
-const HERO_IMAGE_SOURCE =
-  "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='320' height='160'%3E%3Crect width='320' height='160' fill='%23dbeafe'/%3E%3C/svg%3E";
-
-const PAGE_TITLES: Record<TPageId, string> = { home: 'Care close to home', services: 'Our services', contact: 'Contact us' };
 
 const escapeHtml = (text: string): string =>
   text.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
@@ -18,7 +13,8 @@ const header = (site: ISiteDraft, page: IPageDraft): string => `
     <nav class="site-nav" aria-label="Main">${page.navOrder.map(navLink).join('')}</nav>
   </header>`;
 
-const extraParagraph = (page: IPageDraft): string => page.extras.map((html) => `<p class="extra">${html}</p>`).join('\n    ');
+const extraParagraph = (page: IPageDraft): string =>
+  page.extras.map((html) => `<p class="extra">${html}</p>`).join('\n    ');
 
 const heroImage = (page: IPageDraft): string =>
   page.imageAlt === null
@@ -71,10 +67,12 @@ const contactMain = (page: IPageDraft): string => `
       <button class="btn btn-primary" type="submit">${escapeHtml(page.copy.submit ?? '')}</button>
     </form>`;
 
-const MAIN_RENDERERS: Record<TPageId, (page: IPageDraft) => string> = {
-  home: homeMain,
-  services: servicesMain,
-  contact: contactMain,
+const mainFor = (page: IPageDraft): string => {
+  if (page.id === 'home') {
+    return homeMain(page);
+  }
+
+  return page.id === 'services' ? servicesMain(page) : contactMain(page);
 };
 
 export const renderPage = (site: ISiteDraft, page: IPageDraft): string => `<!doctype html>
@@ -85,7 +83,7 @@ export const renderPage = (site: ISiteDraft, page: IPageDraft): string => `<!doc
   <style>${baseCss(site.theme)}${page.css.join('\n')}</style>
 </head>
 <body>${header(site, page)}
-  <main>${MAIN_RENDERERS[page.id](page)}
+  <main>${mainFor(page)}
   </main>
   <footer class="site-footer">${escapeHtml(site.theme.name)}, 1 High Street</footer>
 </body>

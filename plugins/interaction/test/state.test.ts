@@ -52,7 +52,9 @@ new RuleTester().run(inconsistentHover, {
         three: '<button class="cta">Send</button>',
       },
       css: HOVER_BUTTON_CSS,
-      issues: [{ messageIncludes: '3 button(s) "Call", "Email", "Visit" no hover change', nodeCount: 3, pageId: 'one' }],
+      issues: [
+        { messageIncludes: '3 button(s) "Call", "Email", "Visit" no hover change', nodeCount: 3, pageId: 'one' },
+      ],
     },
   ],
 });

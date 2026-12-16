@@ -4,6 +4,7 @@ import { pickMany, pickOne } from '../utils/index';
 
 const baseCopy = (pageId: TPageId, services: string[]): Record<string, string> => {
   const [first = '', second = '', third = ''] = services;
+
   const copies: Record<TPageId, Record<string, string>> = {
     home: {
       heading: 'Care close to home',
@@ -27,6 +28,7 @@ const baseCopy = (pageId: TPageId, services: string[]): Record<string, string> =
       submit: 'Send message',
     },
   };
+
   return copies[pageId];
 };
 
@@ -44,5 +46,6 @@ export const createBaseSite = (random: TRandom): ISiteDraft => {
   const theme = pickOne(random, BRAND_THEMES);
   const services = pickMany(random, SERVICE_POOL, SERVICES_PER_SITE);
   const pages = Object.fromEntries(PAGE_IDS.map((id) => [id, basePage(id, services)])) as Record<TPageId, IPageDraft>;
+
   return { theme, services, pages };
 };

@@ -45,3 +45,12 @@ export const RESULTS_DIRECTORY = 'results';
 export const RESULTS_JSON_FILE = 'latest.json';
 
 export const RESULTS_MARKDOWN_FILE = 'latest.md';
+
+export const HERO_IMAGE_SOURCE =
+  "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='320' height='160'%3E%3Crect width='320' height='160' fill='%23dbeafe'/%3E%3C/svg%3E";
+
+export const PAGE_TITLES: Record<TPageId, string> = {
+  home: 'Care close to home',
+  services: 'Our services',
+  contact: 'Contact us',
+};

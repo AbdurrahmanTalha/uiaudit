@@ -7,5 +7,6 @@ export const nudgeHex = (hex: string, delta: number): string => {
   const green = Number.parseInt(hex.slice(3, 5), 16);
   const blue = Number.parseInt(hex.slice(5, 7), 16);
   const nudgedRed = red + delta <= 255 ? red + delta : red - delta;
+
   return `#${toHex(nudgedRed)}${toHex(green)}${toHex(blue)}`;
 };

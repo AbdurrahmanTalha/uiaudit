@@ -83,10 +83,9 @@ uiaudit auth login|check|export|logout <profile>        # logged-in pages
 uiaudit glossary review | accept <cluster>               # naming variants
 uiaudit baseline save                 # later runs report only new issues
 uiaudit new plugin <name> | new rule <id>                # scaffolding
-uiaudit mcp                           # start the MCP server
 ```
 
-Common flags: `--format stylish|json|sarif|markdown|html|csv|github|junit`, `--max-warnings <n>`, `--quiet`, `--viewports mobile,desktop`, `--baseline <file>`, `--context <file>`, `--profile <name>`.
+Common flags: `--format stylish|json|markdown|html|github`, `--max-warnings <n>`, `--quiet`, `--viewports mobile,desktop`, `--baseline <file>`, `--context <file>`, `--profile <name>`.
 
 Exit codes: `0` no errors and warnings within `--max-warnings`; `1` errors found, or too many warnings; `2` config error or run failure.
 
@@ -119,7 +118,7 @@ The optional **context file** (`uiaudit.context.yaml`) says what the product is,
 
 Suppress a single element with `data-uiaudit-disable="rule-id"` (covers its subtree) or `<!-- uiaudit-disable-next-element rule-id -- reason -->`. Suppressions that stop matching are reported as `core/unused-suppression`.
 
-**Integrations:** `@uiaudit/playwright` adds `await expect(page).toBeConsistent()`. `@uiaudit/action` is a GitHub Action that writes a step summary, SARIF and annotations. `@uiaudit/mcp` lets an agent call `lint`, `explain_rule` and `list_rules` on the HTML it just generated.
+**Integrations:** `@uiaudit/playwright` adds `await expect(page).toBeConsistent()`. `@uiaudit/action` is a GitHub Action that writes a step summary and annotations. `@uiaudit/mcp` (started with `uiaudit-mcp`) lets an agent call `lint`, `explain_rule` and `list_rules` on the HTML it just generated.
 
 ## Writing a rule or plugin
 
@@ -195,7 +194,7 @@ Rules can also use shared **analyzers** (`tokens`, `component-clusters`, `site-i
 | `packages/cli` | the `uiaudit` command and `lintTargets` API |
 | `packages/testing` | `RuleTester` |
 | `packages/mcp`, `packages/playwright`, `packages/action` | integrations |
-| `packages/formatters` | stylish, json, sarif, markdown, html, csv, github, junit |
+| `packages/formatters` | stylish, json, markdown, html, github |
 | `plugins/*` | visual, interaction, a11y, content |
 | `tools/bench` | seeded-defect benchmark |
 | `docs` | product plan, build conventions, generated rule docs |

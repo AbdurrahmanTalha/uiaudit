@@ -16,17 +16,23 @@ export const generateRuleDocs = (plugins: readonly IPluginDefinition[]): IGenera
     markdown: renderRuleMarkdown(rule),
     rule,
   }));
+
   return { pages, index: renderRulesIndex(pages) };
 };
 
 export const writeRuleDocs = async (docs: IGeneratedDocs, docsDirectory: string): Promise<string> => {
   const rulesDirectory = join(docsDirectory, RULES_DIRECTORY);
+
   await rm(rulesDirectory, { recursive: true, force: true });
+
   for (const page of docs.pages) {
     const path = join(rulesDirectory, page.relativePath);
+
     await mkdir(dirname(path), { recursive: true });
     await writeFile(path, page.markdown);
   }
+
   await writeFile(join(rulesDirectory, RULES_INDEX_FILE), docs.index);
+
   return rulesDirectory;
 };

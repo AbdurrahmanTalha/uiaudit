@@ -28,9 +28,11 @@ const optionsSection = (options: IRuleOptionInfo[]): string => {
   if (options.length === 0) {
     return 'This rule has no options.';
   }
+
   const withDescription = options.some((option) => option.description);
   const header = ['option', 'type', 'default', ...(withDescription ? ['description'] : [])];
   const rows = options.map((option) => tableRow(optionCells(option, withDescription)));
+
   return [tableRow(header), tableRow(header.map(() => '---')), ...rows].join('\n');
 };
 

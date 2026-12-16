@@ -10,7 +10,11 @@ export const SEEDED_RULE_IDS = [
   'content/placeholder-label',
 ] as const;
 
-export const FALSE_ALARM_RULE_IDS = ['content/label-destination', 'content/action-label-drift', 'flow/broken-step'] as const;
+export const FALSE_ALARM_RULE_IDS = [
+  'content/label-destination',
+  'content/action-label-drift',
+  'flow/broken-step',
+] as const;
 
 export const BOOKING_CONFIG = {
   context: './uiaudit.context.yaml',
