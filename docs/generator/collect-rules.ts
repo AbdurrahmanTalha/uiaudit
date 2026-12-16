@@ -1,6 +1,6 @@
+import type { IRuleDescription } from '@uiaudit/cli';
+import { allRules, defaultPlugins, describeRule } from '@uiaudit/cli';
 import type { IPluginDefinition } from '@uiaudit/core';
-import type { IRuleDescription } from 'uiaudit';
-import { allRules, defaultPlugins, describeRule } from 'uiaudit';
 export const documentedPlugins = (): IPluginDefinition[] => defaultPlugins();
 
 export const collectRuleDescriptions = (plugins: readonly IPluginDefinition[]): IRuleDescription[] =>

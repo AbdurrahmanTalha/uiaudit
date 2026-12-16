@@ -1,6 +1,6 @@
 import { resolve } from 'node:path';
-import type { ILintTargetsOptions, ILintTargetsResult } from 'uiaudit';
-import { formatResult, lintTargets } from 'uiaudit';
+import type { ILintTargetsOptions, ILintTargetsResult } from '@uiaudit/cli';
+import { formatResult, lintTargets } from '@uiaudit/cli';
 import {
   ANNOTATIONS_FORMAT,
   OUTPUT_ERRORS,

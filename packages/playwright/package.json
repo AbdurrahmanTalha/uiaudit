@@ -27,7 +27,7 @@
   },
   "dependencies": {
     "@uiaudit/capture": "workspace:*",
-    "uiaudit": "workspace:*",
+    "@uiaudit/cli": "workspace:*",
     "@uiaudit/core": "workspace:*"
   },
   "devDependencies": {

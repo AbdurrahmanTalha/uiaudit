@@ -18,7 +18,7 @@
       "@uiaudit/core": ["packages/core/src/index.ts"],
       "@uiaudit/capture": ["packages/capture/src/index.ts"],
       "@uiaudit/testing": ["packages/testing/src/index.ts"],
-      "uiaudit": ["packages/cli/src/index.ts"],
+      "@uiaudit/cli": ["packages/cli/src/index.ts"],
       "@uiaudit/mcp": ["packages/mcp/src/index.ts"],
       "@uiaudit/playwright": ["packages/playwright/src/index.ts"],
       "@uiaudit/formatters": ["packages/formatters/src/index.ts"],
