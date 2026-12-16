@@ -1,5 +1,5 @@
 import type { IUINode } from '@uiaudit/core';
-import { defineRule } from '@uiaudit/core';
+import { defineRule, isDisabled, isRendered } from '@uiaudit/core';
 import {
   COMMUNICATIONAL_CATEGORY,
   COMPONENT_SIGNATURE_PROPERTIES,
@@ -7,7 +7,7 @@ import {
   INCONSISTENT_HOVER_RULE_ID,
 } from '../constants/index';
 import type { TInconsistentHoverOptions } from '../types/index';
-import { groupBy, isDisabled, isRendered, pagesByViewport, pickStyles, truncateLabel, unique } from '../utils/index';
+import { groupBy, pagesByViewport, pickStyles, truncateLabel, unique } from '../utils/index';
 import { inconsistentHoverOptionsSchema } from '../validators/index';
 
 const componentSignature = (node: IUINode): string =>

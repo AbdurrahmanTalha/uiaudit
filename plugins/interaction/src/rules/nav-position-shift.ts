@@ -1,5 +1,5 @@
 import type { IPageSnapshot, IUINode } from '@uiaudit/core';
-import { defineRule } from '@uiaudit/core';
+import { defineRule, isRendered } from '@uiaudit/core';
 import {
   COMMUNICATIONAL_CATEGORY,
   FULL_WIDTH_SHARE,
@@ -7,7 +7,7 @@ import {
   NAV_POSITION_SHIFT_RULE_ID,
 } from '../constants/index';
 import type { INavComparison, INavSignature, TNavPositionShiftOptions } from '../types/index';
-import { buildNodeTree, descendantsOf, isRendered, normalizeLabel, pagesByViewport } from '../utils/index';
+import { buildNodeTree, descendantsOf, normalizeLabel, pagesByViewport } from '../utils/index';
 import { navPositionShiftOptionsSchema } from '../validators/index';
 
 const findLandmark = (page: IPageSnapshot, role: string): IUINode | undefined =>

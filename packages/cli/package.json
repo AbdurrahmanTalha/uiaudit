@@ -25,6 +25,7 @@
     "@uiaudit/capture": "workspace:*",
     "@uiaudit/core": "workspace:*",
     "@uiaudit/formatters": "workspace:*",
+    "@uiaudit/plugin-a11y": "workspace:*",
     "@uiaudit/plugin-interaction": "workspace:*",
     "@uiaudit/plugin-visual": "workspace:*",
     "commander": "^12.1.0",

@@ -1,5 +1,5 @@
 import type { IPageSnapshot, IUINode } from '@uiaudit/core';
-import { defineRule } from '@uiaudit/core';
+import { defineRule, isDisabled, isRendered } from '@uiaudit/core';
 import {
   COMMUNICATIONAL_CATEGORY,
   CURSOR_RULE_ID,
@@ -8,15 +8,7 @@ import {
   POINTER_TAGS,
 } from '../constants/index';
 import type { INodeTree, TCursorOptions } from '../types/index';
-import {
-  ancestorsOf,
-  buildNodeTree,
-  descendantsOf,
-  describeNode,
-  isDisabled,
-  isRendered,
-  parentOf,
-} from '../utils/index';
+import { ancestorsOf, buildNodeTree, descendantsOf, describeNode, parentOf } from '../utils/index';
 import { cursorOptionsSchema } from '../validators/index';
 
 const hasPointer = (node: IUINode): boolean => node.styles.cursor === POINTER_CURSOR;
