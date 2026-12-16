@@ -1,0 +1,12 @@
+export const INPUT_ENV_PREFIX = 'INPUT_';
+export const SUMMARY_FORMAT = 'markdown';
+export const ANNOTATIONS_FORMAT = 'github';
+export const INPUT_LIST_SEPARATOR = /[\s,]+/;
+export const OUTPUT_EXIT_CODE = 'exit-code';
+export const OUTPUT_ERRORS = 'errors';
+export const OUTPUT_WARNINGS = 'warnings';
+export const DEFAULT_GITHUB_API_URL = 'https://api.github.com';
+export const PR_COMMENT_MARKER = '<!-- uiaudit-summary -->';
+export const TRUE_INPUT = 'true';
+export const FALSE_INPUT = 'false';
+export const SPACE_PATTERN = / /g;

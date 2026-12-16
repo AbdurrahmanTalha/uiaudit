@@ -116,11 +116,63 @@
   },
   "overrides": [
     {
+      "includes": ["**/test/fixtures/**/*.html"],
+      "linter": {
+        "rules": {
+          "a11y": "off"
+        }
+      }
+    },
+    {
       "includes": ["packages/core/src/types/snapshot.types.ts"],
       "linter": {
         "rules": {
           "suspicious": {
             "noEmptyInterface": "off"
+          }
+        }
+      }
+    },
+    {
+      "includes": ["packages/action/**"],
+      "linter": {
+        "rules": {
+          "style": {
+            "useNamingConvention": {
+              "level": "error",
+              "options": {
+                "strictCase": false,
+                "conventions": [
+                  {
+                    "selector": {
+                      "kind": "interface"
+                    },
+                    "match": "I([A-Z].*)",
+                    "formats": ["PascalCase"]
+                  },
+                  {
+                    "selector": {
+                      "kind": "typeAlias"
+                    },
+                    "match": "T([A-Z].*)",
+                    "formats": ["PascalCase"]
+                  },
+                  {
+                    "selector": {
+                      "kind": "enum"
+                    },
+                    "match": "E([A-Z].*)",
+                    "formats": ["PascalCase"]
+                  },
+                  {
+                    "selector": {
+                      "kind": "objectLiteralProperty"
+                    },
+                    "formats": ["camelCase", "CONSTANT_CASE", "snake_case"]
+                  }
+                ]
+              }
+            }
           }
         }
       }
