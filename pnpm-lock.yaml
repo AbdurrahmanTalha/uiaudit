@@ -80,6 +80,9 @@ importers:
       '@uiaudit/plugin-a11y':
         specifier: workspace:*
         version: link:../../plugins/a11y
+      '@uiaudit/plugin-content':
+        specifier: workspace:*
+        version: link:../../plugins/content
       '@uiaudit/plugin-interaction':
         specifier: workspace:*
         version: link:../../plugins/interaction
@@ -214,6 +217,9 @@ importers:
       retext-simplify:
         specifier: ^8.0.0
         version: 8.0.0
+      syllable:
+        specifier: 5.0.1
+        version: 5.0.1
       unified:
         specifier: ^11.0.5
         version: 11.0.5

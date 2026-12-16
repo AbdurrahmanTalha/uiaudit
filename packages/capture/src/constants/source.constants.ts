@@ -1,4 +1,4 @@
-export const CAPTURE_PLUGIN_NAME = '@uiaudit/capture';
+export const CAPTURE_PLUGIN_NAME = 'capture';
 export const CAPTURE_PLUGIN_PREFIX = 'capture';
 export const CRAWL_SOURCE_ID = 'crawl';
 export const SITEMAP_SOURCE_ID = 'sitemap';

@@ -1,6 +1,6 @@
 import { API_VERSION } from '@uiaudit/core';
 
-export const PLUGIN_NAME = '@uiaudit/plugin-visual';
+export const PLUGIN_NAME = 'visual';
 export const PLUGIN_API_VERSION = API_VERSION;
 export const PLUGIN_PREFIXES = ['color', 'spacing', 'type', 'component', 'layout'];
 export const TOKENS_ANALYZER_ID = 'tokens';

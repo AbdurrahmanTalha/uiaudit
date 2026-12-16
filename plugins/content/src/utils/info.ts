@@ -1,0 +1,29 @@
+import { FILLER_WORDS, INFO_DETECTORS } from '../constants/index';
+import { normalizePhrase } from './normalize-term';
+import { contentWordsOf } from './term-relations';
+import { escapeRegExp } from './text';
+
+const detectorsFor = (item: string) => {
+  const words = item.toLowerCase().split(/[\s-]+/);
+
+  return INFO_DETECTORS.filter((detector) =>
+    detector.keywords.some((keyword) => words.includes(keyword) || item.toLowerCase() === keyword),
+  );
+};
+
+const pageWordSet = (pageText: string): Set<string> =>
+  new Set(contentWordsOf(pageText, FILLER_WORDS).map((word) => normalizePhrase(word)));
+
+const literallyPresent = (item: string, pageText: string): boolean => {
+  if (new RegExp(`\\b${escapeRegExp(item)}\\b`, 'i').test(pageText)) {
+    return true;
+  }
+
+  const words = contentWordsOf(item, FILLER_WORDS);
+  const available = pageWordSet(pageText);
+
+  return words.length > 0 && words.every((word) => available.has(word));
+};
+
+export const isInfoPresent = (item: string, pageText: string): boolean =>
+  literallyPresent(item, pageText) || detectorsFor(item).some((detector) => detector.pattern.test(pageText));
