@@ -1,5 +1,5 @@
-import { lintTargets } from '@uiaudit/cli';
 import type { IIssue } from '@uiaudit/core';
+import { lintTargets } from 'uiaudit';
 import { PAGE_IDS } from '../constants/index';
 import type { IObservedIssue } from '../types/index';
 

@@ -1,8 +1,8 @@
 import { snapshotPage } from '@uiaudit/capture';
-import { resolveRunConfig } from '@uiaudit/cli';
 import type { IEngineRun, IUiauditConfig } from '@uiaudit/core';
 import { idFromUrl, lint, loadContext } from '@uiaudit/core';
 import type { Page } from 'playwright';
+import { resolveRunConfig } from 'uiaudit';
 import type { IToBeConsistentOptions } from '../types/index';
 import { currentViewport } from '../utils/index';
 

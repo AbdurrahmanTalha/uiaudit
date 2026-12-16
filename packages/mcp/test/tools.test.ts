@@ -1,6 +1,6 @@
 import { Client } from '@modelcontextprotocol/sdk/client/index.js';
 import { InMemoryTransport } from '@modelcontextprotocol/sdk/inMemory.js';
-import type { ILintTargetsOptions, ILintTargetsResult, IRuleDescription, IRuleListing } from '@uiaudit/cli';
+import type { ILintTargetsOptions, ILintTargetsResult, IRuleDescription, IRuleListing } from 'uiaudit';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import type { ITestProject } from '../../cli/test/helpers/index';
 import { createProject } from '../../cli/test/helpers/index';

@@ -70,7 +70,7 @@ Contract types are already in `@uiaudit/core` (`packages/core/src/types`). Funct
 - `@uiaudit/plugin-visual`, `-interaction`, `-a11y` and `-content`: the default export is the `IPluginDefinition`, and each has a `recommended` preset.
 - The analyzer IDs are `tokens` and `component-clusters` (visual), and `site-index`, `concepts` and `readability` (content).
 
-### `@uiaudit/cli`
+### `uiaudit`
 - `runCli(argv: string[]): Promise<number>`
 - `lintTargets({ cwd, targets?, configPath?, format?, rules? }): Promise<IEngineRun>`: the programmatic API used by mcp, playwright and action.
 - `defaultPlugins(): IPluginDefinition[]`: visual, interaction, a11y, content, formatters, core sources and capture sources.

@@ -41,9 +41,6 @@ importers:
 
   examples/booking:
     dependencies:
-      '@uiaudit/cli':
-        specifier: workspace:*
-        version: link:../../packages/cli
       '@uiaudit/core':
         specifier: workspace:*
         version: link:../../packages/core
@@ -59,15 +56,18 @@ importers:
       '@uiaudit/plugin-visual':
         specifier: workspace:*
         version: link:../../plugins/visual
+      uiaudit:
+        specifier: workspace:*
+        version: link:../../packages/cli
 
   packages/action:
     dependencies:
-      '@uiaudit/cli':
-        specifier: workspace:*
-        version: link:../cli
       '@uiaudit/core':
         specifier: workspace:*
         version: link:../core
+      uiaudit:
+        specifier: workspace:*
+        version: link:../cli
       zod:
         specifier: ^3.25.76
         version: 3.25.76
@@ -162,12 +162,12 @@ importers:
       '@modelcontextprotocol/sdk':
         specifier: ^1.0.4
         version: 1.32.2(zod@3.25.76)
-      '@uiaudit/cli':
-        specifier: workspace:*
-        version: link:../cli
       '@uiaudit/core':
         specifier: workspace:*
         version: link:../core
+      uiaudit:
+        specifier: workspace:*
+        version: link:../cli
       zod:
         specifier: ^3.24.1
         version: 3.25.76
@@ -177,12 +177,12 @@ importers:
       '@uiaudit/capture':
         specifier: workspace:*
         version: link:../capture
-      '@uiaudit/cli':
-        specifier: workspace:*
-        version: link:../cli
       '@uiaudit/core':
         specifier: workspace:*
         version: link:../core
+      uiaudit:
+        specifier: workspace:*
+        version: link:../cli
     devDependencies:
       playwright:
         specifier: ^1.65.1
@@ -281,12 +281,12 @@ importers:
       '@uiaudit/capture':
         specifier: workspace:*
         version: link:../../packages/capture
-      '@uiaudit/cli':
-        specifier: workspace:*
-        version: link:../../packages/cli
       '@uiaudit/core':
         specifier: workspace:*
         version: link:../../packages/core
+      uiaudit:
+        specifier: workspace:*
+        version: link:../../packages/cli
 
   tools/spacing:
     dependencies:
