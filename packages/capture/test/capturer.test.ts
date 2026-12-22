@@ -2,6 +2,7 @@ import { copyFileSync, mkdtempSync, readdirSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import type { ICaptureOptions, ICapturer, TProductContext } from '@uiaudit/core';
+import { pino } from 'pino';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { createCapturer } from '../src/index';
 import { FIXTURES_DIR } from './helpers/index';
@@ -121,7 +122,8 @@ describe('createCapturer', () => {
   }, 30000);
 
   it('logs pages, flows and logins as they fail', async () => {
-    const logs: string[] = [];
+    const logs: { level: number; msg: string }[] = [];
+    const logger = pino({}, { write: (line: string) => logs.push(JSON.parse(line)) });
     const flow = bookingFlow([{ page: 'home', do: ['click text=Nope'] }]);
 
     await capturer.capture(
@@ -131,16 +133,16 @@ describe('createCapturer', () => {
         { id: 'flow:broken', url: 'flow.html', flow },
         { id: 'private', url: 'basic.html', profile: 'ghost' },
       ],
-      optionsFor(cwd, { auth: { profiles: {} }, log: (message) => logs.push(message) }),
+      optionsFor(cwd, { auth: { profiles: {} }, logger }),
     );
 
-    const failures = logs.filter((message) => message.startsWith('Failed '));
+    const failures = logs.filter((entry) => entry.level === pino.levels.values.error).map((entry) => entry.msg);
 
     expect(failures).toHaveLength(4);
-    expect(failures).toContainEqual(expect.stringContaining("Failed nowhere: Cannot resolve '/relative'"));
-    expect(failures).toContainEqual(expect.stringContaining('Failed offline: '));
-    expect(failures).toContainEqual(expect.stringContaining('Failed flow:broken at home: Action "click text=Nope"'));
-    expect(failures).toContain("Failed login 'ghost': Unknown auth profile 'ghost'.");
+    expect(failures).toContainEqual(expect.stringContaining("nowhere: Cannot resolve '/relative'"));
+    expect(failures).toContainEqual(expect.stringContaining('offline: '));
+    expect(failures).toContainEqual(expect.stringContaining('flow:broken at home: Action "click text=Nope"'));
+    expect(failures).toContain("Login 'ghost': Unknown auth profile 'ghost'.");
     expect(failures.every((message) => !message.includes('\n'))).toBe(true);
   }, 30000);
 

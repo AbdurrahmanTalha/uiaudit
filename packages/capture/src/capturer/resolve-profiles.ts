@@ -3,7 +3,7 @@ import type { Browser } from 'playwright';
 import { AuthExpiredError, resolveSession } from '../auth/index';
 import { baseUrlOf } from '../tasks/index';
 import type { IResolvedSession, IResolvedTarget } from '../types/index';
-import { errorMessage, logFailure } from '../utils/index';
+import { errorMessage } from '../utils/index';
 
 const profilesInUse = (targets: IResolvedTarget[]): string[] => [
   ...new Set(targets.map((resolved) => resolved.profile).filter((profile): profile is string => profile !== null)),
@@ -42,12 +42,12 @@ export const resolveProfiles = async (
   for (const profileName of profilesInUse(targets)) {
     try {
       sessions.set(profileName, await resolveOneProfile(browser, profileName, targets, options));
-      options.log?.(`Auth profile '${profileName}' ready.`);
+      options.logger?.info(`Auth profile '${profileName}' ready.`);
     } catch (error) {
       const message = errorMessage(error);
 
       failures.set(profileName, { code: 'auth-expired', message });
-      logFailure(options.log, `login '${profileName}'`, message);
+      options.logger?.error(`Login '${profileName}': ${message}`);
     }
   }
 

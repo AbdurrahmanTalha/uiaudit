@@ -64,7 +64,7 @@ describe('uiaudit lint', () => {
     const memory = memoryIo(project.dir);
 
     await runCli(['page.html', '--format', 'json'], memory.io);
-    expect(memory.err()).toBe('Starting browser\n[1/1] Capturing page (desktop)\nRunning rules\n');
+    expect(memory.err()).toBe('INFO: Starting browser\nINFO: [1/1] Capturing page (desktop)\nINFO: Running rules\n');
     expect(() => JSON.parse(memory.out())).not.toThrow();
 
     const quiet = memoryIo(project.dir);

@@ -4,7 +4,6 @@ import { expiredSessionMessage, isOnLoginUrl, openSessionContext } from '../auth
 import { contextOptionsFor } from '../browser/index';
 import { DEFAULT_TIMEOUT_MS } from '../constants/index';
 import type { ICaptureRun } from '../types/index';
-import { recordFailure } from '../utils/index';
 
 export const openTaskPage = async (
   run: ICaptureRun,
@@ -24,7 +23,10 @@ export const landedOnLoginPage = (run: ICaptureRun, page: Page, profile: string 
 };
 
 export const reportLoginRedirect = (run: ICaptureRun, profile: string, targetId: string): void => {
-  recordFailure(run, { code: 'auth-expired', message: expiredSessionMessage(profile), target: targetId });
+  const message = expiredSessionMessage(profile);
+
+  run.errors.push({ code: 'auth-expired', message, target: targetId });
+  run.options.logger?.error(`${targetId}: ${message}`);
 };
 
 export const timeoutOf = (options: ICaptureOptions): number => options.timeoutMs ?? DEFAULT_TIMEOUT_MS;

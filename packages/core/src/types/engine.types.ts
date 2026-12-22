@@ -1,5 +1,6 @@
 import type { IAuthConfig, IUiauditConfig } from './config.types';
 import type { TProductContext } from './context.types';
+import type { TLogger } from './logger.types';
 import type { IExtractorDefinition, ILintResult, ITarget } from './plugin.types';
 import type { IFlowRun, IPageSnapshot, IViewport } from './snapshot.types';
 
@@ -20,7 +21,7 @@ export interface ICaptureOptions {
   states?: boolean;
   a11y?: boolean;
   baseUrl?: string;
-  log?: (msg: string) => void;
+  logger?: TLogger;
 }
 
 export interface ICaptureError {
@@ -56,7 +57,7 @@ export interface ILintOptions {
   onlyPlugins?: string[];
   baselinePath?: string | false;
   outDir?: string;
-  log?: (msg: string) => void;
+  logger?: TLogger;
   version?: string;
 }
 

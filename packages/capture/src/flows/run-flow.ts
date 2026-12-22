@@ -4,7 +4,6 @@ import { gotoAndSettle, waitForSelectorIfAny } from '../browser/index';
 import { snapshotPage } from '../snapshot/index';
 import { landedOnLoginPage, reportLoginRedirect, runInTaskPage, snapshotOptionsFor, timeoutOf } from '../tasks/index';
 import type { ICaptureRun, ICaptureTask } from '../types/index';
-import { logFailure } from '../utils/index';
 import { walkFlowSteps } from './walk-flow-steps';
 
 const flowScreenshotName = (flow: TFlowDef, stepIndex: number, pageId: string, task: ICaptureTask): string =>
@@ -49,7 +48,7 @@ const runFlowOnPage = async (run: ICaptureRun, task: ICaptureTask, page: Page): 
   const brokenStep = flowRun.steps.find((step) => step.error);
 
   if (brokenStep?.error) {
-    logFailure(run.options.log, `${target.id} at ${brokenStep.pageId}`, brokenStep.error);
+    run.options.logger?.error(`${target.id} at ${brokenStep.pageId}: ${brokenStep.error}`);
   }
 };
 

@@ -1,4 +1,4 @@
-import type { IExtractorDefinition, IPageSnapshot } from '@uiaudit/core';
+import type { IExtractorDefinition, IPageSnapshot, TLogger } from '@uiaudit/core';
 import type { Page } from 'playwright';
 import { errorMessage } from '../utils/index';
 
@@ -22,7 +22,7 @@ export const runExtractors = async (
   page: Page,
   extractors: IExtractorDefinition<unknown>[],
   snapshot: Omit<IPageSnapshot, 'ext'>,
-  log?: (message: string) => void,
+  logger?: TLogger,
 ): Promise<Record<string, unknown>> => {
   const ext: Record<string, unknown> = {};
 
@@ -34,7 +34,7 @@ export const runExtractors = async (
         ext[extractor.id] = value;
       }
     } catch (error) {
-      log?.(`Extractor '${extractor.id}' failed on ${snapshot.pageId}: ${errorMessage(error)}`);
+      logger?.warn(`Extractor '${extractor.id}' failed on ${snapshot.pageId}: ${errorMessage(error)}`);
     }
   }
 

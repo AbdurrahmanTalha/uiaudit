@@ -1,4 +1,4 @@
-import type { IExtractorDefinition, IPageSnapshot, IViewport, TProductContext } from '@uiaudit/core';
+import type { IExtractorDefinition, IPageSnapshot, IViewport, TLogger, TProductContext } from '@uiaudit/core';
 
 export interface ISnapshotPageOptions {
   pageId: string;
@@ -12,7 +12,7 @@ export interface ISnapshotPageOptions {
   profile?: string | null;
   file?: string;
   screenshotName?: string;
-  log?: (message: string) => void;
+  logger?: TLogger;
 }
 
 export type TSnapshotFlowStep = (pageId: string, stepIndex: number) => Promise<IPageSnapshot>;

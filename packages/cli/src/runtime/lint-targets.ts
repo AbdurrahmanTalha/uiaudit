@@ -49,7 +49,7 @@ const lintOptionsFor = (
   ...(options.onlyPlugins?.length ? { onlyPlugins: options.onlyPlugins } : {}),
   ...(options.baselinePath !== undefined ? { baselinePath: options.baselinePath } : {}),
   ...(options.outDir ? { outDir: options.outDir } : {}),
-  ...(options.log ? { log: options.log } : {}),
+  ...(options.logger ? { logger: options.logger } : {}),
 });
 
 const runLint = async (options: ILintTargetsOptions, runConfig: IRunConfig, targets: ITarget[] | undefined) => {

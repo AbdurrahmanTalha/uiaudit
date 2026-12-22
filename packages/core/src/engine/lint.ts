@@ -156,7 +156,7 @@ export const lint = async (options: ILintOptions): Promise<IEngineRun> => {
     return buildAuthExpiredRun(prepared, authErrors);
   }
 
-  options.log?.('Running rules');
+  options.logger?.info('Running rules');
 
   const execution = await runRulesOnCapture(prepared, capture, options);
 

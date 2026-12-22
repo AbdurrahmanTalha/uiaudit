@@ -5,7 +5,7 @@ import { DEFAULT_CONCURRENCY } from '../constants/index';
 import { runFlowTask } from '../flows/index';
 import { StaticServerRegistry } from '../server/index';
 import type { ICaptureRun, ICaptureTask, IResolvedTarget } from '../types/index';
-import { errorMessage, recordFailure, runPool } from '../utils/index';
+import { errorMessage, runPool } from '../utils/index';
 import { capturePageTask } from './capture-page';
 import { resolveProfiles } from './resolve-profiles';
 import { resolveTarget } from './resolve-targets';
@@ -14,7 +14,7 @@ const resolveAllTargets = async (
   targets: ITarget[],
   options: ICaptureOptions,
   servers: StaticServerRegistry,
-  run: Pick<ICaptureRun, 'errors' | 'options'>,
+  run: Pick<ICaptureRun, 'errors'>,
 ): Promise<IResolvedTarget[]> => {
   const resolved: IResolvedTarget[] = [];
 
@@ -22,7 +22,10 @@ const resolveAllTargets = async (
     try {
       resolved.push(await resolveTarget(target, options, servers));
     } catch (error) {
-      recordFailure(run, { code: 'navigation-failed', message: errorMessage(error), target: target.id });
+      const message = errorMessage(error);
+
+      run.errors.push({ code: 'navigation-failed', message, target: target.id });
+      options.logger?.error(`${target.id}: ${message}`);
     }
   }
 
@@ -47,12 +50,12 @@ export const createCapturer = (): ICapturer => {
   const servers = new StaticServerRegistry();
 
   const capture = async (targets: ITarget[], options: ICaptureOptions): Promise<ICaptureResult> => {
-    options.log?.('Starting browser');
+    options.logger?.info('Starting browser');
     browser ??= launchBrowser();
 
     const activeBrowser = await browser;
     const errors: ICaptureResult['errors'] = [];
-    const resolved = await resolveAllTargets(targets, options, servers, { errors, options });
+    const resolved = await resolveAllTargets(targets, options, servers, { errors });
     const { sessions, failures } = await resolveProfiles(activeBrowser, resolved, options);
 
     const runnable = resolved.filter((target) => {
@@ -77,7 +80,9 @@ export const createCapturer = (): ICapturer => {
     const tasks = tasksFor(runnable, options);
 
     await runPool(tasks, options.concurrency ?? DEFAULT_CONCURRENCY, (task, index) => {
-      options.log?.(`[${index + 1}/${tasks.length}] Capturing ${task.resolved.target.id} (${task.viewport.name})`);
+      options.logger?.info(
+        `[${index + 1}/${tasks.length}] Capturing ${task.resolved.target.id} (${task.viewport.name})`,
+      );
 
       return runTask(run, task);
     });

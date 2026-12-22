@@ -1,7 +1,7 @@
 import type { Command } from 'commander';
 import { DEFAULT_FORMAT } from '../constants/index';
 import type { ICommandEnv, ILintFlags, ILintTargetsOptions } from '../types/index';
-import { collectValues, parseWith } from '../utils/index';
+import { collectValues, createLogger, parseWith } from '../utils/index';
 import { listArgSchema, maxWarningsSchema } from '../validators/index';
 
 const parseMaxWarnings = (value: string): number => parseWith(maxWarningsSchema, value, '--max-warnings');
@@ -38,6 +38,7 @@ export const lintOptionsFromFlags = (targets: string[], flags: ILintFlags, env: 
   ...(flags.context ? { contextPath: flags.context } : {}),
   ...(flags.profile ? { profile: flags.profile } : {}),
   ...(flags.maxWarnings !== undefined ? { maxWarnings: flags.maxWarnings } : {}),
-  ...(flags.quiet ? { quiet: true } : { log: (message: string) => env.io.stderr(`${message}\n`) }),
+  ...(flags.quiet ? { quiet: true } : {}),
+  logger: createLogger(env.io, Boolean(flags.quiet)),
   ...(flags.cache === false ? { noCache: true } : {}),
 });

@@ -1,4 +1,4 @@
-import type { ICapturer, IEngineRun, IPageSnapshot, IPluginDefinition, IUiauditConfig } from '@uiaudit/core';
+import type { ICapturer, IEngineRun, IPageSnapshot, IPluginDefinition, IUiauditConfig, TLogger } from '@uiaudit/core';
 import type { TFormatId } from './format.types';
 
 export interface IRunConfig {
@@ -29,7 +29,7 @@ export interface ILintTargetsOptions extends IRunConfigOverrides {
   quiet?: boolean;
   color?: boolean;
   outDir?: string;
-  log?: (message: string) => void;
+  logger?: TLogger;
   selectPages?: (pages: IPageSnapshot[]) => IPageSnapshot[];
 }
 
