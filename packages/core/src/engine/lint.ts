@@ -35,6 +35,12 @@ import { runRuleInstances } from './traversal';
 const includeCorePlugin = (plugins: readonly IPluginDefinition[]): IPluginDefinition[] =>
   plugins.some((plugin) => plugin.name === CORE_PLUGIN_NAME) ? [...plugins] : [coreSourcesPlugin, ...plugins];
 
+const logNotices = (options: ILintOptions, notices: string[]): void => {
+  for (const notice of notices) {
+    options.logger?.warn({ notice: true }, notice);
+  }
+};
+
 const loadProductContext = async (options: ILintOptions): Promise<TProductContext | null> => {
   if (options.context !== undefined) {
     return options.context;
@@ -143,6 +149,8 @@ const buildAuthExpiredRun = (prepared: IPreparedRun, errors: ICaptureError[]): I
 export const lint = async (options: ILintOptions): Promise<IEngineRun> => {
   const prepared = await prepareLintRun(options);
 
+  logNotices(options, prepared.notices);
+
   const capture = await obtainSnapshots({
     options,
     plugins: prepared.plugins,
@@ -159,6 +167,8 @@ export const lint = async (options: ILintOptions): Promise<IEngineRun> => {
   options.logger?.info('Running rules');
 
   const execution = await runRulesOnCapture(prepared, capture, options);
+
+  logNotices(options, execution.notices);
 
   const suppression = applySuppressions({
     issues: execution.issues,
