@@ -22,7 +22,10 @@ const resolveAllTargets = async (
     try {
       resolved.push(await resolveTarget(target, options, servers));
     } catch (error) {
-      run.errors.push({ code: 'navigation-failed', message: errorMessage(error), target: target.id });
+      const message = errorMessage(error);
+
+      run.errors.push({ code: 'navigation-failed', message, target: target.id });
+      options.logger?.error(`${target.id}: ${message}`);
     }
   }
 
@@ -47,6 +50,7 @@ export const createCapturer = (): ICapturer => {
   const servers = new StaticServerRegistry();
 
   const capture = async (targets: ITarget[], options: ICaptureOptions): Promise<ICaptureResult> => {
+    options.logger?.info('Starting browser');
     browser ??= launchBrowser();
 
     const activeBrowser = await browser;
@@ -73,9 +77,15 @@ export const createCapturer = (): ICapturer => {
       errors,
     };
 
-    await runPool(tasksFor(runnable, options), options.concurrency ?? DEFAULT_CONCURRENCY, (task) =>
-      runTask(run, task),
-    );
+    const tasks = tasksFor(runnable, options);
+
+    await runPool(tasks, options.concurrency ?? DEFAULT_CONCURRENCY, (task, index) => {
+      options.logger?.info(
+        `[${index + 1}/${tasks.length}] Capturing ${task.resolved.target.id} (${task.viewport.name})`,
+      );
+
+      return runTask(run, task);
+    });
 
     sortResults(run, new Map(targets.map((target, index) => [target.id, index])));
 

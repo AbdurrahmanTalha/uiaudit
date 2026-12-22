@@ -2,7 +2,7 @@ import type { Command } from 'commander';
 import { changedPagesSelector, loadPageHashes, renderAuditSummary, summarizeAudit } from '../audit/index';
 import { EXIT_LINT_FAILURE, EXIT_OK } from '../constants/index';
 import { addLintOptions, lintOptionsFromFlags } from '../program/lint-options';
-import { printNotices, writeReport } from '../program/report-output';
+import { printZeroConfigNotice, writeReport } from '../program/report-output';
 import { lintTargets } from '../runtime/index';
 import type { ICommandEnv, ILintFlags } from '../types/index';
 
@@ -19,7 +19,7 @@ export const registerAuditCommand = (program: Command, env: ICommandEnv): void =
         ...(selectPages ? { selectPages } : {}),
       });
 
-      printNotices(result, env.io, Boolean(flags.quiet), flags.format);
+      printZeroConfigNotice(result, env.io, Boolean(flags.quiet));
       await writeReport(result.output, flags.output, env.io);
 
       const total = uniquePageCount(result.snapshots.map((snapshot) => snapshot.pageId));

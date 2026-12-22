@@ -16,6 +16,7 @@ const freshSnapshot = async (run: ICaptureRun, task: ICaptureTask, page: Page): 
 
   if (actions.error) {
     run.errors.push({ code: 'capture-failed', message: actions.error, target: target.id });
+    run.options.logger?.error(`${target.id}: ${actions.error}`);
 
     return null;
   }
@@ -29,7 +30,11 @@ const navigate = async (run: ICaptureRun, task: ICaptureTask, page: Page): Promi
 
     return true;
   } catch (error) {
-    run.errors.push({ code: 'navigation-failed', message: errorMessage(error), target: task.resolved.target.id });
+    const message = errorMessage(error);
+    const target = task.resolved.target.id;
+
+    run.errors.push({ code: 'navigation-failed', message, target });
+    run.options.logger?.error(`${target}: ${message}`);
 
     return false;
   }

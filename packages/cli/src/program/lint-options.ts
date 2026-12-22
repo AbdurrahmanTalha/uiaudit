@@ -1,11 +1,13 @@
 import type { Command } from 'commander';
 import { DEFAULT_FORMAT } from '../constants/index';
 import type { ICommandEnv, ILintFlags, ILintTargetsOptions } from '../types/index';
-import { collectValues, parseWith } from '../utils/index';
+import { collectValues, createLogger, parseWith } from '../utils/index';
 import { listArgSchema, maxWarningsSchema } from '../validators/index';
 
 const parseMaxWarnings = (value: string): number => parseWith(maxWarningsSchema, value, '--max-warnings');
 const parseList = (value: string): string[] => parseWith(listArgSchema, value, 'list');
+
+const reportShowsNotices = (format: string | undefined): boolean => format === undefined || format === DEFAULT_FORMAT;
 
 export const addConfigOption = (command: Command): Command =>
   command.option('-c, --config <file>', 'path to a uiaudit config file');
@@ -39,5 +41,6 @@ export const lintOptionsFromFlags = (targets: string[], flags: ILintFlags, env: 
   ...(flags.profile ? { profile: flags.profile } : {}),
   ...(flags.maxWarnings !== undefined ? { maxWarnings: flags.maxWarnings } : {}),
   ...(flags.quiet ? { quiet: true } : {}),
+  logger: createLogger(env.io, { quiet: Boolean(flags.quiet), hideNotices: reportShowsNotices(flags.format) }),
   ...(flags.cache === false ? { noCache: true } : {}),
 });

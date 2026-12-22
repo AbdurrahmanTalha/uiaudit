@@ -33,7 +33,7 @@ export const captureOptionsFor = (request: ISnapshotRequest): ICaptureOptions =>
     ...optional('timeoutMs', config.capture?.timeoutMs),
     ...optional('screenshots', config.capture?.screenshots),
     ...optional('baseUrl', baseUrl),
-    ...optional('log', options.log),
+    ...optional('logger', options.logger),
   };
 };
 

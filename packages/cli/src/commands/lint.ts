@@ -1,7 +1,7 @@
 import type { Command } from 'commander';
 import { FLOW_SCOPE, FLOWS_COMMAND, PLUGIN_COMMANDS } from '../constants/index';
 import { addLintOptions, lintOptionsFromFlags } from '../program/lint-options';
-import { printNotices, writeReport } from '../program/report-output';
+import { printZeroConfigNotice, writeReport } from '../program/report-output';
 import { allRules } from '../rules-info/index';
 import { lintTargets, resolveRunConfig } from '../runtime/index';
 import type { ICommandEnv, ILintFlags, ILintTargetsOptions } from '../types/index';
@@ -16,7 +16,7 @@ export const executeLint = async (
   const options = { ...lintOptionsFromFlags(targets, flags, env), ...scope };
   const result = await lintTargets(options);
 
-  printNotices(result, env.io, Boolean(flags.quiet), flags.format);
+  printZeroConfigNotice(result, env.io, Boolean(flags.quiet));
   await writeReport(result.output, flags.output, env.io);
   env.setExitCode(result.exitCode);
 };

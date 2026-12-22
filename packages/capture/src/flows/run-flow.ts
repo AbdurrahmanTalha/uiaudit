@@ -44,6 +44,12 @@ const runFlowOnPage = async (run: ICaptureRun, task: ICaptureTask, page: Page): 
   };
 
   run.flows.push(flowRun);
+
+  const brokenStep = flowRun.steps.find((step) => step.error);
+
+  if (brokenStep?.error) {
+    run.options.logger?.error(`${target.id} at ${brokenStep.pageId}: ${brokenStep.error}`);
+  }
 };
 
 export const runFlowTask = (run: ICaptureRun, task: ICaptureTask): Promise<void> =>

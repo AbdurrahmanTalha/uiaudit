@@ -6,6 +6,7 @@ export * from './engine.types';
 export * from './html-fix.types';
 export * from './issue.types';
 export * from './loader.types';
+export * from './logger.types';
 export * from './node.types';
 export * from './plugin.types';
 export * from './resolve.types';

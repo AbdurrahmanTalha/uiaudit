@@ -14,7 +14,7 @@ export const snapshotOptionsFor = (run: ICaptureRun, task: ICaptureTask, pageId:
   screenshots: run.options.screenshots,
   profile: task.resolved.profile,
   file: task.resolved.file,
-  log: run.options.log,
+  logger: run.options.logger,
 });
 
 export const runInTaskPage = async (
@@ -27,7 +27,11 @@ export const runInTaskPage = async (
   try {
     await work(page);
   } catch (error) {
-    run.errors.push({ code: 'capture-failed', message: errorMessage(error), target: task.resolved.target.id });
+    const message = errorMessage(error);
+    const target = task.resolved.target.id;
+
+    run.errors.push({ code: 'capture-failed', message, target });
+    run.options.logger?.error(`${target}: ${message}`);
   } finally {
     await context.close().catch(() => undefined);
   }

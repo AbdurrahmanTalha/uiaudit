@@ -42,9 +42,12 @@ export const resolveProfiles = async (
   for (const profileName of profilesInUse(targets)) {
     try {
       sessions.set(profileName, await resolveOneProfile(browser, profileName, targets, options));
-      options.log?.(`Auth profile '${profileName}' ready.`);
+      options.logger?.info(`Auth profile '${profileName}' ready.`);
     } catch (error) {
-      failures.set(profileName, { code: 'auth-expired', message: errorMessage(error) });
+      const message = errorMessage(error);
+
+      failures.set(profileName, { code: 'auth-expired', message });
+      options.logger?.error(`Login '${profileName}': ${message}`);
     }
   }
 

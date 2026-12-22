@@ -65,7 +65,7 @@ const auditAccessibility = async (page: Page, options: ISnapshotPageOptions): Pr
   try {
     return await runAxe(page);
   } catch (error) {
-    options.log?.(`axe failed on ${options.pageId}: ${errorMessage(error)}`);
+    options.logger?.warn(`axe failed on ${options.pageId}: ${errorMessage(error)}`);
 
     return null;
   }
@@ -113,7 +113,7 @@ export const snapshotPage = async (page: Page, options: ISnapshotPageOptions): P
     snapshot.file = options.file;
   }
 
-  const ext = await runExtractors(page, options.extractors ?? [], snapshot, options.log);
+  const ext = await runExtractors(page, options.extractors ?? [], snapshot, options.logger);
 
   return { ...snapshot, ext };
 };

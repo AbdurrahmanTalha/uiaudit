@@ -2,6 +2,7 @@ import { copyFileSync, mkdtempSync, readdirSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import type { ICaptureOptions, ICapturer, TProductContext } from '@uiaudit/core';
+import { pino } from 'pino';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { createCapturer } from '../src/index';
 import { FIXTURES_DIR } from './helpers/index';
@@ -118,6 +119,31 @@ describe('createCapturer', () => {
 
     expect(run.steps).toHaveLength(1);
     expect(run.steps[0].error).toContain('Action "click text=Does not exist" failed');
+  }, 30000);
+
+  it('logs pages, flows and logins as they fail', async () => {
+    const logs: { level: number; msg: string }[] = [];
+    const logger = pino({}, { write: (line: string) => logs.push(JSON.parse(line)) });
+    const flow = bookingFlow([{ page: 'home', do: ['click text=Nope'] }]);
+
+    await capturer.capture(
+      [
+        { id: 'nowhere', url: '/relative' },
+        { id: 'offline', url: 'http://127.0.0.1:1/' },
+        { id: 'flow:broken', url: 'flow.html', flow },
+        { id: 'private', url: 'basic.html', profile: 'ghost' },
+      ],
+      optionsFor(cwd, { auth: { profiles: {} }, logger }),
+    );
+
+    const failures = logs.filter((entry) => entry.level === pino.levels.values.error).map((entry) => entry.msg);
+
+    expect(failures).toHaveLength(4);
+    expect(failures).toContainEqual(expect.stringContaining("nowhere: Cannot resolve '/relative'"));
+    expect(failures).toContainEqual(expect.stringContaining('offline: '));
+    expect(failures).toContainEqual(expect.stringContaining('flow:broken at home: Action "click text=Nope"'));
+    expect(failures).toContain("Login 'ghost': Unknown auth profile 'ghost'.");
+    expect(failures.every((message) => !message.includes('\n'))).toBe(true);
   }, 30000);
 
   it('reports unresolvable targets', async () => {

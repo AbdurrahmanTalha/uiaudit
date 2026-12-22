@@ -1,3 +1,4 @@
+import { pino } from 'pino';
 import { describe, expect, it } from 'vitest';
 import type { IUiauditConfig } from '../src/index';
 import { lint } from '../src/index';
@@ -133,7 +134,12 @@ describe('visitor dispatch', () => {
       rules: { 'test/ctx': 'warn', 'test/flows': 'warn' },
     };
 
-    const { result } = await lint({ cwd: process.cwd(), config, snapshots: { pages: [page] } });
+    const logs: { level: number; msg: string }[] = [];
+    const logger = pino({}, { write: (line: string) => logs.push(JSON.parse(line)) });
+    const { result } = await lint({ cwd: process.cwd(), config, snapshots: { pages: [page] }, logger });
+    const warnings = logs.filter((entry) => entry.level === pino.levels.values.warn).map((entry) => entry.msg);
+
+    expect(warnings).toEqual(result.notices);
 
     expect(result.notices).toEqual([
       'Skipped 1 rule(s) that need a context file (uiaudit.context.yaml): test/ctx.',

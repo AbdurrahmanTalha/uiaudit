@@ -60,6 +60,29 @@ describe('uiaudit lint', () => {
     expect(memory.out()).toContain('Button has no text');
   });
 
+  it('logs progress to stderr unless --quiet is set', async () => {
+    const memory = memoryIo(project.dir);
+
+    await runCli(['page.html', '--format', 'json'], memory.io);
+    expect(memory.err()).toBe('INFO: Starting browser\nINFO: [1/1] Capturing page (desktop)\nINFO: Running rules\n');
+    expect(() => JSON.parse(memory.out())).not.toThrow();
+
+    const quiet = memoryIo(project.dir);
+
+    await runCli(['page.html', '--quiet'], quiet.io);
+    expect(quiet.err()).toBe('');
+  });
+
+  it('reports a page that fails to load once, even with --quiet', async () => {
+    for (const flags of [[], ['--quiet']]) {
+      const memory = memoryIo(project.dir);
+
+      await runCli(['http://127.0.0.1:1/', '--format', 'github', ...flags], memory.io);
+      expect(memory.err().match(/ERR_/g)).toHaveLength(1);
+      expect(memory.err()).toContain('ERROR: ');
+    }
+  }, 30000);
+
   it('exits 2 on config errors', async () => {
     const missing = memoryIo(project.dir);
 
