@@ -1,23 +1,15 @@
 import { resolve } from 'node:path';
 import pc from 'picocolors';
-import { DEFAULT_FORMAT, ZERO_CONFIG_NOTICE } from '../constants/index';
+import { ZERO_CONFIG_NOTICE } from '../constants/index';
 import type { ICliIo, ILintTargetsResult } from '../types/index';
 import { writeTextFile } from '../utils/index';
 
-const reportShowsNotices = (format: string | undefined): boolean => format === undefined || format === DEFAULT_FORMAT;
-
-export const printNotices = (result: ILintTargetsResult, io: ICliIo, quiet: boolean, format?: string): void => {
-  if (quiet) {
+export const printZeroConfigNotice = (result: ILintTargetsResult, io: ICliIo, quiet: boolean): void => {
+  if (quiet || !result.runConfig.zeroConfig) {
     return;
   }
 
-  const colors = pc.createColors(io.color);
-  const resultNotices = reportShowsNotices(format) ? [] : result.result.notices;
-  const notices = [...(result.runConfig.zeroConfig ? [ZERO_CONFIG_NOTICE] : []), ...resultNotices];
-
-  for (const notice of notices) {
-    io.stderr(`${colors.dim(`notice: ${notice}`)}\n`);
-  }
+  io.stderr(`${pc.createColors(io.color).dim(`notice: ${ZERO_CONFIG_NOTICE}`)}\n`);
 };
 
 export const writeReport = async (output: string | null, file: string | undefined, io: ICliIo): Promise<void> => {

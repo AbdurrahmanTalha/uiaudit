@@ -1,7 +1,7 @@
 import { resolve } from 'node:path';
 import type { Command } from 'commander';
 import { addLintOptions, lintOptionsFromFlags } from '../program/lint-options';
-import { printNotices, writeReport } from '../program/report-output';
+import { writeReport } from '../program/report-output';
 import { abortOnInterrupt, lintTargets, watchFile } from '../runtime/index';
 import type { ICommandEnv, ILintFlags } from '../types/index';
 import { describeError } from '../utils/index';
@@ -10,7 +10,6 @@ const lintOnce = async (file: string, flags: ILintFlags, env: ICommandEnv): Prom
   try {
     const result = await lintTargets(lintOptionsFromFlags([file], flags, env));
 
-    printNotices(result, env.io, true);
     await writeReport(result.output, flags.output, env.io);
     env.setExitCode(result.exitCode);
   } catch (error) {

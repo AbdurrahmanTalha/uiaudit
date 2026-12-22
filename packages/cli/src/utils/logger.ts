@@ -1,13 +1,16 @@
 import type { TLogger } from '@uiaudit/core';
 import { pino } from 'pino';
 import { prettyFactory } from 'pino-pretty';
-import type { ICliIo } from '../types/index';
+import type { ICliIo, ILoggerOptions } from '../types/index';
 
-export const createLogger = (io: ICliIo, quiet: boolean): TLogger => {
-  const prettify = prettyFactory({ colorize: io.color });
+export const createLogger = (io: ICliIo, { quiet, hideNotices }: ILoggerOptions): TLogger => {
+  const prettify = prettyFactory({ colorize: io.color, ignore: 'notice' });
 
-  return pino(
-    { base: null, timestamp: false, level: quiet ? 'silent' : 'info' },
-    { write: (line) => io.stderr(prettify(line)) },
-  );
+  const write = (line: string): void => {
+    if (!(hideNotices && JSON.parse(line).notice)) {
+      io.stderr(prettify(line));
+    }
+  };
+
+  return pino({ base: null, timestamp: false, level: quiet ? 'error' : 'info' }, { write });
 };

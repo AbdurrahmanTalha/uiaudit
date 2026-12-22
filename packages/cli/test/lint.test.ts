@@ -73,6 +73,16 @@ describe('uiaudit lint', () => {
     expect(quiet.err()).toBe('');
   });
 
+  it('reports a page that fails to load once, even with --quiet', async () => {
+    for (const flags of [[], ['--quiet']]) {
+      const memory = memoryIo(project.dir);
+
+      await runCli(['http://127.0.0.1:1/', '--format', 'github', ...flags], memory.io);
+      expect(memory.err().match(/ERR_/g)).toHaveLength(1);
+      expect(memory.err()).toContain('ERROR: ');
+    }
+  }, 30000);
+
   it('exits 2 on config errors', async () => {
     const missing = memoryIo(project.dir);
 

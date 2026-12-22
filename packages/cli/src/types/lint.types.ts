@@ -39,6 +39,11 @@ export interface ILintTargetsResult extends IEngineRun {
   runConfig: IRunConfig;
 }
 
+export interface ILoggerOptions {
+  quiet: boolean;
+  hideNotices: boolean;
+}
+
 export interface ILintFlags {
   rule?: string[];
   format?: string;
