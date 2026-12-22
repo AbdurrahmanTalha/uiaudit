@@ -1,4 +1,4 @@
-import { ACTION_VALUE_KEYWORD, ACTION_VERBS, VALUE_ACTION_VERBS } from '../constants/index';
+import { ACTION_VALUE_KEYWORD, ACTION_VERBS, HIDDEN_ACTION_VALUE, VALUE_ACTION_VERBS } from '../constants/index';
 import type { IParsedAction, TActionVerb } from '../types/index';
 import { unquote } from '../utils/index';
 
@@ -44,14 +44,30 @@ export const splitTargetAndValue = (rest: string): { target: string; value: stri
 
 const isVerb = (word: string): word is TActionVerb => ACTION_VERBS.includes(word);
 
+const splitVerb = (raw: string): { firstWord: string; verb: string; rest: string } => {
+  const [firstWord = '', ...restWords] = raw.trim().split(/\s+/);
+
+  return { firstWord, verb: firstWord.toLowerCase(), rest: restWords.join(' ') };
+};
+
+export const hideFillValue = (raw: string): string => {
+  const { firstWord, verb, rest } = splitVerb(raw);
+
+  if (isVerb(verb) && verb !== 'fill') {
+    return raw;
+  }
+
+  const target = splitTargetAndValue(rest)?.target ?? rest.split(ACTION_VALUE_KEYWORD)[0];
+
+  return target === rest ? raw : `${firstWord} ${target}${ACTION_VALUE_KEYWORD}${HIDDEN_ACTION_VALUE}`;
+};
+
 export const parseAction = (raw: string): IParsedAction => {
   const trimmed = raw.trim();
-  const [firstWord, ...restWords] = trimmed.split(/\s+/);
-  const verb = (firstWord ?? '').toLowerCase();
-  const rest = restWords.join(' ');
+  const { firstWord, verb, rest } = splitVerb(raw);
 
   if (!isVerb(verb)) {
-    throw new Error(`Unknown action '${firstWord}' in "${raw}"`);
+    throw new Error(`Unknown action '${firstWord}' in "${hideFillValue(raw)}"`);
   }
 
   if (!rest && verb !== 'wait') {
@@ -62,7 +78,7 @@ export const parseAction = (raw: string): IParsedAction => {
     const split = splitTargetAndValue(rest);
 
     if (!split) {
-      throw new Error(`Action "${raw}" needs a value, like "${verb} label=Email with you@example.com"`);
+      throw new Error(`Action "${hideFillValue(raw)}" needs a value, like "${verb} label=Email with you@example.com"`);
     }
 
     return { verb, raw: trimmed, target: split.target, value: split.value };

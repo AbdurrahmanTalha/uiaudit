@@ -69,4 +69,15 @@ describe('runAction', () => {
     expect(result.error).toContain('Action "click css=.missing" failed');
     expect(result.actionTaken).toBe("click role=button[name='Book an appointment']; click css=.missing");
   });
+
+  it.each(['fill label=Missing with hunter2', "fill label=Don't with hunter2", 'fil label=Password with hunter2'])(
+    'hides the typed value when "%s" fails',
+    async (action) => {
+      const page = await harness.open('flow.html');
+      const result = await runActions(page, [action], 500);
+
+      expect(result.error).toContain('with ***');
+      expect(result.error).not.toContain('hunter2');
+    },
+  );
 });
