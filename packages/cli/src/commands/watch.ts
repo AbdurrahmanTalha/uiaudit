@@ -4,7 +4,7 @@ import { addLintOptions, lintOptionsFromFlags } from '../program/lint-options';
 import { writeReport } from '../program/report-output';
 import { abortOnInterrupt, lintTargets, watchFile } from '../runtime/index';
 import type { ICommandEnv, ILintFlags } from '../types/index';
-import { describeError } from '../utils/index';
+import { describeError, logError } from '../utils/index';
 
 const lintOnce = async (file: string, flags: ILintFlags, env: ICommandEnv): Promise<void> => {
   try {
@@ -13,7 +13,7 @@ const lintOnce = async (file: string, flags: ILintFlags, env: ICommandEnv): Prom
     await writeReport(result.output, flags.output, env.io);
     env.setExitCode(result.exitCode);
   } catch (error) {
-    env.io.stderr(`${describeError(error)}\n`);
+    logError(env.io, describeError(error));
   }
 };
 

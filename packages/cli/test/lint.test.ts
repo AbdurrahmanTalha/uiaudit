@@ -87,7 +87,7 @@ describe('uiaudit lint', () => {
     const missing = memoryIo(project.dir);
 
     expect(await runCli(['page.html', '--config', 'nope.config.js'], missing.io)).toBe(2);
-    expect(missing.err()).toContain('Config file not found');
+    expect(missing.err()).toMatch(/^ERROR: Config file not found: /);
 
     const unknownRule = memoryIo(project.dir);
 

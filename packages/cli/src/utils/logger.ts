@@ -14,3 +14,6 @@ export const createLogger = (io: ICliIo, { quiet, hideNotices }: ILoggerOptions)
 
   return pino({ base: null, timestamp: false, level: quiet ? 'error' : 'info' }, { write });
 };
+
+export const logError = (io: ICliIo, message: string): void =>
+  createLogger(io, { quiet: false, hideNotices: false }).error(message);

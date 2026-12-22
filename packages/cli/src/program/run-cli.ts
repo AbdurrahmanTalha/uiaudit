@@ -2,7 +2,7 @@ import type { TExitCode } from '@uiaudit/core';
 import { CommanderError } from 'commander';
 import { EXIT_OK, EXIT_RUN_FAILURE } from '../constants/index';
 import type { ICliIo, ICommandEnv } from '../types/index';
-import { describeError, isKnownFailure, processIo } from '../utils/index';
+import { describeError, isKnownFailure, logError, processIo } from '../utils/index';
 import { createProgram } from './create-program';
 
 const exitCodeForCommanderError = (error: CommanderError): TExitCode =>
@@ -15,7 +15,7 @@ const reportFailure = (error: unknown, io: ICliIo): TExitCode => {
 
   const message = isKnownFailure(error) ? error.message : `uiaudit failed: ${describeError(error)}`;
 
-  io.stderr(`${message}\n`);
+  logError(io, message);
 
   return EXIT_RUN_FAILURE;
 };
