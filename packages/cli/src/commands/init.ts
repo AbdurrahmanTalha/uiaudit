@@ -27,6 +27,8 @@ export const registerInitCommand = (program: Command, env: ICommandEnv): void =>
         ...(flags.depth !== undefined ? { depth: flags.depth } : {}),
       });
 
-      env.io.stdout(`${describeOutcome(outcome, env.io.cwd).join('\n')}\n`);
+      for (const line of describeOutcome(outcome, env.io.cwd)) {
+        env.logger.info(line);
+      }
     });
 };

@@ -19,13 +19,13 @@ export const registerAuditCommand = (program: Command, env: ICommandEnv): void =
         ...(selectPages ? { selectPages } : {}),
       });
 
-      printZeroConfigNotice(result, env.io, Boolean(flags.quiet));
-      await writeReport(result.output, flags.output, env.io);
+      printZeroConfigNotice(result, env, Boolean(flags.quiet));
+      await writeReport(result.output, flags.output, env);
 
       const total = uniquePageCount(result.snapshots.map((snapshot) => snapshot.pageId));
       const summary = summarizeAudit(result.result, total, result.runConfig.config.maxWarnings);
 
-      env.io.stderr(renderAuditSummary(summary));
+      env.logger.info(renderAuditSummary(summary));
 
       if (result.exitCode !== EXIT_OK) {
         env.setExitCode(result.exitCode);

@@ -102,7 +102,7 @@ describe('uiaudit lint', () => {
       const code = await runCli(['page.html', '--format', 'json'], memory.io);
 
       expect([0, 1]).toContain(code);
-      expect(memory.err()).toContain('No config file found');
+      expect(memory.err()).toContain('INFO: No config file found');
       expect((JSON.parse(memory.out()) as ILintResult).pages.length).toBe(1);
     } finally {
       await bare.cleanup();

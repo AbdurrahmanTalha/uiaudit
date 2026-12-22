@@ -1,4 +1,4 @@
-import type { TExitCode } from '@uiaudit/core';
+import type { TExitCode, TLogger } from '@uiaudit/core';
 
 export interface ICliIo {
   cwd: string;
@@ -9,5 +9,6 @@ export interface ICliIo {
 
 export interface ICommandEnv {
   io: ICliIo;
+  logger: TLogger;
   setExitCode(code: TExitCode): void;
 }

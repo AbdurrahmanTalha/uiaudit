@@ -21,11 +21,13 @@ export const registerFixCommand = (program: Command, env: ICommandEnv): void => 
       const fixes = await applyHtmlFixes(result.result.issues, env.io.cwd, dryRun);
 
       if (fixes.length === 0) {
-        env.io.stdout('No html-fixable issues in local files.\n');
+        env.logger.info('No html-fixable issues in local files.');
       }
 
       for (const fix of fixes) {
-        env.io.stdout(`${describeFix(fix, env.io.cwd, dryRun).join('\n')}\n`);
+        for (const line of describeFix(fix, env.io.cwd, dryRun)) {
+          env.logger.info(line);
+        }
       }
     });
 };

@@ -27,16 +27,16 @@ const registerReview = (glossary: Command, env: ICommandEnv): void => {
     const path = await saveReview(env.io.cwd, clusters);
 
     if (clusters.length === 0) {
-      env.io.stdout('No naming variants found.\n');
+      env.logger.info('No naming variants found.');
 
       return;
     }
 
-    env.io.stdout(`${clusters.flatMap(clusterLines).join('\n')}\n\n`);
-    env.io.stdout(`${clusters.length} cluster(s) saved to ${relative(env.io.cwd, path)}.\n`);
+    env.io.stdout(`${clusters.flatMap(clusterLines).join('\n')}\n`);
+    env.logger.info(`${clusters.length} cluster(s) saved to ${relative(env.io.cwd, path)}.`);
 
-    env.io.stdout(
-      'Accept one with `uiaudit glossary accept <cluster>`, or `--distinct` if the names mean different things.\n',
+    env.logger.info(
+      'Accept one with `uiaudit glossary accept <cluster>`, or `--distinct` if the names mean different things.',
     );
   });
 };
@@ -67,10 +67,10 @@ const registerAccept = (glossary: Command, env: ICommandEnv): void => {
 
         const where = relative(env.io.cwd, outcome.contextPath);
 
-        env.io.stdout(
+        env.logger.info(
           outcome.mode === 'distinct'
-            ? `Saved ${outcome.cluster.variants.map((v) => `"${v}"`).join(', ')} as distinct in ${where}.\n`
-            : `Added "${outcome.cluster.canonical}" to the glossary in ${where}.\n`,
+            ? `Saved ${outcome.cluster.variants.map((v) => `"${v}"`).join(', ')} as distinct in ${where}.`
+            : `Added "${outcome.cluster.canonical}" to the glossary in ${where}.`,
         );
       },
     );

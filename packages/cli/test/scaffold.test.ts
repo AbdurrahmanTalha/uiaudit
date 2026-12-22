@@ -52,7 +52,7 @@ describe('uiaudit new', () => {
       "export * from './first';\nexport * from './second';\n",
     );
 
-    expect(again.out()).toContain('left unchanged');
+    expect(again.err()).toContain('left unchanged');
   });
 
   it('rejects bad rule ids and scopes', async () => {

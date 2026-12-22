@@ -19,7 +19,7 @@ describe('fix, baseline and audit', () => {
     const preview = memoryIo(project.dir);
 
     expect(await runCli(['fix', 'page.html', '--dry-run'], preview.io)).toBe(0);
-    expect(preview.out()).toContain('page.html: 1 fix would be applied');
+    expect(preview.err()).toContain('page.html: 1 fix would be applied');
     expect(await readFile(join(project.dir, 'page.html'), 'utf8')).not.toContain('alt=');
 
     const apply = memoryIo(project.dir);
@@ -32,7 +32,7 @@ describe('fix, baseline and audit', () => {
     const save = memoryIo(project.dir);
 
     expect(await runCli(['baseline', 'save', 'page.html'], save.io)).toBe(0);
-    expect(save.out()).toContain('Saved 3 issue fingerprint(s)');
+    expect(save.err()).toContain('Saved 3 issue fingerprint(s)');
     expect(existsSync(join(project.dir, '.uiaudit/baseline.json'))).toBe(true);
 
     const after = memoryIo(project.dir);

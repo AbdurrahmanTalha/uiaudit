@@ -48,7 +48,7 @@ const registerLogin = (auth: Command, env: ICommandEnv): void => {
         flags.timeout ? { timeoutMs: flags.timeout } : {},
       );
 
-      env.io.stdout(`Saved session for '${result.profile}' to ${relative(env.io.cwd, result.path)}\n`);
+      env.logger.info(`Saved session for '${result.profile}' to ${relative(env.io.cwd, result.path)}`);
     });
 };
 
@@ -60,9 +60,10 @@ const registerCheck = (auth: Command, env: ICommandEnv): void => {
       for (const name of profilesToCheck(config, profile)) {
         const check = await authCheck(name, config, env.io.cwd);
 
-        env.io.stdout(`${check.ok ? 'ok  ' : 'FAIL'} ${check.message}${check.ok ? expiryNote(check) : ''}\n`);
-
-        if (!check.ok) {
+        if (check.ok) {
+          env.logger.info(`${check.message}${expiryNote(check)}`);
+        } else {
+          env.logger.error(check.message);
           env.setExitCode(EXIT_LINT_FAILURE);
         }
       }
@@ -86,7 +87,7 @@ const registerLogout = (auth: Command, env: ICommandEnv): void => {
       const config = await loadAuthConfig(env, flags.config);
       const removed = await authLogout(profileArg(profile), config, env.io.cwd);
 
-      env.io.stdout(removed ? `Deleted the saved session for '${profile}'.\n` : `No saved session for '${profile}'.\n`);
+      env.logger.info(removed ? `Deleted the saved session for '${profile}'.` : `No saved session for '${profile}'.`);
     },
   );
 };

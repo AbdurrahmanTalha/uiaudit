@@ -7,14 +7,16 @@ import type { ICommandEnv, IScaffoldResult } from '../types/index';
 import { parseWith } from '../utils/index';
 import { ruleScopeSchema } from '../validators/index';
 
-const describeScaffold = (result: IScaffoldResult, cwd: string): string => {
+const logScaffold = (result: IScaffoldResult, { io, logger }: ICommandEnv): void => {
   const lines = [
-    ...result.written.map((path) => `created  ${relative(cwd, path)}`),
-    ...result.updated.map((path) => `updated  ${relative(cwd, path)}`),
-    ...result.skipped.map((path) => `exists   ${relative(cwd, path)} (left unchanged)`),
+    ...result.written.map((path) => `created  ${relative(io.cwd, path)}`),
+    ...result.updated.map((path) => `updated  ${relative(io.cwd, path)}`),
+    ...result.skipped.map((path) => `exists   ${relative(io.cwd, path)} (left unchanged)`),
   ];
 
-  return `${lines.join('\n')}\n`;
+  for (const line of lines) {
+    logger.info(line);
+  }
 };
 
 const registerNewPlugin = (parent: Command, env: ICommandEnv): void => {
@@ -25,7 +27,7 @@ const registerNewPlugin = (parent: Command, env: ICommandEnv): void => {
     .action(async (name: string, flags: { dir?: string }) => {
       const directory = resolve(env.io.cwd, flags.dir ?? pluginNames(name).packageName);
 
-      env.io.stdout(describeScaffold(await scaffoldPlugin(directory, name), env.io.cwd));
+      logScaffold(await scaffoldPlugin(directory, name), env);
     });
 };
 
@@ -39,8 +41,8 @@ const registerNewRule = (parent: Command, env: ICommandEnv): void => {
       const scope = parseWith(ruleScopeSchema, flags.scope, '--scope') as TRuleScope;
       const result = await scaffoldRule(resolve(env.io.cwd, flags.dir ?? '.'), id, scope);
 
-      env.io.stdout(describeScaffold(result, env.io.cwd));
-      env.io.stdout(`Add the rule to your plugin's \`rules\` array to enable it.\n`);
+      logScaffold(result, env);
+      env.logger.info("Add the rule to your plugin's `rules` array to enable it.");
     });
 };
 
