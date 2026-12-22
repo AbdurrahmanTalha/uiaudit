@@ -1,28 +1,27 @@
 import { resolve } from 'node:path';
-import pc from 'picocolors';
 import { ZERO_CONFIG_NOTICE } from '../constants/index';
-import type { ICliIo, ILintTargetsResult } from '../types/index';
+import type { ICommandEnv, ILintTargetsResult } from '../types/index';
 import { writeTextFile } from '../utils/index';
 
-export const printZeroConfigNotice = (result: ILintTargetsResult, io: ICliIo, quiet: boolean): void => {
+export const printZeroConfigNotice = (result: ILintTargetsResult, env: ICommandEnv, quiet: boolean): void => {
   if (quiet || !result.runConfig.zeroConfig) {
     return;
   }
 
-  io.stderr(`${pc.createColors(io.color).dim(`notice: ${ZERO_CONFIG_NOTICE}`)}\n`);
+  env.logger.info(ZERO_CONFIG_NOTICE);
 };
 
-export const writeReport = async (output: string | null, file: string | undefined, io: ICliIo): Promise<void> => {
+export const writeReport = async (output: string | null, file: string | undefined, env: ICommandEnv): Promise<void> => {
   if (output === null) {
     return;
   }
 
   if (file) {
-    await writeTextFile(resolve(io.cwd, file), output);
-    io.stderr(`Report written to ${file}\n`);
+    await writeTextFile(resolve(env.io.cwd, file), output);
+    env.logger.info(`Report written to ${file}`);
 
     return;
   }
 
-  io.stdout(output.endsWith('\n') ? output : `${output}\n`);
+  env.io.stdout(output.endsWith('\n') ? output : `${output}\n`);
 };

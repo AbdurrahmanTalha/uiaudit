@@ -1,0 +1,13 @@
+engine biome(1.0)
+language js(typescript)
+
+or {
+  `process.stderr.write($...)`,
+  `process.stdout.write($...)`,
+  `$io.stderr($...)`
+} as $call where {
+  not $filename <: r".*/cli/src/utils/logger\.ts$",
+  not $filename <: r".*/cli/src/utils/io\.ts$",
+  not $filename <: r".*/action/src/main\.ts$",
+  register_diagnostic(span=$call, message="Log through the pino logger (env.logger or options.logger) instead of writing output directly. Use env.io.stdout only for the data a command was asked to print.", severity="error")
+}

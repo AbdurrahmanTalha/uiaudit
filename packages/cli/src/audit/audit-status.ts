@@ -23,4 +23,4 @@ export const summarizeAudit = (result: ILintResult, totalPages: number, maxWarni
 });
 
 export const renderAuditSummary = (summary: IAuditSummary): string =>
-  `audit: ${AUDIT_STATUS_LABELS[summary.status]} · ${summary.changedPages.length} changed of ${summary.totalPages} page(s) · ${summary.errors} error(s), ${summary.warnings} warning(s)\n`;
+  `audit: ${AUDIT_STATUS_LABELS[summary.status]} · ${summary.changedPages.length} changed of ${summary.totalPages} page(s) · ${summary.errors} error(s), ${summary.warnings} warning(s)`;

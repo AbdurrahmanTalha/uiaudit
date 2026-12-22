@@ -10,10 +10,10 @@ const lintOnce = async (file: string, flags: ILintFlags, env: ICommandEnv): Prom
   try {
     const result = await lintTargets(lintOptionsFromFlags([file], flags, env));
 
-    await writeReport(result.output, flags.output, env.io);
+    await writeReport(result.output, flags.output, env);
     env.setExitCode(result.exitCode);
   } catch (error) {
-    env.io.stderr(`${describeError(error)}\n`);
+    env.logger.error(describeError(error));
   }
 };
 
@@ -21,7 +21,7 @@ export const registerWatchCommand = (program: Command, env: ICommandEnv): void =
   addLintOptions(program.command('watch <file>').description('re-lint a file on every save')).action(
     async (file: string, flags: ILintFlags) => {
       await lintOnce(file, flags, env);
-      env.io.stderr(`Watching ${file} (Ctrl+C to stop)\n`);
+      env.logger.info(`Watching ${file} (Ctrl+C to stop)`);
       await watchFile(resolve(env.io.cwd, file), () => lintOnce(file, flags, env), abortOnInterrupt());
     },
   );

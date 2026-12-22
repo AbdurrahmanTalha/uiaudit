@@ -40,8 +40,8 @@ export interface ILintTargetsResult extends IEngineRun {
 }
 
 export interface ILoggerOptions {
-  quiet: boolean;
-  hideNotices: boolean;
+  quiet?: boolean;
+  hideNotices?: boolean;
 }
 
 export interface ILintFlags {

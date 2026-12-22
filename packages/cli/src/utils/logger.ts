@@ -3,7 +3,7 @@ import { pino } from 'pino';
 import { prettyFactory } from 'pino-pretty';
 import type { ICliIo, ILoggerOptions } from '../types/index';
 
-export const createLogger = (io: ICliIo, { quiet, hideNotices }: ILoggerOptions): TLogger => {
+export const createLogger = (io: ICliIo, { quiet, hideNotices }: ILoggerOptions = {}): TLogger => {
   const prettify = prettyFactory({ colorize: io.color, ignore: 'notice' });
 
   const write = (line: string): void => {

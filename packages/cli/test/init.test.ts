@@ -40,6 +40,6 @@ describe('uiaudit init', () => {
     const again = memoryIo(project.dir);
 
     await runCli(['init', 'page.html'], again.io);
-    expect(again.out()).toContain('Kept existing uiaudit.config.ts');
+    expect(again.err()).toContain('Kept existing uiaudit.config.ts');
   });
 });

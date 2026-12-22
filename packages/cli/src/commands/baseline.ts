@@ -20,8 +20,8 @@ const registerSave = (baseline: Command, env: ICommandEnv): void => {
     const hashesPath = await savePageHashes(env.io.cwd, result.snapshots);
     const count = baselineFileFrom(result.result.issues).fingerprints.length;
 
-    env.io.stdout(
-      `Saved ${count} issue fingerprint(s) to ${relative(env.io.cwd, path)} and page hashes to ${relative(env.io.cwd, hashesPath)}.\n`,
+    env.logger.info(
+      `Saved ${count} issue fingerprint(s) to ${relative(env.io.cwd, path)} and page hashes to ${relative(env.io.cwd, hashesPath)}.`,
     );
   });
 };

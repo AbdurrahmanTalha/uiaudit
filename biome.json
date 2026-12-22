@@ -23,7 +23,8 @@
     "./biome-plugins/no-enum-outside-enums-file.grit",
     "./biome-plugins/no-constant-outside-constants-file.grit",
     "./biome-plugins/no-helper-in-declaration-files.grit",
-    "./biome-plugins/no-inline-object-type-assertion.grit"
+    "./biome-plugins/no-inline-object-type-assertion.grit",
+    "./biome-plugins/no-direct-log-output.grit"
   ],
   "formatter": {
     "enabled": true,
@@ -95,6 +96,7 @@
         "useThrowOnlyError": "error"
       },
       "suspicious": {
+        "noConsole": "error",
         "noDeprecatedImports": "error",
         "noEmptyBlockStatements": "error",
         "noExplicitAny": "error",
@@ -115,6 +117,16 @@
     }
   },
   "overrides": [
+    {
+      "includes": ["tools/bench/src/main.ts", "docs/generate.ts"],
+      "linter": {
+        "rules": {
+          "suspicious": {
+            "noConsole": "off"
+          }
+        }
+      }
+    },
     {
       "includes": ["**/test/fixtures/**/*.html", "examples/**/*.html"],
       "linter": {
