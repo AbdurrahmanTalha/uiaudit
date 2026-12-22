@@ -1,6 +1,6 @@
 import type { Page } from 'playwright';
 import type { ICaptureRun, ICaptureTask, ISnapshotPageOptions } from '../types/index';
-import { errorMessage } from '../utils/index';
+import { errorMessage, recordFailure } from '../utils/index';
 import { openTaskPage } from './task-context';
 
 export const snapshotOptionsFor = (run: ICaptureRun, task: ICaptureTask, pageId: string): ISnapshotPageOptions => ({
@@ -27,7 +27,7 @@ export const runInTaskPage = async (
   try {
     await work(page);
   } catch (error) {
-    run.errors.push({ code: 'capture-failed', message: errorMessage(error), target: task.resolved.target.id });
+    recordFailure(run, { code: 'capture-failed', message: errorMessage(error), target: task.resolved.target.id });
   } finally {
     await context.close().catch(() => undefined);
   }

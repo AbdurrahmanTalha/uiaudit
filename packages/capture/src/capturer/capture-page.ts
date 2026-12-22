@@ -5,7 +5,7 @@ import { gotoAndSettle, waitForSelectorIfAny } from '../browser/index';
 import { snapshotPage } from '../snapshot/index';
 import { landedOnLoginPage, reportLoginRedirect, runInTaskPage, snapshotOptionsFor, timeoutOf } from '../tasks/index';
 import type { ICaptureRun, ICaptureTask } from '../types/index';
-import { errorMessage } from '../utils/index';
+import { errorMessage, recordFailure } from '../utils/index';
 
 const freshSnapshot = async (run: ICaptureRun, task: ICaptureTask, page: Page): Promise<IPageSnapshot | null> => {
   const { target } = task.resolved;
@@ -15,7 +15,7 @@ const freshSnapshot = async (run: ICaptureRun, task: ICaptureTask, page: Page): 
   const actions = await runActions(page, target.do ?? []);
 
   if (actions.error) {
-    run.errors.push({ code: 'capture-failed', message: actions.error, target: target.id });
+    recordFailure(run, { code: 'capture-failed', message: actions.error, target: target.id });
 
     return null;
   }
@@ -29,7 +29,7 @@ const navigate = async (run: ICaptureRun, task: ICaptureTask, page: Page): Promi
 
     return true;
   } catch (error) {
-    run.errors.push({ code: 'navigation-failed', message: errorMessage(error), target: task.resolved.target.id });
+    recordFailure(run, { code: 'navigation-failed', message: errorMessage(error), target: task.resolved.target.id });
 
     return false;
   }

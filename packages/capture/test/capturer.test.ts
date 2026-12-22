@@ -120,6 +120,30 @@ describe('createCapturer', () => {
     expect(run.steps[0].error).toContain('Action "click text=Does not exist" failed');
   }, 30000);
 
+  it('logs pages, flows and logins as they fail', async () => {
+    const logs: string[] = [];
+    const flow = bookingFlow([{ page: 'home', do: ['click text=Nope'] }]);
+
+    await capturer.capture(
+      [
+        { id: 'nowhere', url: '/relative' },
+        { id: 'offline', url: 'http://127.0.0.1:1/' },
+        { id: 'flow:broken', url: 'flow.html', flow },
+        { id: 'private', url: 'basic.html', profile: 'ghost' },
+      ],
+      optionsFor(cwd, { auth: { profiles: {} }, log: (message) => logs.push(message) }),
+    );
+
+    const failures = logs.filter((message) => message.startsWith('Failed '));
+
+    expect(failures).toHaveLength(4);
+    expect(failures).toContainEqual(expect.stringContaining("Failed nowhere: Cannot resolve '/relative'"));
+    expect(failures).toContainEqual(expect.stringContaining('Failed offline: '));
+    expect(failures).toContainEqual(expect.stringContaining('Failed flow:broken at home: Action "click text=Nope"'));
+    expect(failures).toContain("Failed login 'ghost': Unknown auth profile 'ghost'.");
+    expect(failures.every((message) => !message.includes('\n'))).toBe(true);
+  }, 30000);
+
   it('reports unresolvable targets', async () => {
     const result = await capturer.capture([{ id: 'nowhere', url: '/relative' }], optionsFor(cwd));
 

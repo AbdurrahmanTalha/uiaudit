@@ -5,7 +5,7 @@ import { DEFAULT_CONCURRENCY } from '../constants/index';
 import { runFlowTask } from '../flows/index';
 import { StaticServerRegistry } from '../server/index';
 import type { ICaptureRun, ICaptureTask, IResolvedTarget } from '../types/index';
-import { errorMessage, runPool } from '../utils/index';
+import { errorMessage, recordFailure, runPool } from '../utils/index';
 import { capturePageTask } from './capture-page';
 import { resolveProfiles } from './resolve-profiles';
 import { resolveTarget } from './resolve-targets';
@@ -14,7 +14,7 @@ const resolveAllTargets = async (
   targets: ITarget[],
   options: ICaptureOptions,
   servers: StaticServerRegistry,
-  run: Pick<ICaptureRun, 'errors'>,
+  run: Pick<ICaptureRun, 'errors' | 'options'>,
 ): Promise<IResolvedTarget[]> => {
   const resolved: IResolvedTarget[] = [];
 
@@ -22,7 +22,7 @@ const resolveAllTargets = async (
     try {
       resolved.push(await resolveTarget(target, options, servers));
     } catch (error) {
-      run.errors.push({ code: 'navigation-failed', message: errorMessage(error), target: target.id });
+      recordFailure(run, { code: 'navigation-failed', message: errorMessage(error), target: target.id });
     }
   }
 
@@ -52,7 +52,7 @@ export const createCapturer = (): ICapturer => {
 
     const activeBrowser = await browser;
     const errors: ICaptureResult['errors'] = [];
-    const resolved = await resolveAllTargets(targets, options, servers, { errors });
+    const resolved = await resolveAllTargets(targets, options, servers, { errors, options });
     const { sessions, failures } = await resolveProfiles(activeBrowser, resolved, options);
 
     const runnable = resolved.filter((target) => {
