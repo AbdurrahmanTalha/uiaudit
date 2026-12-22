@@ -156,6 +156,8 @@ export const lint = async (options: ILintOptions): Promise<IEngineRun> => {
     return buildAuthExpiredRun(prepared, authErrors);
   }
 
+  options.log?.('Running rules');
+
   const execution = await runRulesOnCapture(prepared, capture, options);
 
   const suppression = applySuppressions({
@@ -173,10 +175,6 @@ export const lint = async (options: ILintOptions): Promise<IEngineRun> => {
   const baseline = applyBaseline([...suppression.kept, ...suppression.unused], await loadBaselineFingerprints(options));
   const issues = sortIssues(baseline.kept, execution.session.pageIds());
   const notices = [...prepared.notices, ...execution.notices, ...captureErrorNotices(capture.errors)];
-
-  for (const notice of notices) {
-    options.log?.(notice);
-  }
 
   const result = buildLintResult({
     issues,

@@ -60,6 +60,19 @@ describe('uiaudit lint', () => {
     expect(memory.out()).toContain('Button has no text');
   });
 
+  it('logs progress to stderr unless --quiet is set', async () => {
+    const memory = memoryIo(project.dir);
+
+    await runCli(['page.html', '--format', 'json'], memory.io);
+    expect(memory.err()).toBe('Starting browser\n[1/1] Capturing page (desktop)\nRunning rules\n');
+    expect(() => JSON.parse(memory.out())).not.toThrow();
+
+    const quiet = memoryIo(project.dir);
+
+    await runCli(['page.html', '--quiet'], quiet.io);
+    expect(quiet.err()).toBe('');
+  });
+
   it('exits 2 on config errors', async () => {
     const missing = memoryIo(project.dir);
 

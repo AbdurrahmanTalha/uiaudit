@@ -38,6 +38,6 @@ export const lintOptionsFromFlags = (targets: string[], flags: ILintFlags, env: 
   ...(flags.context ? { contextPath: flags.context } : {}),
   ...(flags.profile ? { profile: flags.profile } : {}),
   ...(flags.maxWarnings !== undefined ? { maxWarnings: flags.maxWarnings } : {}),
-  ...(flags.quiet ? { quiet: true } : {}),
+  ...(flags.quiet ? { quiet: true } : { log: (message: string) => env.io.stderr(`${message}\n`) }),
   ...(flags.cache === false ? { noCache: true } : {}),
 });
