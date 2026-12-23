@@ -126,7 +126,7 @@
   },
   "overrides": [
     {
-      "includes": ["tools/bench/src/main.ts", "docs/generate.ts"],
+      "includes": ["tools/bench/src/main.ts", "docs/src/generator/generate.ts"],
       "linter": {
         "rules": {
           "suspicious": {

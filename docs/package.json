@@ -7,7 +7,7 @@
   "scripts": {
     "dev": "next dev",
     "build": "next build",
-    "generate": "tsx --tsconfig ../tsconfig.json generate.ts",
+    "generate": "tsx --tsconfig ../tsconfig.json src/generator/generate.ts",
     "typecheck": "next typegen && tsc --noEmit"
   },
   "dependencies": {

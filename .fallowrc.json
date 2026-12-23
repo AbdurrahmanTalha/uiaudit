@@ -1,10 +1,10 @@
 {
   "$schema": "./node_modules/fallow/schema.json",
-  "entry": ["src/index.ts", "src/bin.ts", "docs/generate.ts"],
+  "entry": ["src/index.ts", "src/bin.ts", "docs/src/generator/generate.ts"],
   "workspaces": {
     "patterns": ["packages/*", "plugins/*", "tools/*", "docs"]
   },
-  "ignorePatterns": ["examples/**", "docs/content/**", "**/test/**", "**/__mocks__/**", "**/*.test.*"],
+  "ignorePatterns": ["examples/**", "docs/src/content/**", "**/test/**", "**/__mocks__/**", "**/*.test.*"],
   "usedClassMembers": [{ "implements": "IRuleTester", "members": ["run"] }],
   "duplicates": {
     "mode": "mild",

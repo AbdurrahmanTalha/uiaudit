@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { documentedPlugins, generateRuleDocs } from '../generator/index';
+import { documentedPlugins, generateRuleDocs } from '../src/generator/index';
 
 describe('rule docs generator', () => {
   const docs = generateRuleDocs(documentedPlugins());
