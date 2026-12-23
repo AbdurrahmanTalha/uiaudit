@@ -1,7 +1,7 @@
 import { fileURLToPath } from 'node:url';
 import { documentedPlugins, generateRuleDocs, writeRuleDocs } from './generator/index';
 
-const docsDirectory = fileURLToPath(new URL('.', import.meta.url));
+const docsDirectory = fileURLToPath(new URL('../apps/docs/content/docs', import.meta.url));
 
 const main = async (): Promise<void> => {
   const docs = generateRuleDocs(documentedPlugins());

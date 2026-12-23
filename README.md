@@ -50,7 +50,7 @@ If the install didn't download Chromium, run `npx playwright install chromium`.
 | Accessibility | The axe-core checks (contrast, accessible names, alt text, labels), plus a 24px minimum target size  |
 | Content       | One concept with several names, undefined abbreviations, vague link text, mixed date formats         |
 
-See [all 36 rules](apps/docs/content/docs/rules.mdx).
+See [all 36 rules](apps/docs/content/docs/rules/index.md).
 
 ## Limitations
 

@@ -22,7 +22,7 @@ describe('rule docs generator', () => {
 
   it('links every rule from the index', () => {
     for (const page of docs.pages) {
-      expect(docs.index).toContain(`](${page.relativePath})`);
+      expect(docs.index).toContain(`](./${page.relativePath})`);
     }
   });
 });

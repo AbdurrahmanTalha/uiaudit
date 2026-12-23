@@ -1,5 +1,6 @@
 import type { IRuleDescription, IRuleOptionInfo } from '@uiaudit/cli';
-import { GENERATED_NOTICE, NOTHING_EXTRA } from './constants/index';
+import { NOTHING_EXTRA } from './constants/index';
+import { renderFrontmatter } from './render-frontmatter';
 
 const exampleLanguage = (code: string): string => (code.trimStart().startsWith('<') ? 'html' : 'css');
 
@@ -60,12 +61,7 @@ const configExample = (rule: IRuleDescription): string =>
 
 export const renderRuleMarkdown = (rule: IRuleDescription): string =>
   [
-    `# ${rule.id}`,
-    '',
-    `> ${GENERATED_NOTICE}`,
-    '',
-    rule.description,
-    '',
+    ...renderFrontmatter(rule.id, rule.description),
     '| plugin | category | scope | default | fixable |',
     '| --- | --- | --- | --- | --- |',
     `| ${rule.plugin} | ${rule.category} | ${rule.scope} | ${rule.defaultSeverity} | ${rule.fixable ?? 'no'} |`,
