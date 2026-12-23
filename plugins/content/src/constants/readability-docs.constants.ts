@@ -1,5 +1,5 @@
 export const READABILITY_DOCS_URL =
-  'https://github.com/AbdurrahmanTalha/uiaudit/blob/development/apps/docs/content/docs/rules/content/readability.md';
+  'https://github.com/AbdurrahmanTalha/uiaudit/blob/development/docs/content/rules/content/readability.md';
 
 export const READABILITY_DETAILS = `The reading grade is the Flesch-Kincaid grade level. It estimates the US school grade needed to read a text, so grade 8 suits readers aged about 13 to 14.
 

@@ -9,7 +9,7 @@
     "typecheck": "tsc -b tsconfig.json && pnpm --filter @uiaudit/docs typecheck",
     "test": "vitest run",
     "uiaudit": "tsx packages/cli/src/bin.ts",
-    "docs": "tsx docs/generate.ts",
+    "docs": "pnpm --filter @uiaudit/docs generate",
     "docs:dev": "pnpm --filter @uiaudit/docs dev",
     "docs:build": "pnpm --filter @uiaudit/docs build",
     "bench": "pnpm --filter @uiaudit/bench start",

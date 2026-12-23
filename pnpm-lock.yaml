@@ -39,7 +39,7 @@ importers:
         specifier: ^2.1.8
         version: 2.1.9(@types/node@22.20.7)(lightningcss@1.33.0)
 
-  apps/docs:
+  docs:
     dependencies:
       fumadocs-core:
         specifier: ^17.0.4
@@ -75,6 +75,12 @@ importers:
       '@types/react-dom':
         specifier: ^19.2.0
         version: 19.3.0(@types/react@19.3.4)
+      '@uiaudit/cli':
+        specifier: workspace:*
+        version: link:../packages/cli
+      '@uiaudit/core':
+        specifier: workspace:*
+        version: link:../packages/core
       tailwindcss:
         specifier: ^4.3.5
         version: 4.3.5

@@ -48,7 +48,7 @@ const exampleSections = (rule: IRuleDescription): string[] => [
 const detailsSection = (details: string | undefined): string[] => (details ? ['## How it works', '', details, ''] : []);
 
 const linksToOwnPage = (rule: IRuleDescription): boolean =>
-  rule.docs.url?.endsWith(`/docs/rules/${rule.id}.md`) ?? false;
+  rule.docs.url?.endsWith(`/docs/content/rules/${rule.id}.md`) ?? false;
 
 const configExample = (rule: IRuleDescription): string =>
   [

@@ -24,7 +24,7 @@ pnpm uiaudit examples/booking/*.html
 | `pnpm bench` | Run the seeded-defect benchmark |
 | `pnpm run docs` | Regenerate the rule pages from rule metadata |
 | `pnpm docs:dev` | Start the docs site locally |
-| `pnpm docs:build` | Build the docs site into `apps/docs/out` |
+| `pnpm docs:build` | Build the docs site into `docs/out` |
 
 `pnpm run docs` needs the `run`, because `pnpm docs` is a pnpm command of its own.
 
@@ -39,14 +39,13 @@ pnpm uiaudit examples/booking/*.html
 | `packages/formatters` | Output formats |
 | `packages/mcp`, `packages/playwright`, `packages/action` | Integrations |
 | `plugins/*` | The visual, interaction, a11y and content plugins |
-| `apps/docs` | This site |
-| `docs` | The generator for the rule pages |
+| `docs` | This site, and the generator for its rule pages |
 | `tools/bench` | The benchmark |
 | `examples/booking` | A three-page site with planted defects |
 
 ## Editing the docs
 
-Pages live in `apps/docs/content/docs`. The ones in `rules/` are generated: edit the rule's `meta` in its plugin, then run `pnpm run docs`.
+Pages live in `docs/content`. The ones in `rules/` are generated: edit the rule's `meta` in its plugin, then run `pnpm run docs`.
 
 ## Commits
 

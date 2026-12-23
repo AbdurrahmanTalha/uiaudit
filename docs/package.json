@@ -7,6 +7,7 @@
   "scripts": {
     "dev": "next dev",
     "build": "next build",
+    "generate": "tsx --tsconfig ../tsconfig.json generate.ts",
     "typecheck": "next typegen && tsc --noEmit"
   },
   "dependencies": {
@@ -23,6 +24,8 @@
     "@types/node": "^22.10.0",
     "@types/react": "^19.3.4",
     "@types/react-dom": "^19.2.0",
+    "@uiaudit/cli": "workspace:*",
+    "@uiaudit/core": "workspace:*",
     "tailwindcss": "^4.3.5",
     "typescript": "^5.7.2"
   }
