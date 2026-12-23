@@ -1,0 +1,32 @@
+{
+  "name": "@uiaudit/docs",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "license": "MIT",
+  "scripts": {
+    "dev": "next dev",
+    "build": "next build",
+    "generate": "tsx --tsconfig ../tsconfig.json src/generator/generate.ts",
+    "typecheck": "next typegen && tsc --noEmit"
+  },
+  "dependencies": {
+    "fumadocs-core": "^17.0.4",
+    "fumadocs-mdx": "^16.1.6",
+    "fumadocs-ui": "^17.0.4",
+    "next": "^16.5.3",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1"
+  },
+  "devDependencies": {
+    "@tailwindcss/postcss": "^4.3.5",
+    "@types/mdx": "^2.0.14",
+    "@types/node": "^22.10.0",
+    "@types/react": "^19.3.4",
+    "@types/react-dom": "^19.2.0",
+    "@uiaudit/cli": "workspace:*",
+    "@uiaudit/core": "workspace:*",
+    "tailwindcss": "^4.3.5",
+    "typescript": "^5.7.2"
+  }
+}

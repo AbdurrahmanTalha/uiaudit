@@ -1,0 +1,164 @@
+---
+title: Configuration
+description: Choose pages, viewports and rules, and describe your product in a context file.
+---
+
+uiaudit runs without any configuration. Add a config file when you want to choose pages, change rules or turn on the checks that need product knowledge.
+
+The config imports the plugins it uses, so install them first. Then generate a starting point from your site:
+
+```bash
+npm install --save-dev @uiaudit/core @uiaudit/plugin-visual @uiaudit/plugin-interaction @uiaudit/plugin-a11y @uiaudit/plugin-content
+npx uiaudit init https://example.com
+```
+
+This writes `uiaudit.config.ts` and `uiaudit.context.yaml`.
+
+## Config file
+
+uiaudit looks for `uiaudit.config.ts`, `.mts`, `.js` or `.json` in the current folder, then in each parent folder.
+
+```ts title="uiaudit.config.ts"
+import { defineConfig } from '@uiaudit/core';
+import a11y from '@uiaudit/plugin-a11y';
+import content from '@uiaudit/plugin-content';
+import interaction from '@uiaudit/plugin-interaction';
+import visual from '@uiaudit/plugin-visual';
+
+export default defineConfig({
+  context: './uiaudit.context.yaml',
+  sources: [{ use: 'files', include: ['*.html'] }, { use: 'flows' }],
+  viewports: ['desktop'],
+  plugins: [visual, interaction, a11y, content],
+  extends: [
+    'visual/recommended',
+    'interaction/recommended',
+    'a11y/recommended',
+    'content/recommended',
+  ],
+  rules: {
+    'spacing/off-scale': ['warn', { base: 8 }],
+    'content/length': ['warn', { button: 3, heading: 8 }],
+  },
+});
+```
+
+| Option | What it sets |
+| --- | --- |
+| `context` | Path to the context file |
+| `baseUrl` | Address that relative page URLs resolve against |
+| `sources` | Which pages to lint when you give no targets |
+| `viewports` | `mobile` (390×844), `tablet` (820×1180), `desktop` (1440×900), or `{ name, width, height }` |
+| `plugins` | Rule plugins to load |
+| `extends` | Presets to start from |
+| `rules` | Severity and options for each rule |
+| `overrides` | Different rules for some pages |
+| `ignore` | Issues to leave out |
+| `auth` | Logins for signed-in pages. See [Signed-in pages](./existing-sites.mdx#signed-in-pages) |
+| `baseline` | Path to the baseline file |
+| `maxWarnings` | Fail when there are more warnings than this |
+| `cacheDir` | Folder to cache analysis results in |
+| `capture` | `concurrency`, `timeoutMs`, `screenshots` and `states` |
+
+## Rules
+
+Set a rule to `off`, `info`, `warn` or `error`. To pass options, use an array:
+
+```ts
+rules: {
+  'type/scale-sprawl': 'off',
+  'spacing/off-scale': ['error', { base: 8 }],
+}
+```
+
+Each [rule page](./rules/index.md) lists its options. To change rules for some pages only, use `overrides`. Patterns match the page ID or the URL path:
+
+```ts
+overrides: [{ pages: ['blog/**'], rules: { 'content/length': 'off' } }],
+```
+
+## Sources
+
+Sources decide which pages to lint when you run `uiaudit` without targets.
+
+| Source | Options |
+| --- | --- |
+| `files` | `include` and `exclude` globs |
+| `urls` | `urls`, a list of addresses. `fromContext: true` adds the pages in the context file |
+| `crawl` | `start`, `limit` (default 50) and `depth` (default 3) |
+| `sitemap` | `url` and `limit` (default 50) |
+| `flows` | `only`, a list of flow names. By default it runs every flow in the context file |
+
+```ts
+baseUrl: 'https://example.com',
+sources: [{ use: 'sitemap', url: '/sitemap.xml', limit: 100 }],
+```
+
+With no `sources`, uiaudit uses the pages and flows in your context file.
+
+## Context file
+
+`uiaudit.context.yaml` holds what uiaudit can't work out from your pages. If the file is in the current folder, uiaudit uses it even without a config.
+
+```yaml title="uiaudit.context.yaml"
+audience:
+  who: Adult patients, many 60+
+  readingLevel: 7
+  locale: en-GB
+
+voice:
+  tone: calm, plain, reassuring
+  rules:
+    - Sentence case for buttons and headings
+
+glossary:
+  - term: Appointment
+    avoid: [Slot, Session]
+  - term: Operation bulletin
+    short: Bulletin
+    abbreviation: OB
+    abbreviationPolicy: define-first
+
+distinct:
+  - [Bulletin, Safety bulletin]
+
+pages:
+  - id: home
+    url: home.html
+    primaryAction: Book an appointment
+  - id: pick-time
+    url: pick-time.html
+  - id: confirm
+    url: confirm.html
+    mustShow: [date, time, clinic address, price]
+
+flows:
+  - name: Book an appointment
+    steps:
+      - page: home
+        do: ["click text=Book an appointment"]
+      - page: pick-time
+        do: ["click text=10:00", "click text=Continue"]
+      - page: confirm
+```
+
+- `glossary` lists preferred terms and the names to avoid. `abbreviationPolicy` is `never`, `define-first` or `allowed`.
+- `distinct` lists names that look alike but mean different things.
+- `voice.rules` is read for casing: sentence case, title case or upper case, for buttons, headings or both.
+- `mustShow` lists what a page has to show.
+
+The [booking example](https://github.com/AbdurrahmanTalha/uiaudit/blob/development/examples/booking/uiaudit.context.yaml) has a complete file.
+
+### Actions
+
+Page and flow `do` lists accept these actions:
+
+| Action | Example |
+| --- | --- |
+| `click`, `hover`, `check`, `uncheck`, `waitfor` | `click text=Continue` |
+| `fill`, `select` | `fill label=Email with you@example.com` |
+| `press` | `press Enter` |
+| `goto` | `goto /account` |
+| `wait` | `wait 500` |
+
+Targets are Playwright selectors, or `label=`, `placeholder=`, `testid=`, `alt=` and `title=`.

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { documentedPlugins, generateRuleDocs } from '../generator/index';
+import { documentedPlugins, generateRuleDocs } from '../src/generator/index';
 
 describe('rule docs generator', () => {
   const docs = generateRuleDocs(documentedPlugins());
@@ -22,7 +22,7 @@ describe('rule docs generator', () => {
 
   it('links every rule from the index', () => {
     for (const page of docs.pages) {
-      expect(docs.index).toContain(`](${page.relativePath})`);
+      expect(docs.index).toContain(`](./${page.relativePath})`);
     }
   });
 });

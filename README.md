@@ -50,7 +50,7 @@ If the install didn't download Chromium, run `npx playwright install chromium`.
 | Accessibility | The axe-core checks (contrast, accessible names, alt text, labels), plus a 24px minimum target size  |
 | Content       | One concept with several names, undefined abbreviations, vague link text, mixed date formats         |
 
-See [all 36 rules](apps/docs/content/docs/rules.mdx).
+See [all 36 rules](docs/src/content/rules/index.md).
 
 ## Limitations
 
@@ -94,16 +94,16 @@ export default defineConfig({
 });
 ```
 
-`init` also writes `uiaudit.context.yaml`, which holds your glossary, voice and tone rules, and user flows. See the [configuration guide](apps/docs/content/docs/configuration.mdx).
+`init` also writes `uiaudit.context.yaml`, which holds your glossary, voice and tone rules, and user flows. See the [configuration guide](docs/src/content/configuration.mdx).
 
 ## Documentation
 
-- [Getting started](apps/docs/content/docs/index.mdx)
-- [All commands](apps/docs/content/docs/commands.mdx)
-- [Adding it to an existing site](apps/docs/content/docs/existing-sites.mdx)
-- [Running in CI](apps/docs/content/docs/ci.mdx)
-- [Writing your own rules](apps/docs/content/docs/writing-rules.mdx)
-- [Contributing](apps/docs/content/docs/contributing.mdx)
+- [Getting started](docs/src/content/index.mdx)
+- [All commands](docs/src/content/commands.mdx)
+- [Adding it to an existing site](docs/src/content/existing-sites.mdx)
+- [Running in CI](docs/src/content/ci.mdx)
+- [Writing your own rules](docs/src/content/writing-rules.mdx)
+- [Contributing](docs/src/content/contributing.mdx)
 
 ## License
 

@@ -1,0 +1,52 @@
+---
+title: Contributing
+description: Run uiaudit from source and find your way around the repo.
+---
+
+uiaudit is a pnpm monorepo. The docs site needs Node 22.15 or later, so use that for development.
+
+```bash
+git clone https://github.com/AbdurrahmanTalha/uiaudit.git
+cd uiaudit
+pnpm install
+pnpm exec playwright install chromium
+pnpm build
+pnpm uiaudit examples/booking/*.html
+```
+
+## Scripts
+
+| Script | What it does |
+| --- | --- |
+| `pnpm check` | Type check, Biome and Fallow. Run it before you open a pull request |
+| `pnpm test` | Vitest, with real Chromium |
+| `pnpm build` | Build every package and the docs site |
+| `pnpm bench` | Run the seeded-defect benchmark |
+| `pnpm run docs` | Regenerate the rule pages from rule metadata |
+| `pnpm docs:dev` | Start the docs site locally |
+| `pnpm docs:build` | Build the docs site into `docs/out` |
+
+`pnpm run docs` needs the `run`, because `pnpm docs` is a pnpm command of its own.
+
+## Layout
+
+| Path | Contents |
+| --- | --- |
+| `packages/core` | Engine, config, suppressions, baselines, fixes and public types |
+| `packages/capture` | Playwright capture, static server, crawling, sitemaps and auth |
+| `packages/cli` | The `uiaudit` command |
+| `packages/testing` | `RuleTester` |
+| `packages/formatters` | Output formats |
+| `packages/mcp`, `packages/playwright`, `packages/action` | Integrations |
+| `plugins/*` | The visual, interaction, a11y and content plugins |
+| `docs` | This site, and the generator for its rule pages |
+| `tools/bench` | The benchmark |
+| `examples/booking` | A three-page site with planted defects |
+
+## Editing the docs
+
+Pages live in `docs/src/content`. The ones in `rules/` are generated: edit the rule's `meta` in its plugin, then run `pnpm run docs`.
+
+## Commits
+
+Commits follow [Conventional Commits](https://www.conventionalcommits.org) with a scope, such as `fix(cli): ...`. The allowed scopes are in `commitlint.config.js`.
