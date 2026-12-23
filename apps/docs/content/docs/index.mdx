@@ -1,0 +1,76 @@
+---
+title: Getting started
+description: Install uiaudit and lint your first page.
+---
+
+uiaudit is a linter for rendered web pages. It opens your pages in Chromium, compares them as one site, and reports inconsistencies that code linters can't see: a nav that shifts between pages, a button that is 44px tall everywhere except checkout, or one feature with three names.
+
+It works like ESLint. Every issue has a rule ID, a severity and the element it applies to, and most come with a fix.
+
+## Install
+
+You need Node 20 or later.
+
+```bash
+npm install --save-dev @uiaudit/cli
+```
+
+This also downloads Chromium. Set `PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD=1` to skip the download.
+
+Some setups don't run install scripts, including pnpm 10 and `npm install --ignore-scripts`. In that case, download Chromium yourself:
+
+```bash
+npx playwright install chromium
+```
+
+## Lint a page
+
+Point uiaudit at files, folders, globs or URLs:
+
+```bash
+npx uiaudit index.html
+npx uiaudit ./dist
+npx uiaudit "pages/**/*.html"
+npx uiaudit https://example.com
+```
+
+A URL lints that one page. To lint a whole site, list several URLs or set up a [source](./configuration.mdx#sources).
+
+You don't need a config file. Without one, uiaudit turns on every recommended rule and works out your colours, spacing scale and type sizes from the pages themselves.
+
+## Read the output
+
+```text
+examples/booking/home.html (desktop)
+
+  1  warning  #2463ea is nearly identical to #2563eb (ΔE 0.2)
+     element  <p.notice> "Operation bulletin: the Leeds clinic is closed on 12 June."
+     fix      Use #2563eb instead of #2463ea.
+     where    #bulletins > div > div:nth-of-type(1) > p
+     rule     color/near-duplicate
+```
+
+To see what a rule checks and why, run:
+
+```bash
+npx uiaudit explain color/near-duplicate
+```
+
+For an HTML report with every issue marked on a screenshot, run:
+
+```bash
+npx uiaudit ./dist -f html -o report.html
+```
+
+## Limitations
+
+- **Automatic fixes only apply to local `.html` files.** If a framework or build step generates your HTML, make the change in your source instead.
+- **Passing the accessibility rules doesn't prove your site is accessible.** Test with a keyboard and a screen reader too.
+- **Five rules need a context file.** They are `content/casing`, `content/glossary`, `content/missing-info`, `flow/broken-step` and `flow/label-continuity`. Without the [context file](./configuration.mdx#context-file), uiaudit skips them and tells you so.
+
+## Next steps
+
+- [Configure](./configuration.mdx) pages, viewports and rules.
+- [Add uiaudit to an existing site](./existing-sites.mdx) without fixing everything first.
+- [Run it in CI](./ci.mdx).
+- [Browse the rules](./rules/index.md).

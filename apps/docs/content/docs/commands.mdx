@@ -1,0 +1,87 @@
+---
+title: Commands
+description: Every uiaudit command, its flags and its exit codes.
+---
+
+Run any command with `--help` to see its options.
+
+## Linting
+
+| Command | What it does |
+| --- | --- |
+| `uiaudit [targets...]` | Lint the given targets, or what the config lists |
+| `uiaudit visual`, `interaction`, `a11y`, `content`, `flows` | Run one group of rules |
+| `uiaudit audit [targets...]` | Lint, then print a pass, warn or fail summary |
+| `uiaudit audit --changed` | Report only on pages that changed since the baseline |
+| `uiaudit watch <file>` | Lint a file again on every save |
+| `uiaudit fix [targets...]` | Apply fixes to local `.html` files. Add `--dry-run` to preview them |
+
+Targets are HTML files, folders, globs or URLs.
+
+## Rules
+
+| Command | What it does |
+| --- | --- |
+| `uiaudit rules` | List every installed rule and its status |
+| `uiaudit explain <rule>` | Show what a rule checks, why, its options and examples |
+
+Both accept `--json`.
+
+## Setup and maintenance
+
+| Command | What it does |
+| --- | --- |
+| `uiaudit init <url or file>` | Draft `uiaudit.config.ts` and `uiaudit.context.yaml` |
+| `uiaudit baseline save [targets...]` | Record current issues so later runs report only new ones |
+| `uiaudit glossary review [targets...]` | List groups of terms that look like names for the same thing |
+| `uiaudit glossary accept <cluster>` | Save a reviewed group to the context file |
+| `uiaudit auth login <profile>` | Log in by hand in a visible browser and save the session |
+| `uiaudit auth check [profile]` | Check that saved sessions still work |
+| `uiaudit auth export <profile>` | Print a session as base64, to store as a CI secret |
+| `uiaudit auth logout <profile>` | Delete a saved session |
+| `uiaudit new plugin <name>` | Scaffold a plugin with a sample rule and test |
+| `uiaudit new rule <id>` | Scaffold a rule inside a plugin |
+
+`init` crawls up to 20 pages, two links deep. Change that with `--limit` and `--depth`. It leaves existing files alone unless you pass `--force`.
+
+`glossary accept` takes `--name <term>` to choose a different preferred term, or `--distinct` when the names mean different things.
+
+## Lint flags
+
+These work with the linting commands. `fix`, `baseline save` and `glossary review` take the target flags in the first table, but not the report flags in the second.
+
+| Target flag | What it does |
+| --- | --- |
+| `-c, --config <file>` | Use this config file |
+| `--context <file>` | Use this context file |
+| `--rule <id>` | Run only this rule. Repeat it for more |
+| `--viewports <list>` | Viewports to capture, such as `mobile,desktop` |
+| `--baseline <file>` | Report only issues that aren't in this baseline |
+| `--profile <name>` | Capture pages with this auth profile |
+| `--no-cache` | Don't use the cache directory set in the config |
+
+| Report flag | What it does |
+| --- | --- |
+| `-f, --format <id>` | Output format. The default is `stylish` |
+| `-o, --output <file>` | Write the report to a file |
+| `--max-warnings <n>` | Fail when there are more warnings than this |
+| `-q, --quiet` | Report errors only |
+
+## Formats
+
+| Format | Use it for |
+| --- | --- |
+| `stylish` | Reading in a terminal, with the element for each issue |
+| `compact` | Long reports, at two lines per issue |
+| `json` | Scripts |
+| `markdown` | Summaries and comments |
+| `html` | A report with issues marked on screenshots |
+| `github` | Annotations on a pull request |
+
+## Exit codes
+
+| Code | Meaning |
+| --- | --- |
+| `0` | No errors, and warnings are within `--max-warnings` |
+| `1` | There are errors, or too many warnings |
+| `2` | The config is invalid, the run failed, or a saved login has expired |
