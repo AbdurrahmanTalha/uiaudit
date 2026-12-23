@@ -6,3 +6,4 @@ coverage
 .fallow/
 tools/bench/.bench-cases/
 /report.html
+examples/real-world-project/
