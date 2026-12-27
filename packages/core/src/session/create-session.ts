@@ -1,5 +1,5 @@
 import type { IAuditSession, IFlowRun, IPageSnapshot, ITextUnit, IUINode, TProductContext } from '../types/index';
-import { stableHash } from '../utils/index';
+import { pageContentHash, stableHash } from '../utils/index';
 
 const unique = (values: string[]): string[] => [...new Set(values)];
 
@@ -21,18 +21,12 @@ const indexFirst = <T extends { id: string }>(items: T[]): Map<string, T> => {
 };
 
 const sessionHash = (pages: IPageSnapshot[], flows: IFlowRun[], context: TProductContext | null): string => {
-  const pageKeys = pages.map((page) => [
-    page.pageId,
-    page.viewport.name,
-    page.htmlHash,
-    page.nodes.length,
-    page.text.length,
-  ]);
+  const pageKeys = pages.map((page) => [page.pageId, page.viewport.name, pageContentHash(page)]);
 
   const flowKeys = flows.map((flow) => [
     flow.name,
     flow.viewport.name,
-    flow.steps.map((step) => step.snapshot.htmlHash),
+    flow.steps.map((step) => pageContentHash(step.snapshot)),
   ]);
 
   return stableHash(JSON.stringify({ pageKeys, flowKeys, context }));

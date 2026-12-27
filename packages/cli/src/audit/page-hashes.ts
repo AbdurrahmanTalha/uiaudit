@@ -1,5 +1,5 @@
 import { resolve } from 'node:path';
-import type { IPageSnapshot } from '@uiaudit/core';
+import { type IPageSnapshot, pageContentHash } from '@uiaudit/core';
 import { PAGE_HASHES_FILE, PAGE_HASHES_SCHEMA_VERSION } from '../constants/index';
 import type { TPageHashesFile } from '../types/index';
 import { CliUsageError, readJsonFile, writeJsonFile } from '../utils/index';
@@ -11,7 +11,7 @@ export const pageKey = (snapshot: IPageSnapshot): string => `${snapshot.pageId}@
 
 export const pageHashesFrom = (snapshots: readonly IPageSnapshot[]): TPageHashesFile => ({
   schemaVersion: PAGE_HASHES_SCHEMA_VERSION,
-  pages: Object.fromEntries(snapshots.map((snapshot) => [pageKey(snapshot), snapshot.htmlHash])),
+  pages: Object.fromEntries(snapshots.map((snapshot) => [pageKey(snapshot), pageContentHash(snapshot)])),
 });
 
 export const savePageHashes = async (cwd: string, snapshots: readonly IPageSnapshot[]): Promise<string> => {
@@ -41,4 +41,4 @@ export const loadPageHashes = async (cwd: string): Promise<TPageHashesFile> => {
 export const changedPagesSelector =
   (hashes: TPageHashesFile) =>
   (snapshots: IPageSnapshot[]): IPageSnapshot[] =>
-    snapshots.filter((snapshot) => hashes.pages[pageKey(snapshot)] !== snapshot.htmlHash);
+    snapshots.filter((snapshot) => hashes.pages[pageKey(snapshot)] !== pageContentHash(snapshot));
