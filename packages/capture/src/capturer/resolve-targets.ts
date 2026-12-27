@@ -51,7 +51,7 @@ export const resolveTarget = async (
   );
 
   if (file) {
-    return { target, url: await servers.urlForFile(file), file: relative(options.cwd, file), profile };
+    return { target, url: await servers.urlForFile(file, options.cwd), file: relative(options.cwd, file), profile };
   }
 
   const url = resolveRootRelative(rawUrl, baseUrlOf(options));

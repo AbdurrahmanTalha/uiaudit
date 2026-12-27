@@ -32,9 +32,21 @@ const toServableFile = async (absolute: string): Promise<string | null> => {
   return (await stat(indexFile).catch(() => null))?.isFile() ? indexFile : null;
 };
 
-const respond = async (root: string, request: IncomingMessage, response: ServerResponse): Promise<void> => {
-  const absolute = requestedPath(root, request);
-  const file = absolute ? await toServableFile(absolute) : null;
+const findFile = async (roots: string[], request: IncomingMessage): Promise<string | null> => {
+  for (const root of roots) {
+    const absolute = requestedPath(root, request);
+    const file = absolute ? await toServableFile(absolute) : null;
+
+    if (file) {
+      return file;
+    }
+  }
+
+  return null;
+};
+
+const respond = async (roots: string[], request: IncomingMessage, response: ServerResponse): Promise<void> => {
+  const file = await findFile(roots, request);
 
   if (!file) {
     response.writeHead(404, { 'content-type': 'text/plain' }).end('Not found');
@@ -48,11 +60,11 @@ const respond = async (root: string, request: IncomingMessage, response: ServerR
   response.end(request.method === 'HEAD' ? undefined : body);
 };
 
-export const startStaticServer = async (root: string): Promise<IStaticServer> => {
-  const absoluteRoot = resolve(root);
+export const startStaticServer = async (root: string, fallback = root): Promise<IStaticServer> => {
+  const roots = [...new Set([resolve(root), resolve(fallback)])];
 
   const server = createServer((request, response) => {
-    respond(absoluteRoot, request, response).catch(() => {
+    respond(roots, request, response).catch(() => {
       if (!response.headersSent) {
         response.writeHead(500);
       }
