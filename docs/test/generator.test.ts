@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { documentedPlugins, generateRuleDocs } from '../src/generator/index';
+import { documentedPlugins, GENERATED_NOTICE, generateRuleDocs } from '../src/generator/index';
 
 describe('rule docs generator', () => {
   const docs = generateRuleDocs(documentedPlugins());
@@ -18,6 +18,21 @@ describe('rule docs generator', () => {
     expect(page?.markdown).toContain('## Why it matters');
     expect(page?.markdown).toContain('```css');
     expect(page?.markdown).toContain('| `allow` | `number[]` | `[1,2]` |');
+  });
+
+  it('starts every page with quoted frontmatter', () => {
+    for (const page of docs.pages) {
+      const frontmatter = [
+        '---',
+        `# ${GENERATED_NOTICE}`,
+        `title: ${JSON.stringify(page.rule.id)}`,
+        `description: ${JSON.stringify(page.rule.description)}`,
+        '---',
+        '',
+      ].join('\n');
+
+      expect(page.markdown.startsWith(frontmatter)).toBe(true);
+    }
   });
 
   it('links every rule from the index', () => {
