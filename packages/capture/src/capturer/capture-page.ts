@@ -1,7 +1,7 @@
 import type { IPageSnapshot } from '@uiaudit/core';
 import type { Page } from 'playwright';
 import { runActions } from '../actions/index';
-import { gotoAndSettle, waitForSelectorIfAny } from '../browser/index';
+import { assertOkResponse, gotoAndSettle, waitForSelectorIfAny } from '../browser/index';
 import { snapshotPage } from '../snapshot/index';
 import { landedOnLoginPage, reportLoginRedirect, runInTaskPage, snapshotOptionsFor, timeoutOf } from '../tasks/index';
 import type { ICaptureRun, ICaptureTask } from '../types/index';
@@ -25,30 +25,33 @@ const freshSnapshot = async (run: ICaptureRun, task: ICaptureTask, page: Page): 
 };
 
 const navigate = async (run: ICaptureRun, task: ICaptureTask, page: Page): Promise<boolean> => {
+  const { target, profile } = task.resolved;
+
   try {
-    await gotoAndSettle(page, task.resolved.url, timeoutOf(run.options));
+    const response = await gotoAndSettle(page, task.resolved.url, timeoutOf(run.options));
+
+    if (profile && landedOnLoginPage(run, page, profile)) {
+      reportLoginRedirect(run, profile, target.id);
+
+      return false;
+    }
+
+    assertOkResponse(response);
 
     return true;
   } catch (error) {
     const message = errorMessage(error);
-    const target = task.resolved.target.id;
 
-    run.errors.push({ code: 'navigation-failed', message, target });
-    run.options.logger?.error(`${target}: ${message}`);
+    run.errors.push({ code: 'navigation-failed', message, target: target.id });
+    run.options.logger?.error(`${target.id}: ${message}`);
 
     return false;
   }
 };
 
 const captureOnPage = async (run: ICaptureRun, task: ICaptureTask, page: Page): Promise<void> => {
-  const { target, profile } = task.resolved;
-
   if (!(await navigate(run, task, page))) {
     return;
-  }
-
-  if (profile && landedOnLoginPage(run, page, profile)) {
-    return reportLoginRedirect(run, profile, target.id);
   }
 
   const snapshot = await freshSnapshot(run, task, page);

@@ -1,6 +1,6 @@
 import type { IFlowRun, TFlowDef } from '@uiaudit/core';
 import type { Page } from 'playwright';
-import { gotoAndSettle, waitForSelectorIfAny } from '../browser/index';
+import { assertOkResponse, gotoAndSettle, waitForSelectorIfAny } from '../browser/index';
 import { snapshotPage } from '../snapshot/index';
 import { landedOnLoginPage, reportLoginRedirect, runInTaskPage, snapshotOptionsFor, timeoutOf } from '../tasks/index';
 import type { ICaptureRun, ICaptureTask } from '../types/index';
@@ -23,11 +23,13 @@ const runFlowOnPage = async (run: ICaptureRun, task: ICaptureTask, page: Page): 
   const flow = flowOf(task);
   const { target, profile } = task.resolved;
 
-  await gotoAndSettle(page, task.resolved.url, timeoutOf(run.options));
+  const response = await gotoAndSettle(page, task.resolved.url, timeoutOf(run.options));
 
   if (profile && landedOnLoginPage(run, page, profile)) {
     return reportLoginRedirect(run, profile, target.id);
   }
+
+  assertOkResponse(response);
 
   await waitForSelectorIfAny(page, target.waitFor, timeoutOf(run.options));
 

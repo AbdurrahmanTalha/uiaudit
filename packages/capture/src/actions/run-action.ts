@@ -1,4 +1,5 @@
 import type { Page } from 'playwright';
+import { assertOkResponse } from '../browser/index';
 import { ACTION_TIMEOUT_MS } from '../constants/index';
 import { describeElement } from '../extract/index';
 import type { IActionResult, IParsedAction } from '../types/index';
@@ -45,7 +46,7 @@ const performAction = async (page: Page, action: IParsedAction, timeout: number)
     case 'uncheck':
       return locatorFor(page, requireTarget(action)).uncheck({ timeout });
     case 'goto':
-      await page.goto(value, { timeout });
+      assertOkResponse(await page.goto(value, { timeout }));
       return;
     case 'waitfor':
       return locatorFor(page, requireTarget(action)).waitFor({ state: 'visible', timeout });
