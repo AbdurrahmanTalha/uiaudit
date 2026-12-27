@@ -1,6 +1,6 @@
 import type { TGlossaryEntry } from '@uiaudit/core';
 import type { IConceptCluster, IVariantPolicy } from '../../types/index';
-import { isAbbreviationOf, isShortenedForm, normalizeLooseTerm } from '../../utils/index';
+import { groupOf, isAbbreviationOf, isShortenedForm, normalizeLooseTerm } from '../../utils/index';
 
 const isDefinedInlineWith = (cluster: IConceptCluster, norm: string): boolean =>
   cluster.evidence.some((item) => item.kind === 'defined-inline' && (item.a === norm || item.b === norm));
@@ -26,7 +26,7 @@ const inferredPolicy = (norm: string, cluster: IConceptCluster, canonical: strin
     return { norm, status: 'canonical' };
   }
 
-  const isAbbreviation = cluster.variants[norm]?.[0]?.kind === 'abbreviation';
+  const isAbbreviation = groupOf(cluster.variants, norm)?.[0]?.kind === 'abbreviation';
 
   if (isAbbreviation && (isAbbreviationOf(norm, canonical) || isDefinedInlineWith(cluster, norm))) {
     return { norm, status: 'abbreviation', abbreviationPolicy: 'define-first' };

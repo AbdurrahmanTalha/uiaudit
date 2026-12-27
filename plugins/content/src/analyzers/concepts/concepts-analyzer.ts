@@ -2,6 +2,7 @@ import type { IAnalyzerContext } from '@uiaudit/core';
 import { defineAnalyzer, stableHash } from '@uiaudit/core';
 import { ANALYZER_VERSION, CONCEPTS_ANALYZER_ID, SITE_INDEX_ANALYZER_ID } from '../../constants/index';
 import type { IClusterDraft, IConceptCluster, IConceptsAnalysis, ISiteIndex, TClusterStatus } from '../../types/index';
+import { groupOf } from '../../utils/index';
 import { chooseCanonical, glossaryEntryFor, labelFor } from './canonical';
 import { clusterVariants } from './clustering';
 import { createDistinctGuard } from './distinct-guard';
@@ -18,7 +19,7 @@ const toCluster = (
 
   return {
     id: stableHash(draft.norms.join('|')),
-    variants: Object.fromEntries(draft.norms.map((norm) => [norm, index.terms[norm] ?? []])),
+    variants: Object.fromEntries(draft.norms.map((norm) => [norm, groupOf(index.terms, norm) ?? []])),
     evidence: draft.evidence,
     status,
     canonical,

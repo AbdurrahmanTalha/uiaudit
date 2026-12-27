@@ -1,4 +1,5 @@
 import {
+  appendTo,
   applyCase,
   breaksCase,
   extractTerms,
@@ -11,6 +12,17 @@ import {
   urlKey,
 } from '@uiaudit/plugin-content';
 import { describe, expect, it } from 'vitest';
+
+describe('appendTo', () => {
+  it('groups words that match built-in object properties', () => {
+    const groups: Record<string, number[]> = {};
+
+    appendTo(groups, 'constructor', 1);
+    appendTo(groups, 'constructor', 2);
+
+    expect(groups.constructor).toEqual([1, 2]);
+  });
+});
 
 describe('term relations', () => {
   it('matches abbreviations to their initials, skipping stop words', () => {
