@@ -6,3 +6,4 @@ export const TERMINAL_FAIL_MARK = '✖';
 export const TERMINAL_PASS_MARK = '✔';
 export const TERMINAL_NOTICE_MARK = 'ℹ';
 export const TERMINAL_CLEAN_TEXT = 'No issues';
+export const CAPTURE_FAILED_TEXT = 'Some pages could not be linted';

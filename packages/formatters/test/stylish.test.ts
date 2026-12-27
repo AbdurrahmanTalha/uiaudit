@@ -71,6 +71,18 @@ describe('stylish', () => {
     expect(plain).not.toContain('\u001b[');
   });
 
+  it('does not call a run with failed captures clean', async () => {
+    const result = createLintResult();
+
+    result.issues = [];
+    result.notices = ['Capture navigation-failed for a: refused'];
+
+    const output = await stylish.format(result, PLAIN_CONTEXT);
+
+    expect(output).toContain('Some pages could not be linted');
+    expect(output).not.toContain('No issues');
+  });
+
   it('shows notices, info counts and truncates long selector lists', async () => {
     const result = createLintResult();
 

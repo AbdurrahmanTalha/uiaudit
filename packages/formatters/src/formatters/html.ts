@@ -1,12 +1,18 @@
 import { mkdir, writeFile } from 'node:fs/promises';
 import { join, resolve } from 'node:path';
 import { defineFormatter, type IBox, type IFormatterContext, type IIssue, type ILintResult } from '@uiaudit/core';
-import { HTML_REPORT_FILENAME, HTML_REPORT_STYLES, HTML_SEVERITY_COLORS } from '../constants/index';
+import {
+  CAPTURE_FAILED_TEXT,
+  HTML_REPORT_FILENAME,
+  HTML_REPORT_STYLES,
+  HTML_SEVERITY_COLORS,
+} from '../constants/index';
 import type { IEmbeddedImage, IImageSize, IIssueGroup, INumberedIssue, IPlacedMarker } from '../types/index';
 import {
   embedImage,
   escapeHtml,
   groupIssues,
+  hasCaptureFailures,
   issueCountText,
   issueDetail,
   issueDocsUrl,
@@ -100,8 +106,13 @@ const groupSection = (group: IIssueGroup, groupNumber: number, result: ILintResu
   ].join('\n');
 };
 
-const headline = (result: ILintResult): string =>
-  result.issues.length === 0 ? 'No issues' : issueCountText(result.issues);
+const headline = (result: ILintResult): string => {
+  if (result.issues.length > 0) {
+    return issueCountText(result.issues);
+  }
+
+  return hasCaptureFailures(result) ? CAPTURE_FAILED_TEXT : 'No issues';
+};
 
 export const renderHtml = (result: ILintResult, ctx: IFormatterContext): string => {
   const searchDirs = [ctx.cwd, ...(ctx.outDir ? [resolve(ctx.cwd, ctx.outDir)] : [])];
@@ -109,7 +120,7 @@ export const renderHtml = (result: ILintResult, ctx: IFormatterContext): string 
 
   const body = groups.length
     ? groups.map((group, index) => groupSection(group, index + 1, result, searchDirs)).join('\n')
-    : '<p class="clean">No issues found.</p>';
+    : `<p class="clean">${hasCaptureFailures(result) ? CAPTURE_FAILED_TEXT : 'No issues found'}.</p>`;
 
   return [
     '<!doctype html>',

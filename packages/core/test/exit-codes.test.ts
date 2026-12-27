@@ -33,6 +33,21 @@ describe('exit codes', () => {
     expect(computeExitCode([issue('error', 'a', 0, 'core/auth-expired')])).toBe(2);
   });
 
+  it('is 2 when a page could not be captured', async () => {
+    const capturer: ICapturer = {
+      capture: async () => ({
+        pages: [],
+        flows: [],
+        errors: [{ code: 'navigation-failed', message: 'refused', target: 'a' }],
+      }),
+      close: async () => undefined,
+    };
+
+    const run = await lint({ config: {}, cwd: process.cwd(), targets: [{ id: 'a', url: 'http://x' }], capturer });
+
+    expect(run.exitCode).toBe(2);
+  });
+
   it('applies maxWarnings from config in lint', async () => {
     const config: IUiauditConfig = {
       plugins: [makePlugin({ name: 'test', rules: [reportEveryNodeRule('test/a')] })],

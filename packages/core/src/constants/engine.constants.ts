@@ -23,3 +23,5 @@ export const ALL_RULES_MARKERS: readonly string[] = [ALL_RULES_MARKER, 'all'];
 export const NEVER_BASELINED_RULE_IDS: readonly string[] = [RULE_ERROR_RULE_ID, AUTH_EXPIRED_RULE_ID];
 export const VISITOR_TARGETS: readonly TVisitorTarget[] = ['node', 'text', 'page', 'flow'];
 export const SITE_END_KEY = 'siteEnd';
+
+export const CAPTURE_NOTICE_PREFIX = 'Capture ';

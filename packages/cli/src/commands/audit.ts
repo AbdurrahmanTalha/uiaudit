@@ -1,6 +1,6 @@
 import type { Command } from 'commander';
 import { changedPagesSelector, loadPageHashes, renderAuditSummary, summarizeAudit } from '../audit/index';
-import { EXIT_LINT_FAILURE, EXIT_OK } from '../constants/index';
+import { EXIT_LINT_FAILURE, EXIT_OK, EXIT_RUN_FAILURE } from '../constants/index';
 import { addLintOptions, lintOptionsFromFlags } from '../program/lint-options';
 import { printZeroConfigNotice, writeReport } from '../program/report-output';
 import { lintTargets } from '../runtime/index';
@@ -25,7 +25,9 @@ export const registerAuditCommand = (program: Command, env: ICommandEnv): void =
       const total = uniquePageCount(result.snapshots.map((snapshot) => snapshot.pageId));
       const summary = summarizeAudit(result.result, total, result.runConfig.config.maxWarnings);
 
-      env.logger.info(renderAuditSummary(summary));
+      const failed = result.exitCode === EXIT_RUN_FAILURE;
+
+      env.logger.info(renderAuditSummary(failed ? { ...summary, status: 'fail' } : summary));
 
       if (result.exitCode !== EXIT_OK) {
         env.setExitCode(result.exitCode);

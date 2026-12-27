@@ -1,7 +1,7 @@
 import { resolve } from 'node:path';
 import { applyBaseline, loadBaseline } from '../baseline/index';
 import { loadContext } from '../config/index';
-import { AUTH_EXPIRED_RULE_ID, CORE_PLUGIN_NAME, CORE_VERSION } from '../constants/index';
+import { AUTH_EXPIRED_RULE_ID, CAPTURE_NOTICE_PREFIX, CORE_PLUGIN_NAME, CORE_VERSION } from '../constants/index';
 import { createSession } from '../session/index';
 import { coreSourcesPlugin } from '../sources/index';
 import { applySuppressions } from '../suppressions/index';
@@ -124,7 +124,9 @@ const loadBaselineFingerprints = async (options: ILintOptions): Promise<Set<stri
 const captureErrorNotices = (errors: ICaptureError[]): string[] =>
   errors
     .filter((error) => error.code !== 'auth-expired')
-    .map((error) => `Capture ${error.code}${error.target ? ` for ${error.target}` : ''}: ${error.message}`);
+    .map(
+      (error) => `${CAPTURE_NOTICE_PREFIX}${error.code}${error.target ? ` for ${error.target}` : ''}: ${error.message}`,
+    );
 
 const buildAuthExpiredRun = (prepared: IPreparedRun, errors: ICaptureError[]): IEngineRun => {
   const session = createSession([], [], prepared.context);
@@ -197,5 +199,7 @@ export const lint = async (options: ILintOptions): Promise<IEngineRun> => {
     version: prepared.version,
   });
 
-  return { result, exitCode: computeExitCode(issues, options.config.maxWarnings) };
+  const exitCode = capture.errors.length > 0 ? 2 : computeExitCode(issues, options.config.maxWarnings);
+
+  return { result, exitCode };
 };
