@@ -1,5 +1,5 @@
 import type { IRuleDescription, IRuleOptionInfo } from '@uiaudit/cli';
-import { NOTHING_EXTRA } from './constants/index';
+import { NOTHING_EXTRA, RULES_CONTENT_PATH } from './constants/index';
 import { renderFrontmatter } from './render-frontmatter';
 
 const exampleLanguage = (code: string): string => (code.trimStart().startsWith('<') ? 'html' : 'css');
@@ -48,7 +48,7 @@ const exampleSections = (rule: IRuleDescription): string[] => [
 const detailsSection = (details: string | undefined): string[] => (details ? ['## How it works', '', details, ''] : []);
 
 const linksToOwnPage = (rule: IRuleDescription): boolean =>
-  rule.docs.url?.endsWith(`/docs/src/content/rules/${rule.id}.md`) ?? false;
+  rule.docs.url?.endsWith(`${RULES_CONTENT_PATH}/${rule.id}.md`) ?? false;
 
 const configExample = (rule: IRuleDescription): string =>
   [
