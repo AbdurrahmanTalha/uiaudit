@@ -1,7 +1,15 @@
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
-import { parseAction, runAction, runActions } from '../src/index';
+import { parseAction, redactFillValue, runAction, runActions } from '../src/index';
 import { createFixtureHarness } from './helpers/index';
 import type { IFixtureHarness } from './types/index';
+
+describe('redactFillValue', () => {
+  it('removes the filled value from error messages', () => {
+    expect(redactFillValue('fill("hunter2") timed out', 'fill label=Password with hunter2')).toBe(
+      'fill("***") timed out',
+    );
+  });
+});
 
 describe('parseAction', () => {
   it('parses clicks, fills, presses and waits', () => {

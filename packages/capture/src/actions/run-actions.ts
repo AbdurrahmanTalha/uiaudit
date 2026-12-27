@@ -3,7 +3,7 @@ import { waitForQuiet } from '../browser/index';
 import { FLOW_STEP_SEPARATOR, SETTLE_AFTER_ACTIONS_MS } from '../constants/index';
 import type { IActionOptions, IStepActionsResult } from '../types/index';
 import { errorMessage } from '../utils/index';
-import { hideFillValue } from './parse-action';
+import { hideFillValue, redactFillValue } from './parse-action';
 import { runAction } from './run-action';
 
 export const runActions = async (
@@ -18,13 +18,13 @@ export const runActions = async (
     try {
       const result = await runAction(page, raw, options);
 
-      completed.push(result.action);
+      completed.push(hideFillValue(result.action));
       triggerLabel = result.triggerLabel ?? triggerLabel;
     } catch (error) {
       return {
-        actionTaken: [...completed, raw].join(FLOW_STEP_SEPARATOR),
+        actionTaken: [...completed, hideFillValue(raw)].join(FLOW_STEP_SEPARATOR),
         triggerLabel,
-        error: `Action "${hideFillValue(raw)}" failed: ${errorMessage(error)}`,
+        error: `Action "${hideFillValue(raw)}" failed: ${redactFillValue(errorMessage(error), raw)}`,
       };
     }
   }

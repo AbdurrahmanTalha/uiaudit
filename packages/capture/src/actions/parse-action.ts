@@ -62,6 +62,18 @@ export const hideFillValue = (raw: string): string => {
   return target === rest ? raw : `${firstWord} ${target}${ACTION_VALUE_KEYWORD}${HIDDEN_ACTION_VALUE}`;
 };
 
+export const redactFillValue = (message: string, raw: string): string => {
+  const { verb, rest } = splitVerb(raw);
+  const value = verb === 'fill' ? splitTargetAndValue(rest)?.value : undefined;
+
+  return value
+    ? [value, JSON.stringify(value).slice(1, -1)].reduce(
+        (text, secret) => text.replaceAll(secret, HIDDEN_ACTION_VALUE),
+        message,
+      )
+    : message;
+};
+
 export const parseAction = (raw: string): IParsedAction => {
   const trimmed = raw.trim();
   const { firstWord, verb, rest } = splitVerb(raw);
