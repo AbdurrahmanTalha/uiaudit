@@ -1,4 +1,4 @@
-import { github, json, markdown } from '@uiaudit/formatters';
+import { github, html, json, markdown } from '@uiaudit/formatters';
 import { describe, expect, it } from 'vitest';
 import { createCleanLintResult, createLintResult, PLAIN_CONTEXT } from './fixtures/index';
 
@@ -41,6 +41,38 @@ describe('markdown', () => {
     result.issues = [{ ...first, message: 'a | b' }];
     expect(await markdown.format(result, PLAIN_CONTEXT)).toContain('a \\| b');
     expect(await markdown.format(createCleanLintResult(), PLAIN_CONTEXT)).toContain('✅ **No issues** across 5 pages.');
+  });
+});
+
+describe('capture failures', () => {
+  const notice = 'Capture navigation-failed for a: refused';
+
+  it('replaces the clean headline in markdown', async () => {
+    const result = createCleanLintResult();
+    result.notices = [notice];
+    const output = await markdown.format(result, PLAIN_CONTEXT);
+
+    expect(output).toContain('❌ **Some pages could not be linted**');
+    expect(output).not.toContain('No issues');
+  });
+
+  it('replaces the clean headline and body in html', async () => {
+    const result = createCleanLintResult();
+    result.notices = [notice];
+    const output = await html.format(result, PLAIN_CONTEXT);
+
+    expect(output).toContain('<p class="summary">Some pages could not be linted');
+    expect(output).toContain('<p class="clean">Some pages could not be linted.</p>');
+    expect(output).not.toContain('No issues');
+  });
+
+  it('is shown in html next to the issues', async () => {
+    const result = createLintResult();
+    result.notices = [notice];
+    const output = await html.format(result, PLAIN_CONTEXT);
+
+    expect(output).toContain('4 issues (2 errors, 2 warnings) · Some pages could not be linted');
+    expect(output).toContain(notice);
   });
 });
 
