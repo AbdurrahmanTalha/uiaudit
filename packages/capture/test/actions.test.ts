@@ -4,10 +4,15 @@ import { createFixtureHarness } from './helpers/index';
 import type { IFixtureHarness } from './types/index';
 
 describe('redactFillValue', () => {
-  it('removes the filled value from error messages', () => {
-    expect(redactFillValue('fill("hunter2") timed out', 'fill label=Password with hunter2')).toBe(
-      'fill("***") timed out',
-    );
+  it.each([
+    ['fill label=Password with hunter2', 'details hidden to protect the filled value'],
+    ['fill label=Password with hun"ter\\2', 'details hidden to protect the filled value'],
+    ['fill label=Password with 0', 'details hidden to protect the filled value'],
+    ['click css=.missing', 'Timeout 500ms exceeded.'],
+    ['fill label=Password', 'Timeout 500ms exceeded.'],
+    ['fill label=Password with ""', 'Timeout 500ms exceeded.'],
+  ])('redacts the error of "%s" as "%s"', (action, expected) => {
+    expect(redactFillValue('Timeout 500ms exceeded.', action)).toBe(expected);
   });
 });
 
@@ -78,14 +83,49 @@ describe('runAction', () => {
     expect(result.actionTaken).toBe("click role=button[name='Book an appointment']; click css=.missing");
   });
 
-  it.each(['fill label=Missing with hunter2', "fill label=Don't with hunter2", 'fil label=Password with hunter2'])(
-    'hides the typed value when "%s" fails',
-    async (action) => {
-      const page = await harness.open('flow.html');
-      const result = await runActions(page, [action], { timeout: 500 });
+  it.each([
+    ['fill label=Missing with hunter2', 'fill label=Missing with ***'],
+    ['fill label=Missing with hun"ter2', 'fill label=Missing with ***'],
+    ["fill label=Don't with hunter2", 'fill ***'],
+    ['fill label=Password With hunter2', 'fill ***'],
+    ['fill label=Password hunter2', 'fill ***'],
+    ['fil label=Password with hunter2', 'fil label=Password with ***'],
+    ['fil label=Password hunter2', 'fil ***'],
+  ])('hides the typed value when "%s" fails', async (action, hidden) => {
+    const page = await harness.open('flow.html');
+    const result = await runActions(page, [action], { timeout: 500 });
 
-      expect(result.error).toContain('with ***');
-      expect(result.error).not.toContain('hunter2');
+    expect(result.actionTaken).toBe(hidden);
+    expect(result.error).toContain(`Action "${hidden}" failed`);
+    expect(result.error).not.toMatch(/hun"?ter/);
+  });
+
+  it('hides the typed value of a successful fill, also from the next trigger label', async () => {
+    const page = await harness.open('flow.html');
+
+    const result = await runActions(
+      page,
+      ["click role=button[name='Book an appointment']", 'fill label=Email with hunter2', 'click label=Email'],
+      { timeout: 500 },
+    );
+
+    expect(result.actionTaken).toContain('fill label=Email with ***');
+    expect(JSON.stringify(result)).not.toContain('hunter2');
+  });
+
+  it.each(['<textarea aria-labelledby="x"></textarea>', '<div contenteditable="true"></div>'])(
+    'keeps text typed into %s out of the trigger label',
+    async (markup) => {
+      const page = await harness.open('flow.html');
+
+      await page.setContent(`<div id="field">${markup}</div>`);
+
+      const result = await runActions(page, ['fill css=#field > * with hunter2', 'click css=#field > *'], {
+        timeout: 500,
+      });
+
+      expect(result.error).toBeUndefined();
+      expect(JSON.stringify(result)).not.toContain('hunter2');
     },
   );
 });

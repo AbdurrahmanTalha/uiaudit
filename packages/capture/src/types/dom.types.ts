@@ -59,3 +59,8 @@ export interface IInPageHelpers {
 export interface IUiauditWindow extends Window {
   __uiaudit?: IInPageHelpers;
 }
+
+export interface IDescribeElementOptions {
+  buttonInputTypes: string[];
+  editableSelector: string;
+}
