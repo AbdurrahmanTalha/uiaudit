@@ -14,6 +14,7 @@ new RuleTester({ plugins: [contentPlugin] }).run(termVariants, {
     { name: 'one name used consistently', pages: CONSISTENT_BULLETIN_SITE },
     { name: 'short form after the full term on the same page', pages: SHORT_FORM_AFTER_FULL_SITE },
     { name: 'weak-only spelling cluster is not reported', pages: SPELLING_SITE },
+    { name: 'words that match built-in object properties', html: '<p>Call the constructor.</p>' },
     {
       name: 'distinct pairs are never merged',
       pages: BULLETIN_SITE,
