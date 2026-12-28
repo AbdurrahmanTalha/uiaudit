@@ -1,9 +1,7 @@
 import { DocsLayout } from 'fumadocs-ui/layouts/docs';
-import type { ReactNode } from 'react';
-import { baseOptions } from '@/lib/layout.shared';
-import { source } from '@/lib/source';
+import { baseOptions, source } from '@/lib';
 
-const Layout = ({ children }: { children: ReactNode }) => (
+const Layout = ({ children }: LayoutProps<'/docs'>) => (
   <DocsLayout tree={source.getPageTree()} {...baseOptions()}>
     {children}
   </DocsLayout>

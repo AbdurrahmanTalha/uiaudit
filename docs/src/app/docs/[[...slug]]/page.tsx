@@ -2,7 +2,7 @@ import { DocsBody, DocsDescription, DocsPage, DocsTitle } from 'fumadocs-ui/layo
 import defaultMdxComponents, { createRelativeLink } from 'fumadocs-ui/mdx';
 import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
-import { source } from '@/lib/source';
+import { source } from '@/lib';
 
 const findPage = async (params: PageProps<'/docs/[[...slug]]'>['params']) => {
   const { slug } = await params;
