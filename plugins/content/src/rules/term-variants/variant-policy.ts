@@ -26,7 +26,7 @@ const inferredPolicy = (norm: string, cluster: IConceptCluster, canonical: strin
     return { norm, status: 'canonical' };
   }
 
-  const isAbbreviation = groupOf(cluster.variants, norm)?.[0]?.kind === 'abbreviation';
+  const isAbbreviation = groupOf(cluster.variants, norm)[0]?.kind === 'abbreviation';
 
   if (isAbbreviation && (isAbbreviationOf(norm, canonical) || isDefinedInlineWith(cluster, norm))) {
     return { norm, status: 'abbreviation', abbreviationPolicy: 'define-first' };

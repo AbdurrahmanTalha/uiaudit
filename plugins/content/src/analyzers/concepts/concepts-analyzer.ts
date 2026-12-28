@@ -19,7 +19,7 @@ const toCluster = (
 
   return {
     id: stableHash(draft.norms.join('|')),
-    variants: Object.fromEntries(draft.norms.map((norm) => [norm, groupOf(index.terms, norm) ?? []])),
+    variants: Object.fromEntries(draft.norms.map((norm) => [norm, groupOf(index.terms, norm)])),
     evidence: draft.evidence,
     status,
     canonical,

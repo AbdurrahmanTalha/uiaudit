@@ -9,7 +9,7 @@ export const pagePositions = (cluster: IConceptCluster, index: ISiteIndex): IPag
   const canonical = cluster.canonical ?? '';
   const positions: IPagePositions = { fullTerm: new Map(), definitions: new Map() };
 
-  for (const occurrence of groupOf(cluster.variants, canonical) ?? []) {
+  for (const occurrence of groupOf(cluster.variants, canonical)) {
     push(positions.fullTerm, occurrence.pageId, occurrence);
   }
 
@@ -18,7 +18,7 @@ export const pagePositions = (cluster: IConceptCluster, index: ISiteIndex): IPag
       push(positions.fullTerm, definition.pageId, definition);
     }
 
-    if (groupOf(cluster.variants, definition.abbreviationNorm)) {
+    if (Object.hasOwn(cluster.variants, definition.abbreviationNorm)) {
       push(positions.definitions, definitionKey(definition.pageId, definition.abbreviationNorm), definition);
     }
   }

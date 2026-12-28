@@ -13,10 +13,10 @@ export const glossaryEntryFor = (
 ): TGlossaryEntry | undefined =>
   (context?.glossary ?? []).find((entry) => glossaryNorms(entry).some((norm) => norms.includes(norm)));
 
-const occurrenceCount = (index: ISiteIndex, norm: string): number => groupOf(index.terms, norm)?.length ?? 0;
+const occurrenceCount = (index: ISiteIndex, norm: string): number => groupOf(index.terms, norm).length;
 
 const isAbbreviation = (index: ISiteIndex, norm: string): boolean =>
-  groupOf(index.terms, norm)?.[0]?.kind === 'abbreviation';
+  groupOf(index.terms, norm)[0]?.kind === 'abbreviation';
 
 const byPreference =
   (index: ISiteIndex) =>
@@ -47,7 +47,7 @@ export const labelFor = (canonical: string, index: ISiteIndex, glossary: TGlossa
     return glossary.term;
   }
 
-  const surfaces = (groupOf(index.terms, canonical) ?? []).map((occurrence) => occurrence.text);
+  const surfaces = groupOf(index.terms, canonical).map((occurrence) => occurrence.text);
   const exact = surfaces.find((surface) => surface.toLowerCase() === canonical);
 
   return exact ?? mostCommon(surfaces) ?? canonical;
