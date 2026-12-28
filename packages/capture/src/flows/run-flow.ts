@@ -1,8 +1,8 @@
 import type { IFlowRun, TFlowDef } from '@uiaudit/core';
 import type { Page } from 'playwright';
-import { assertOkResponse, gotoAndSettle, waitForSelectorIfAny } from '../browser/index';
+import { waitForSelectorIfAny } from '../browser/index';
 import { snapshotPage } from '../snapshot/index';
-import { landedOnLoginPage, reportLoginRedirect, runInTaskPage, snapshotOptionsFor, timeoutOf } from '../tasks/index';
+import { openTarget, runInTaskPage, snapshotOptionsFor, timeoutOf } from '../tasks/index';
 import type { ICaptureRun, ICaptureTask } from '../types/index';
 import { walkFlowSteps } from './walk-flow-steps';
 
@@ -21,15 +21,11 @@ const flowOf = (task: ICaptureTask): TFlowDef => {
 
 const runFlowOnPage = async (run: ICaptureRun, task: ICaptureTask, page: Page): Promise<void> => {
   const flow = flowOf(task);
-  const { target, profile } = task.resolved;
+  const { target } = task.resolved;
 
-  const response = await gotoAndSettle(page, task.resolved.url, timeoutOf(run.options));
-
-  if (profile && landedOnLoginPage(run, page, profile)) {
-    return reportLoginRedirect(run, profile, target.id);
+  if (!(await openTarget(run, task, page))) {
+    return;
   }
-
-  assertOkResponse(response);
 
   await waitForSelectorIfAny(page, target.waitFor, timeoutOf(run.options));
 
@@ -37,11 +33,15 @@ const runFlowOnPage = async (run: ICaptureRun, task: ICaptureTask, page: Page): 
     name: flow.name,
     goal: flow.goal,
     viewport: task.viewport,
-    steps: await walkFlowSteps(page, flow, (pageId, stepIndex) =>
-      snapshotPage(page, {
-        ...snapshotOptionsFor(run, task, pageId),
-        screenshotName: flowScreenshotName(flow, stepIndex, pageId, task),
-      }),
+    steps: await walkFlowSteps(
+      page,
+      flow,
+      (pageId, stepIndex) =>
+        snapshotPage(page, {
+          ...snapshotOptionsFor(run, task, pageId),
+          screenshotName: flowScreenshotName(flow, stepIndex, pageId, task),
+        }),
+      { allowHttpErrors: run.options.allowHttpErrors },
     ),
   };
 

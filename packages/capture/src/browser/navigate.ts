@@ -1,5 +1,5 @@
 import type { Page, Response } from 'playwright';
-import { NETWORK_IDLE_TIMEOUT_MS } from '../constants/index';
+import { HTTP_ERROR_STATUS_MIN, NETWORK_IDLE_TIMEOUT_MS } from '../constants/index';
 import { HttpStatusError } from './http-status-error';
 
 export const waitForQuiet = async (page: Page, timeoutMs = NETWORK_IDLE_TIMEOUT_MS): Promise<void> => {
@@ -14,8 +14,8 @@ export const gotoAndSettle = async (page: Page, url: string, timeoutMs: number):
   return response;
 };
 
-export const assertOkResponse = (response: Response | null): void => {
-  if (response && response.status() >= 400) {
+export const assertOkResponse = (response: Response | null, allowHttpErrors = false): void => {
+  if (!allowHttpErrors && response && response.status() >= HTTP_ERROR_STATUS_MIN) {
     throw new HttpStatusError(response);
   }
 };

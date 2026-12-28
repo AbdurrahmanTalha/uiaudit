@@ -18,3 +18,8 @@ export interface IStepActionsResult {
   triggerLabel?: string;
   error?: string;
 }
+
+export interface IActionOptions {
+  timeout?: number;
+  allowHttpErrors?: boolean;
+}

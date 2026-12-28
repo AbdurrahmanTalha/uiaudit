@@ -1,12 +1,13 @@
 import type { IFlowStep, TFlowDef } from '@uiaudit/core';
 import type { Page } from 'playwright';
 import { runActions } from '../actions/index';
-import type { TSnapshotFlowStep } from '../types/index';
+import type { IActionOptions, TSnapshotFlowStep } from '../types/index';
 
 export const walkFlowSteps = async (
   page: Page,
   flow: TFlowDef,
   snapshotStep: TSnapshotFlowStep,
+  options: IActionOptions = {},
 ): Promise<IFlowStep[]> => {
   const steps: IFlowStep[] = [];
 
@@ -15,7 +16,7 @@ export const walkFlowSteps = async (
 
     steps.push(step);
 
-    const outcome = await runActions(page, definition.do);
+    const outcome = await runActions(page, definition.do, options);
 
     if (outcome.actionTaken) {
       step.actionTaken = outcome.actionTaken;

@@ -78,6 +78,7 @@ export const uiauditConfigSchema = z
         timeoutMs: z.number().int().positive().optional(),
         screenshots: z.boolean().optional(),
         states: z.boolean().optional(),
+        allowHttpErrors: z.boolean().optional(),
       })
       .optional(),
   })

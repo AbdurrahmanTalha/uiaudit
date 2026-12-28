@@ -230,6 +230,14 @@ describe('auth', () => {
     expect(result.errors).toEqual([expect.objectContaining({ code: 'auth-expired', target: 'admin' })]);
   });
 
+  it('reports auth-expired, not an HTTP failure, when the login page answers 401', async () => {
+    const auth = { default: 'member', profiles: { member: scriptedProfile({ loginUrl: '/login-denied' }) } };
+
+    const result = await capturer.capture([{ id: 'members', url: '/members-only' }], optionsFor(freshDir(), auth));
+
+    expect(result.errors).toEqual([expect.objectContaining({ code: 'auth-expired', target: 'members' })]);
+  });
+
   it('persists session storage through an init script', async () => {
     const cwd = freshDir();
 
