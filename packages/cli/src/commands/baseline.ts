@@ -13,6 +13,7 @@ const registerSave = (baseline: Command, env: ICommandEnv): void => {
   ).action(async (targets: string[], flags: ILintFlags) => {
     const { baseline: chosen, ...rest } = flags;
     const result = await lintTargets({ ...lintOptionsFromFlags(targets, rest, env), baselinePath: false });
+
     if (result.exitCode === EXIT_RUN_FAILURE) {
       env.logger.error('Baseline not saved because the run failed.');
       env.setExitCode(result.exitCode);

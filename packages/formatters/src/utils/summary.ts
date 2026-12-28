@@ -1,5 +1,4 @@
-import type { IIssue, ILintResult, TSeverity } from '@uiaudit/core';
-import { CAPTURE_NOTICE_PREFIX } from '@uiaudit/core';
+import { CAPTURE_NOTICE_PREFIX, type IIssue, type ILintResult, type TSeverity } from '@uiaudit/core';
 import { SEVERITY_ORDER, SEVERITY_PLURAL, SEVERITY_SINGULAR } from '../constants/index';
 import type { TSeverityCounts } from '../types/index';
 

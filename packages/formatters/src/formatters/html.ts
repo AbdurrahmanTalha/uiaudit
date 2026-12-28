@@ -107,12 +107,15 @@ const groupSection = (group: IIssueGroup, groupNumber: number, result: ILintResu
 };
 
 const headline = (result: ILintResult): string => {
-  if (result.issues.length > 0) {
-    return issueCountText(result.issues);
-  }
+  const failure = hasCaptureFailures(result) ? [CAPTURE_FAILED_TEXT] : [];
+  const issues = result.issues.length > 0 ? [issueCountText(result.issues)] : [];
+  const parts = [...issues, ...failure];
 
-  return hasCaptureFailures(result) ? CAPTURE_FAILED_TEXT : 'No issues';
+  return parts.length > 0 ? parts.join(' · ') : 'No issues';
 };
+
+const noticeList = (result: ILintResult): string =>
+  result.notices.map((notice) => `<p class="meta">${escapeHtml(notice)}</p>`).join('\n');
 
 export const renderHtml = (result: ILintResult, ctx: IFormatterContext): string => {
   const searchDirs = [ctx.cwd, ...(ctx.outDir ? [resolve(ctx.cwd, ctx.outDir)] : [])];
@@ -135,6 +138,7 @@ export const renderHtml = (result: ILintResult, ctx: IFormatterContext): string 
     '<main>',
     '<h1>uiaudit report</h1>',
     `<p class="summary">${escapeHtml([headline(result), ...runFacts(result)].join(' · '))}</p>`,
+    noticeList(result),
     body,
     '</main>',
     '</body>',
