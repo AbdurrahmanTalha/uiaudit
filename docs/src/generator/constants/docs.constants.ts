@@ -1,6 +1,8 @@
+export const CONTENT_DIRECTORY = 'content';
+
 export const RULES_DIRECTORY = 'rules';
 
-export const RULES_CONTENT_PATH = `/docs/src/content/${RULES_DIRECTORY}`;
+export const RULES_CONTENT_PATH = `/docs/src/${CONTENT_DIRECTORY}/${RULES_DIRECTORY}`;
 
 export const RULES_INDEX_FILE = 'index.md';
 
