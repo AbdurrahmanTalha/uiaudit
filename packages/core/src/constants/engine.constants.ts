@@ -25,3 +25,5 @@ export const VISITOR_TARGETS: readonly TVisitorTarget[] = ['node', 'text', 'page
 export const SITE_END_KEY = 'siteEnd';
 export const CAPTURE_NOTICE_PREFIX = 'Capture ';
 export const EXIT_RUN_FAILURE = 2;
+
+export const LOCAL_ROOT_SEGMENT = '__root__';
