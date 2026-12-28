@@ -4,6 +4,7 @@ export * from './hash';
 export * from './node-state';
 export * from './page-content-hash';
 export * from './page-match';
+export * from './safe-stringify';
 export * from './severity';
 export * from './simple-selector';
 export * from './zod-errors';

@@ -181,7 +181,8 @@ const runOneAnalyzer = async (
 
   const settings = options.settings?.[analyzer.id] ?? {};
   const key = cacheKey(session.hash, analyzer, settings);
-  const cached = await cachedResult(key, options.cacheDir);
+  const cacheable = analyzer.cache !== false;
+  const cached = cacheable ? await cachedResult(key, options.cacheDir) : { hit: false };
 
   if (cached.hit) {
     outcome.results[analyzer.id] = cached.value;
@@ -193,8 +194,11 @@ const runOneAnalyzer = async (
     const value = await computeAnalyzer(analyzer, session, outcome.results, settings);
 
     outcome.results[analyzer.id] = value;
-    rememberInMemory(key, value);
-    await writeDisk(options.cacheDir, key, value);
+
+    if (cacheable) {
+      rememberInMemory(key, value);
+      await writeDisk(options.cacheDir, key, value);
+    }
   } catch (error) {
     outcome.failures[analyzer.id] = toError(error);
   }

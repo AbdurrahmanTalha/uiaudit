@@ -79,6 +79,30 @@ describe('fix, baseline and audit', () => {
     expect(memory.err()).toContain('audit: FAIL');
   });
 
+  it('treats a stylesheet-only edit as a changed page', async () => {
+    const stylesheet = join(project.dir, 'styles.css');
+
+    await writeFile(join(project.dir, 'styled.html'), '<link rel="stylesheet" href="styles.css"><h1>Rooms</h1>');
+    await writeFile(stylesheet, 'h1 { font-size: 32px; }');
+    expect(await runCli(['baseline', 'save', 'styled.html'], memoryIo(project.dir).io)).toBe(0);
+    await writeFile(stylesheet, 'h1 { font-size: 20px; }');
+
+    const changed = memoryIo(project.dir);
+
+    await runCli(['audit', 'styled.html', '--changed'], changed.io);
+    expect(changed.err()).toContain('1 changed of 1 page(s)');
+  });
+
+  it('explains how to upgrade an old page hash file', async () => {
+    expect(await runCli(['baseline', 'save', 'page.html'], memoryIo(project.dir).io)).toBe(0);
+    await writeFile(join(project.dir, '.uiaudit/baseline-pages.json'), '{"schemaVersion":1,"pages":{}}');
+
+    const memory = memoryIo(project.dir);
+
+    expect(await runCli(['audit', 'page.html', '--changed'], memory.io)).toBe(2);
+    expect(memory.err()).toContain('page hash format has changed');
+  });
+
   it('fails audit --changed without a saved baseline', async () => {
     const memory = memoryIo(project.dir);
 
