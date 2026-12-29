@@ -97,8 +97,8 @@ Pages and user flows go in `sources`. `init` also writes `uiaudit.context.yaml`,
 
 ## Documentation
 
-Check out our [homepage](https://uiaudit.dev) to learn more about uiaudit, or directly head to the [Getting Started guide](https://uiaudit.dev/docs/) to start using uiaudit.
-
+- [Website](https://uiaudit.dev)
+- [Getting started](https://uiaudit.dev/docs/)
 - [All commands](https://uiaudit.dev/docs/commands/)
 - [Adding it to an existing site](https://uiaudit.dev/docs/existing-sites/)
 - [Running in CI](https://uiaudit.dev/docs/ci/)
