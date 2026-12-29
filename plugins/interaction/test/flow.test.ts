@@ -72,7 +72,8 @@ new RuleTester().run(labelContinuity, {
     {
       name: 'glossary variants count as the same term',
       pages: { cart: CART_PAGE, checkout: CHECKOUT_PAGE },
-      context: { glossary: [{ term: 'Checkout', avoid: ['payment'] }], flows: CHECKOUT_FLOW },
+      context: { glossary: [{ term: 'Checkout', avoid: ['payment'] }] },
+      flows: CHECKOUT_FLOW,
     },
   ],
   invalid: [

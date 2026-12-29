@@ -89,8 +89,15 @@ describe('loadContext', () => {
   it('reports invalid context files clearly', async () => {
     const dir = tempDir();
 
-    writeFileSync(join(dir, 'ctx.yaml'), 'flows:\n  - name: x\n    steps: []\n');
-    await expect(loadContext('ctx.yaml', dir)).rejects.toThrow(/flows\.0\.steps/);
+    writeFileSync(join(dir, 'ctx.yaml'), 'audience:\n  readingLevel: high\n');
+    await expect(loadContext('ctx.yaml', dir)).rejects.toThrow(/audience\.readingLevel/);
+  });
+
+  it('says where pages and flows moved to', async () => {
+    const dir = tempDir();
+
+    writeFileSync(join(dir, 'ctx.yaml'), 'pages: []\nflows: []\n');
+    await expect(loadContext('ctx.yaml', dir)).rejects.toThrow(/pages, flows now belong in uiaudit\.config/);
   });
 });
 

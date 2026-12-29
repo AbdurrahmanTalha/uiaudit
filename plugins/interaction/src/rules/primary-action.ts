@@ -1,5 +1,5 @@
-import type { IPageSnapshot, IUINode, TProductContext } from '@uiaudit/core';
-import { defineRule, isDisabled, isRendered } from '@uiaudit/core';
+import type { IPageSnapshot, IUINode } from '@uiaudit/core';
+import { defineRule, isDisabled, isRendered, pageDefFor } from '@uiaudit/core';
 import {
   BACKGROUND_TAGS,
   BUTTON_ROLE,
@@ -63,9 +63,6 @@ const judgePage = (page: IPageSnapshot, options: TPrimaryActionOptions): IPrimar
   return { candidates, dominant, labels: unique(dominant.map((node) => normalizeLabel(node.text))) };
 };
 
-const expectedActionFor = (context: TProductContext | null, page: IPageSnapshot): string | undefined =>
-  context?.pages.find((definition) => definition.id === page.pageId)?.primaryAction;
-
 const labelMatches = (label: string, expected: string): boolean => {
   const normalizedExpected = normalizeLabel(expected);
 
@@ -83,7 +80,7 @@ export const primaryAction = defineRule<TPrimaryActionOptions>({
   meta: {
     id: PRIMARY_ACTION_RULE_ID,
     category: COMMUNICATIONAL_CATEGORY,
-    description: 'Each page should have one visually dominant main action, labelled as the context expects.',
+    description: 'Each page should have one visually dominant main action, labelled as your config expects.',
     defaultSeverity: 'warning',
     scope: 'page',
     options: primaryActionOptionsSchema,
@@ -114,11 +111,11 @@ export const primaryAction = defineRule<TPrimaryActionOptions>({
 
     const reportMislabelled = (verdict: IPrimaryActionVerdict, expected: string): void =>
       ctx.report({
-        message: `Main action is ${verdict.dominant.map(describeNode).join(', ')} but the context expects "${expected}"`,
+        message: `Main action is ${verdict.dominant.map(describeNode).join(', ')} but your config expects "${expected}"`,
         nodeIds: verdict.dominant.map((node) => node.id),
         fix: {
           kind: 'suggestion',
-          text: `Make "${expected}" the dominant button, or update primaryAction in the context.`,
+          text: `Make "${expected}" the dominant button, or update primaryAction in your config.`,
         },
         data: { expected, labels: verdict.labels },
       });
@@ -126,7 +123,7 @@ export const primaryAction = defineRule<TPrimaryActionOptions>({
     return {
       page(page: IPageSnapshot) {
         const verdict = judgePage(page, ctx.options);
-        const expected = expectedActionFor(ctx.context, page);
+        const expected = pageDefFor(ctx.session.pageDefs, page)?.primaryAction;
 
         if (verdict.labels.length > ctx.options.max) {
           return reportCompeting(verdict);

@@ -1,9 +1,10 @@
 import type { z } from 'zod';
-import type { TFlowDef, TProductContext } from './context.types';
+import type { TProductContext } from './context.types';
 import type { IIssue, IIssueInput } from './issue.types';
 import type { IUINode, TCategory, TSeverity, TSeverityLevel } from './node.types';
 import type { IAuditSession } from './session.types';
 import type { IFlowRun, IPageSnapshot, ITextUnit } from './snapshot.types';
+import type { TFlowDef, TPageDef } from './source.types';
 
 export type TRuleScope = 'node' | 'text' | 'page' | 'flow' | 'site';
 export type TRuleRequirement = 'context' | 'flows' | 'states';
@@ -108,6 +109,7 @@ export interface ISourceContext {
   cwd: string;
   context: TProductContext | null;
   baseUrl?: string;
+  pages?: TPageDef[];
 }
 
 export interface ISourceDefinition<O = unknown> {

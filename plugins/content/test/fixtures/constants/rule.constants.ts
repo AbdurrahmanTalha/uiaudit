@@ -2,9 +2,9 @@ export const SENTENCE_CASE_CONTEXT = { voice: { rules: ['Sentence case for butto
 
 export const BOOKING_GLOSSARY_CONTEXT = { glossary: [{ term: 'Book', avoid: ['Reserve'] }] };
 
-export const CONFIRM_PAGE_CONTEXT = {
-  pages: [{ id: 'confirm', url: '/confirm.html', mustShow: ['date', 'price', 'clinic address'] }],
-};
+export const CONFIRM_PAGE_DEFS = [
+  { id: 'confirm', url: '/confirm.html', mustShow: ['date', 'price', 'clinic address'] },
+];
 
 export const COMPLEX_PARAGRAPH =
   'Appointments necessitate prior confirmation utilising the electronic correspondence mechanism previously transmitted to your registered communication address, notwithstanding any administrative irregularities.';

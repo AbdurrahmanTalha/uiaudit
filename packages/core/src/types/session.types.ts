@@ -1,9 +1,11 @@
 import type { TProductContext } from './context.types';
 import type { IUINode } from './node.types';
 import type { IFlowRun, IPageSnapshot, ITextUnit } from './snapshot.types';
+import type { TPageDef } from './source.types';
 
 export interface IAuditSession {
   context: TProductContext | null;
+  pageDefs: TPageDef[];
   pages: IPageSnapshot[];
   flows: IFlowRun[];
   hash: string;

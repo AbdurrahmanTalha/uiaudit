@@ -46,7 +46,7 @@ export const sitemapSource = defineSource<TSitemapOptionsInput>({
   options: sitemapOptionsSchema,
   async targets(options, context) {
     const parsed = sitemapOptionsSchema.parse(options);
-    const url = resolveRootRelative(parsed.url, context.baseUrl ?? context.context?.baseUrl);
+    const url = resolveRootRelative(parsed.url, context.baseUrl);
 
     return urlsToTargets(await readSitemap(url, parsed.limit), parsed.profile);
   },

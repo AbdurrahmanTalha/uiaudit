@@ -7,20 +7,6 @@ import { baseUrlOf } from '../tasks/index';
 import type { IResolvedTarget } from '../types/index';
 import { hasScheme, resolveRootRelative } from '../utils/index';
 
-const flowStartUrl = (target: ITarget, options: ICaptureOptions): string | undefined => {
-  if (!target.flow) {
-    return undefined;
-  }
-
-  if (target.flow.start) {
-    return target.flow.start;
-  }
-
-  const firstPageId = target.flow.steps[0]?.page;
-
-  return options.context?.pages.find((page) => page.id === firstPageId)?.url;
-};
-
 const isLocalHtmlPath = (rawUrl: string): boolean => rawUrl !== '' && !hasScheme(rawUrl) && /\.html?$/i.test(rawUrl);
 
 const localFileFor = (target: ITarget, rawUrl: string, cwd: string): string | undefined => {
@@ -42,7 +28,7 @@ export const resolveTarget = async (
   options: ICaptureOptions,
   servers: StaticServerRegistry,
 ): Promise<IResolvedTarget> => {
-  const rawUrl = target.url || flowStartUrl(target, options) || '';
+  const rawUrl = target.url;
   const file = localFileFor(target, rawUrl, options.cwd);
 
   const profile = profileNameFor(

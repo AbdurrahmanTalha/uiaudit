@@ -1,4 +1,12 @@
-import type { IAuditSession, IFlowRun, IPageSnapshot, ITextUnit, IUINode, TProductContext } from '../types/index';
+import type {
+  IAuditSession,
+  IFlowRun,
+  IPageSnapshot,
+  ITextUnit,
+  IUINode,
+  TPageDef,
+  TProductContext,
+} from '../types/index';
 import { pageContentHash, stableHash } from '../utils/index';
 
 const unique = (values: string[]): string[] => [...new Set(values)];
@@ -20,7 +28,12 @@ const indexFirst = <T extends { id: string }>(items: T[]): Map<string, T> => {
   return index;
 };
 
-const sessionHash = (pages: IPageSnapshot[], flows: IFlowRun[], context: TProductContext | null): string => {
+const sessionHash = (
+  pages: IPageSnapshot[],
+  flows: IFlowRun[],
+  context: TProductContext | null,
+  pageDefs: TPageDef[],
+): string => {
   const pageKeys = pages.map((page) => [page.pageId, page.viewport.name, pageContentHash(page)]);
 
   const flowKeys = flows.map((flow) => [
@@ -29,13 +42,14 @@ const sessionHash = (pages: IPageSnapshot[], flows: IFlowRun[], context: TProduc
     flow.steps.map((step) => pageContentHash(step.snapshot)),
   ]);
 
-  return stableHash(JSON.stringify({ pageKeys, flowKeys, context }));
+  return stableHash(JSON.stringify({ pageKeys, flowKeys, context, pageDefs }));
 };
 
 export const createSession = (
   pages: IPageSnapshot[],
   flows: IFlowRun[],
   context: TProductContext | null,
+  pageDefs: TPageDef[] = [],
 ): IAuditSession => {
   const snapshots = allSnapshots(pages, flows);
   const nodes = indexFirst<IUINode>(snapshots.flatMap((page) => page.nodes));
@@ -43,9 +57,10 @@ export const createSession = (
 
   return {
     context,
+    pageDefs,
     pages,
     flows,
-    hash: sessionHash(pages, flows, context),
+    hash: sessionHash(pages, flows, context, pageDefs),
     node: (id) => nodes.get(id),
     text: (id) => texts.get(id),
     page: (pageId, viewport) =>

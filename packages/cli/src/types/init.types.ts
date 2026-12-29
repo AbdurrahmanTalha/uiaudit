@@ -23,7 +23,7 @@ export interface IPageDraft {
 
 export interface IInitDraft {
   context: TProductContextInput;
-  sourceTargets: string[];
+  pages: IPageDraft[];
   baseUrl?: string;
 }
 

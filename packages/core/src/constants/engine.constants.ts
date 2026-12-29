@@ -1,5 +1,6 @@
 import type { TRuleRequirement, TSeverity, TViewportPreset, TVisitorTarget } from '../types/index';
 
+export const MOVED_CONTEXT_KEYS = ['pages', 'flows', 'baseUrl'];
 export const CORE_VERSION = '0.2.0';
 export const CORE_PLUGIN_NAME = 'core';
 export const CORE_PREFIX = 'core';
@@ -15,7 +16,7 @@ export const MEMORY_CACHE_LIMIT = 64;
 export const SEVERITY_RANK: Record<TSeverity, number> = { error: 0, warning: 1, info: 2 };
 export const REQUIREMENT_LABELS: Record<TRuleRequirement, string> = {
   context: 'a context file (uiaudit.context.yaml)',
-  flows: 'flows (define them in the context file)',
+  flows: 'flows (add them to the flows source in your config)',
   states: 'captured interaction states (enable capture.states)',
 };
 export const ALL_RULES_MARKER = '*';

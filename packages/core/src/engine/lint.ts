@@ -9,7 +9,7 @@ import {
   EXIT_RUN_FAILURE,
 } from '../constants/index';
 import { createSession } from '../session/index';
-import { coreSourcesPlugin } from '../sources/index';
+import { coreSourcesPlugin, pageDefsOf } from '../sources/index';
 import { applySuppressions } from '../suppressions/index';
 import type {
   ICaptureError,
@@ -90,7 +90,7 @@ const runRulesOnCapture = async (
   options: ILintOptions,
 ): Promise<IRuleExecution> => {
   const { ruleSet, plugins, context } = prepared;
-  const session = createSession(capture.pages, capture.flows, context);
+  const session = createSession(capture.pages, capture.flows, context, pageDefsOf(options.config));
   const available = collectAnalyzers(plugins);
 
   const runnable = filterRunnableRules(ruleSet.rules, {

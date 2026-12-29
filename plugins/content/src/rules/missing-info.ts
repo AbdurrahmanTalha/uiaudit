@@ -1,21 +1,15 @@
-import type { IPageSnapshot, TPageDef } from '@uiaudit/core';
-import { defineRule } from '@uiaudit/core';
+import type { IPageSnapshot } from '@uiaudit/core';
+import { defineRule, pageDefFor } from '@uiaudit/core';
 import { CONTENT_CATEGORY } from '../constants/index';
-import { displayPath, isInfoPresent, isPrimaryPage, pageTextOf, quoted } from '../utils/index';
-
-const matchesPage = (definition: TPageDef, page: IPageSnapshot): boolean =>
-  definition.id === page.pageId ||
-  displayPath(definition.url) === displayPath(page.url) ||
-  page.url.endsWith(definition.url);
+import { isInfoPresent, isPrimaryPage, pageTextOf, quoted } from '../utils/index';
 
 export const missingInfo = defineRule({
   meta: {
     id: 'content/missing-info',
     category: CONTENT_CATEGORY,
-    description: 'Each page shows the information the context says it must show.',
+    description: 'Each page shows the information your config says it must show.',
     defaultSeverity: 'error',
     scope: 'page',
-    requires: ['context'],
     fixable: 'suggestion',
     docs: {
       why: 'Users cannot decide or confirm without key facts such as the price, date or address.',
@@ -24,15 +18,13 @@ export const missingInfo = defineRule({
     },
   },
   create(ctx) {
-    const definitions = ctx.context?.pages ?? [];
-
     return {
       page(page: IPageSnapshot) {
         if (!isPrimaryPage(ctx.session, page)) {
           return;
         }
 
-        const definition = definitions.find((candidate) => matchesPage(candidate, page));
+        const definition = pageDefFor(ctx.session.pageDefs, page);
 
         if (!definition) {
           return;

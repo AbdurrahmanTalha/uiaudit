@@ -20,7 +20,7 @@ describe('content plugin', () => {
       .filter((rule) => rule.meta.requires?.includes('context'))
       .map((rule) => rule.meta.id);
 
-    expect(needingContext.sort()).toEqual(['content/casing', 'content/glossary', 'content/missing-info']);
+    expect(needingContext.sort()).toEqual(['content/casing', 'content/glossary']);
   });
 });
 

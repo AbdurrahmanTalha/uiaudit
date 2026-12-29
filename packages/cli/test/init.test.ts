@@ -21,20 +21,16 @@ describe('uiaudit init', () => {
     expect(await runCli(['init', 'page.html'], memory.io)).toBe(0);
 
     const context = parse(await readFile(join(project.dir, 'uiaudit.context.yaml'), 'utf8')) as {
-      pages: { id: string; url: string; purpose?: string; primaryAction?: string }[];
       product: { name: string };
     };
-
-    expect(context.pages).toEqual([
-      { id: 'page', url: 'page.html', purpose: 'Fixture page', primaryAction: 'Book now' },
-    ]);
 
     expect(context.product.name).toBe('Fixture page');
 
     const config = await readFile(join(project.dir, 'uiaudit.config.ts'), 'utf8');
 
     expect(config).toContain("context: './uiaudit.context.yaml'");
-    expect(config).toContain('sources: [{ use: \'files\', include: ["page.html"] }]');
+    expect(config).toContain("use: 'urls'");
+    expect(config).toContain('{ id: "page", url: "page.html", purpose: "Fixture page", primaryAction: "Book now" }');
     expect(await readFile(join(project.dir, '.gitignore'), 'utf8')).toContain('.uiaudit/auth/');
 
     const again = memoryIo(project.dir);

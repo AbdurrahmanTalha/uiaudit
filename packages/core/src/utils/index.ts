@@ -3,6 +3,7 @@ export * from './errors';
 export * from './hash';
 export * from './node-state';
 export * from './page-content-hash';
+export * from './page-def';
 export * from './page-match';
 export * from './safe-stringify';
 export * from './severity';

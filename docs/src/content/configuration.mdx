@@ -1,6 +1,6 @@
 ---
 title: Configuration
-description: Choose pages, viewports and rules, and describe your product in a context file.
+description: Choose pages, flows, viewports and rules, and describe your product in a context file.
 ---
 
 uiaudit runs without any configuration. Add a config file when you want to choose pages, change rules or turn on the checks that need product knowledge.
@@ -27,7 +27,7 @@ import visual from '@uiaudit/plugin-visual';
 
 export default defineConfig({
   context: './uiaudit.context.yaml',
-  sources: [{ use: 'files', include: ['*.html'] }, { use: 'flows' }],
+  sources: [{ use: 'files', include: ['*.html'] }],
   viewports: ['desktop'],
   plugins: [visual, interaction, a11y, content],
   extends: [
@@ -43,22 +43,22 @@ export default defineConfig({
 });
 ```
 
-| Option | What it sets |
-| --- | --- |
-| `context` | Path to the context file |
-| `baseUrl` | Address that relative page URLs resolve against |
-| `sources` | Which pages to lint when you give no targets |
-| `viewports` | `mobile` (390×844), `tablet` (820×1180), `desktop` (1440×900), or `{ name, width, height }` |
-| `plugins` | Rule plugins to load |
-| `extends` | Presets to start from |
-| `rules` | Severity and options for each rule |
-| `overrides` | Different rules for some pages |
-| `ignore` | Issues to leave out |
-| `auth` | Logins for signed-in pages. See [Signed-in pages](./existing-sites.mdx#signed-in-pages) |
-| `baseline` | Path to the baseline file |
-| `maxWarnings` | Fail when there are more warnings than this |
-| `cacheDir` | Folder to cache analysis results in |
-| `capture` | `concurrency`, `timeoutMs`, `screenshots` and `states` |
+| Option        | What it sets                                                                                |
+| ------------- | ------------------------------------------------------------------------------------------- |
+| `context`     | Path to the context file                                                                    |
+| `baseUrl`     | Address that relative page URLs resolve against                                             |
+| `sources`     | Which pages to lint when you give no targets                                                |
+| `viewports`   | `mobile` (390×844), `tablet` (820×1180), `desktop` (1440×900), or `{ name, width, height }` |
+| `plugins`     | Rule plugins to load                                                                        |
+| `extends`     | Presets to start from                                                                       |
+| `rules`       | Severity and options for each rule                                                          |
+| `overrides`   | Different rules for some pages                                                              |
+| `ignore`      | Issues to leave out                                                                         |
+| `auth`        | Logins for signed-in pages. See [Signed-in pages](./existing-sites.mdx#signed-in-pages)     |
+| `baseline`    | Path to the baseline file                                                                   |
+| `maxWarnings` | Fail when there are more warnings than this                                                 |
+| `cacheDir`    | Folder to cache analysis results in                                                         |
+| `capture`     | `concurrency`, `timeoutMs`, `screenshots` and `states`                                      |
 
 ## Rules
 
@@ -84,21 +84,121 @@ Sources decide which pages to lint when you run `uiaudit` without targets.
 | Source | Options |
 | --- | --- |
 | `files` | `include` and `exclude` globs |
-| `urls` | `urls`, a list of addresses. `fromContext: true` adds the pages in the context file |
+| `urls` | `urls`, a list of addresses or [pages](#pages) |
 | `crawl` | `start`, `limit` (default 50) and `depth` (default 3) |
 | `sitemap` | `url` and `limit` (default 50) |
-| `flows` | `only`, a list of flow names. By default it runs every flow in the context file |
+| `flows` | `flows`, a list of [flows](#flows), and `only`, the names of the ones to run |
 
 ```ts
 baseUrl: 'https://example.com',
 sources: [{ use: 'sitemap', url: '/sitemap.xml', limit: 100 }],
 ```
 
-With no `sources`, uiaudit uses the pages and flows in your context file.
+With no `sources`, pass targets on the command line, as in `uiaudit page.html`.
+
+### Pages
+
+An entry in the `urls` source is an address, or a page with more detail about it:
+
+```ts
+sources: [
+  {
+    use: 'urls',
+    urls: [
+      '/about',
+      { id: 'home', url: '/', primaryAction: 'Book an appointment' },
+      { id: 'confirm', url: '/confirm', mustShow: ['date', 'time', 'price'] },
+      { id: 'search', url: '/search', do: ['fill label=Search with dentist', 'press Enter'] },
+    ],
+  },
+],
+```
+
+| Field | What it sets |
+| --- | --- |
+| `url` | Address or file path. Required |
+| `id` | Name shown in reports and used by flows. Worked out from the URL when left out |
+| `primaryAction` | Label the main button should have |
+| `mustShow` | What the page has to show |
+| `do` | [Actions](#actions) to run before the page is checked, such as opening a menu |
+| `waitFor` | Selector to wait for before the page is checked |
+| `profile` | Login to use, from `auth` |
+| `purpose`, `arrivesFrom` | Notes about what the page is for and which pages lead to it |
+
+### Flows
+
+A flow is one task a user completes across several pages, such as booking an appointment. uiaudit opens the first page in a browser, then works through the steps in order, as a user would. This catches problems that checking each page on its own would miss, like a button that does nothing.
+
+```ts
+sources: [
+  {
+    use: 'urls',
+    urls: [
+      { id: 'home', url: 'home.html' },
+      { id: 'pick-time', url: 'pick-time.html' },
+      { id: 'confirm', url: 'confirm.html' },
+    ],
+  },
+  {
+    use: 'flows',
+    flows: [
+      {
+        name: 'Book an appointment',
+        steps: [
+          { page: 'home', do: ['click text=Book an appointment'] },
+          { page: 'pick-time', do: ['click text=10:00', 'click text=Continue'] },
+          { page: 'confirm' },
+        ],
+      },
+    ],
+  },
+],
+```
+
+This flow runs like this:
+
+1. Open `home.html`, record the page, then click "Book an appointment".
+2. Record the page the click led to as `pick-time`, then choose 10:00 and click "Continue".
+3. Record the page that follows as `confirm`. It has no `do`, so the flow ends here.
+
+Only the first step loads a page by its URL. After that, your actions have to get the browser to the next page. The `page` in a later step names where you expect to be, and reports use that name.
+
+| Field | What it sets |
+| --- | --- |
+| `name` | Name shown in reports and used by `only` |
+| `steps` | At least one step, each with a `page` and an optional `do` list of [actions](#actions) |
+| `start` | ID of the page to open first. Defaults to the first step's `page`. It must be listed in the `urls` source |
+| `profile` | Login to use, from `auth` |
+| `goal` | What the user is trying to do, in your own words |
+
+Flows are checked by two rules in `@uiaudit/plugin-interaction`:
+
+- [`flow/broken-step`](./rules/flow/broken-step.md): an action fails, or nothing changes when the next step expects another page. A failed action stops the flow.
+- [`flow/label-continuity`](./rules/flow/label-continuity.md): the button you click doesn't match the title or heading of the page it opens.
+
+Other rules don't check the pages a flow passes through. They check the pages in your other sources.
+
+### Actions
+
+A `do` list, on a page or a flow step, is what uiaudit does in the browser. Actions run in order. Each one is written as a verb followed by what it acts on:
+
+| Action             | What it does                       | Example                                 |
+| ------------------ | ---------------------------------- | --------------------------------------- |
+| `click`            | Clicks an element                  | `click text=Continue`                   |
+| `hover`            | Moves the pointer over an element  | `hover text=Services`                   |
+| `check`, `uncheck` | Ticks or unticks a box             | `check label=I agree`                   |
+| `fill`             | Types into a field                 | `fill label=Email with you@example.com` |
+| `select`           | Picks an option from a dropdown    | `select label=Clinic with Leeds`        |
+| `press`            | Presses a key                      | `press Enter`                           |
+| `goto`             | Opens a URL                        | `goto https://example.com/account`      |
+| `waitfor`          | Waits until an element is visible  | `waitfor text=Booking confirmed`        |
+| `wait`             | Waits for a number of milliseconds | `wait 500`                              |
+
+Elements are found with Playwright selectors, or with `label=`, `placeholder=`, `testid=`, `alt=` and `title=`. If several match, the first is used.
 
 ## Context file
 
-`uiaudit.context.yaml` holds what uiaudit can't work out from your pages. If the file is in the current folder, uiaudit uses it even without a config.
+`uiaudit.context.yaml` describes your product: who uses it and how it should read. Pages and flows go in the config file's [sources](#sources). If the file is in the current folder, uiaudit uses it even without a config.
 
 ```yaml title="uiaudit.context.yaml"
 audience:
@@ -121,44 +221,10 @@ glossary:
 
 distinct:
   - [Bulletin, Safety bulletin]
-
-pages:
-  - id: home
-    url: home.html
-    primaryAction: Book an appointment
-  - id: pick-time
-    url: pick-time.html
-  - id: confirm
-    url: confirm.html
-    mustShow: [date, time, clinic address, price]
-
-flows:
-  - name: Book an appointment
-    steps:
-      - page: home
-        do: ["click text=Book an appointment"]
-      - page: pick-time
-        do: ["click text=10:00", "click text=Continue"]
-      - page: confirm
 ```
 
 - `glossary` lists preferred terms and the names to avoid. `abbreviationPolicy` is `never`, `define-first` or `allowed`.
 - `distinct` lists names that look alike but mean different things.
 - `voice.rules` is read for casing: sentence case, title case or upper case, for buttons, headings or both.
-- `mustShow` lists what a page has to show.
 
 The [booking example](https://github.com/AbdurrahmanTalha/uiaudit/blob/development/examples/booking/uiaudit.context.yaml) has a complete file.
-
-### Actions
-
-Page and flow `do` lists accept these actions:
-
-| Action | Example |
-| --- | --- |
-| `click`, `hover`, `check`, `uncheck`, `waitfor` | `click text=Continue` |
-| `fill`, `select` | `fill label=Email with you@example.com` |
-| `press` | `press Enter` |
-| `goto` | `goto /account` |
-| `wait` | `wait 500` |
-
-Targets are Playwright selectors, or `label=`, `placeholder=`, `testid=`, `alt=` and `title=`.

@@ -26,7 +26,7 @@ description: "Every built-in rule, grouped by plugin."
 | [`flow/broken-step`](./flow/broken-step.md) | flow | error | Every action in a flow should work and move the user forward. |
 | [`flow/label-continuity`](./flow/label-continuity.md) | flow | warning | The control that moves a flow forward should name the page it leads to. |
 | [`nav/position-shift`](./nav/position-shift.md) | site | warning | The header and navigation should stay in the same place with the same links on every page. |
-| [`page/primary-action`](./page/primary-action.md) | page | warning | Each page should have one visually dominant main action, labelled as the context expects. |
+| [`page/primary-action`](./page/primary-action.md) | page | warning | Each page should have one visually dominant main action, labelled as your config expects. |
 | [`state/inconsistent-hover`](./state/inconsistent-hover.md) | site | warning | Elements that look the same should react to hover the same way. |
 | [`state/missing-focus`](./state/missing-focus.md) | node | error | Interactive elements should change visibly when they receive keyboard focus. |
 
@@ -52,7 +52,7 @@ description: "Every built-in rule, grouped by plugin."
 | [`content/inclusive`](./content/inclusive.md) | text | warning | Avoid gendered, ableist and other non-inclusive language. |
 | [`content/label-destination`](./content/label-destination.md) | site | warning | Link and button text should match the title of the page it leads to. |
 | [`content/length`](./content/length.md) | text | warning | Text should stay within the word or sentence limit for its role. |
-| [`content/missing-info`](./content/missing-info.md) | page | error | Each page shows the information the context says it must show. |
+| [`content/missing-info`](./content/missing-info.md) | page | error | Each page shows the information your config says it must show. |
 | [`content/placeholder-label`](./content/placeholder-label.md) | node | warning | Form fields need a real label, not just placeholder text. |
 | [`content/readability`](./content/readability.md) | page | warning | Text should not be harder to read than the audience's reading level. |
 | [`content/term-variants`](./content/term-variants.md) | site | error | One concept should have one name across the whole site. |

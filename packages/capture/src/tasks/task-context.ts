@@ -31,5 +31,4 @@ export const reportLoginRedirect = (run: ICaptureRun, profile: string, targetId:
 
 export const timeoutOf = (options: ICaptureOptions): number => options.timeoutMs ?? DEFAULT_TIMEOUT_MS;
 
-export const baseUrlOf = (options: ICaptureOptions): string | undefined =>
-  options.baseUrl ?? options.context?.baseUrl ?? undefined;
+export const baseUrlOf = (options: ICaptureOptions): string | undefined => options.baseUrl;

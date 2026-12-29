@@ -1,5 +1,5 @@
 import type { TFlowDef, TProductContext, TProductContextInput } from '@uiaudit/core';
-import { flowDefSchema, productContextSchema } from '@uiaudit/core';
+import { flowDefSchema, parseContext } from '@uiaudit/core';
 import { DEFAULT_PAGE_ID } from '../constants/index';
 import type { IRuleTesterCase, IRuleTesterOptions, TFixturePages } from '../types/index';
 
@@ -14,18 +14,10 @@ const mergedContextInput = (tester: IRuleTesterOptions, testCase: IRuleTesterCas
 export const caseFlows = (testCase: IRuleTesterCase<unknown>): TFlowDef[] =>
   (testCase.flows ?? []).map((flow) => flowDefSchema.parse(flow));
 
-export const caseContext = (tester: IRuleTesterOptions, testCase: IRuleTesterCase<unknown>): TProductContext | null => {
-  if (!hasContextInput(tester, testCase)) {
-    return null;
-  }
-
-  const context = productContextSchema.parse(mergedContextInput(tester, testCase));
-
-  return { ...context, flows: [...context.flows, ...caseFlows(testCase)] };
-};
-
-export const flowsToRun = (context: TProductContext | null, testCase: IRuleTesterCase<unknown>): TFlowDef[] =>
-  context ? context.flows : caseFlows(testCase);
+export const caseContext = (tester: IRuleTesterOptions, testCase: IRuleTesterCase<unknown>): TProductContext | null =>
+  hasContextInput(tester, testCase)
+    ? parseContext(mergedContextInput(tester, testCase), 'of the RuleTester case')
+    : null;
 
 export const casePages = (testCase: IRuleTesterCase<unknown>): TFixturePages => {
   const pages: TFixturePages = { ...(testCase.pages ?? {}) };

@@ -2,15 +2,8 @@ import { mkdirSync, mkdtempSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
-import type { ICaptureOptions, ICapturer, ITarget, IUiauditConfig } from '../src/index';
-import {
-  coreSourcesPlugin,
-  lint,
-  lintResultJsonSchema,
-  lintResultSchema,
-  parseContext,
-  resolveTargetArgs,
-} from '../src/index';
+import type { ICaptureOptions, ICapturer, ISourceConfig, ITarget, IUiauditConfig } from '../src/index';
+import { coreSourcesPlugin, lint, lintResultJsonSchema, lintResultSchema, resolveTargetArgs } from '../src/index';
 import { makeNode, makePage, makePlugin, reportEveryNodeRule } from './helpers/index';
 
 const recordingCapturer = () => {
@@ -83,22 +76,25 @@ describe('core sources', () => {
     expect(calls[0]?.options.viewports.map((viewport) => viewport.name)).toEqual(['desktop']);
   });
 
-  it('builds url and flow targets from the context', async () => {
-    const context = parseContext(
-      {
-        baseUrl: 'http://clinic.test',
-        pages: [
-          { id: 'home', url: '/' },
-          { id: 'pick', url: '/book/time', profile: null },
-        ],
-        flows: [{ name: 'Book', steps: [{ page: 'home' }, { page: 'pick' }] }],
-      },
-      'inline',
-    );
+  it('builds url and flow targets from the config sources', async () => {
+    const config: IUiauditConfig = {
+      plugins: [plugin],
+      baseUrl: 'http://clinic.test',
+      sources: [
+        {
+          use: 'urls',
+          urls: [
+            { id: 'home', url: '/' },
+            { id: 'pick', url: '/book/time', profile: null },
+          ],
+        },
+        { use: 'flows', flows: [{ name: 'Book', steps: [{ page: 'home' }, { page: 'pick' }] }] },
+      ],
+    };
 
     const { capturer, calls } = recordingCapturer();
 
-    await lint({ cwd: process.cwd(), config: { plugins: [plugin] }, context, capturer });
+    await lint({ cwd: process.cwd(), config, capturer });
 
     expect(calls[0]?.targets.map((target) => [target.id, target.url])).toEqual([
       ['home', 'http://clinic.test/'],
@@ -108,6 +104,14 @@ describe('core sources', () => {
 
     expect(calls[0]?.targets[1]?.profile).toBeNull();
     expect(calls[0]?.targets[2]?.flow?.name).toBe('Book');
+  });
+
+  it('rejects options that no longer exist', async () => {
+    const { capturer } = recordingCapturer();
+    const run = (source: ISourceConfig) => lint({ cwd: process.cwd(), config: { sources: [source] }, capturer });
+
+    await expect(run({ use: 'urls', fromContext: true })).rejects.toThrow(/fromContext/);
+    await expect(run({ use: 'flows' })).rejects.toThrow(/flows: Required/);
   });
 
   it('validates source options and rejects unknown sources', async () => {
