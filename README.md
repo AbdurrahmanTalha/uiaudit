@@ -2,8 +2,6 @@
 
 A linter for rendered web pages. It opens your pages in Chromium, compares them as one site, and reports inconsistencies that code linters can't see.
 
-**Website:** [uiaudit.dev](https://uiaudit.dev)
-
 [![npm](https://img.shields.io/npm/v/@uiaudit/cli.svg)](https://www.npmjs.com/package/@uiaudit/cli)
 [![node](https://img.shields.io/node/v/@uiaudit/cli.svg)](https://nodejs.org)
 [![license](https://img.shields.io/npm/l/@uiaudit/cli.svg)](./LICENSE)
@@ -99,7 +97,8 @@ Pages and user flows go in `sources`. `init` also writes `uiaudit.context.yaml`,
 
 ## Documentation
 
-- [Getting started](https://uiaudit.dev/docs/)
+Check out our [homepage](https://uiaudit.dev) to learn more about uiaudit, or directly head to the [Getting Started guide](https://uiaudit.dev/docs/) to start using uiaudit.
+
 - [All commands](https://uiaudit.dev/docs/commands/)
 - [Adding it to an existing site](https://uiaudit.dev/docs/existing-sites/)
 - [Running in CI](https://uiaudit.dev/docs/ci/)
