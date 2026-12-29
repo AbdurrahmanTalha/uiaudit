@@ -17,7 +17,7 @@ const optional = <K extends string, V>(key: K, value: V | undefined): Partial<Re
 export const captureOptionsFor = (request: ISnapshotRequest): ICaptureOptions => {
   const { options, plugins, context } = request;
   const config = options.config;
-  const baseUrl = config.baseUrl ?? context?.baseUrl;
+  const baseUrl = config.baseUrl;
 
   return {
     cwd: options.cwd,
@@ -45,7 +45,7 @@ const resolveTargets = async (request: ISnapshotRequest): Promise<ITarget[]> => 
     return options.targets;
   }
 
-  const baseUrl = options.config.baseUrl ?? context?.baseUrl;
+  const baseUrl = options.config.baseUrl;
 
   return targetsFromSources(options.config, plugins, { cwd: options.cwd, context, ...optional('baseUrl', baseUrl) });
 };
@@ -54,9 +54,7 @@ const captureWith = async (capturer: ICapturer, request: ISnapshotRequest): Prom
   const targets = await resolveTargets(request);
 
   if (targets.length === 0) {
-    throw new UiauditConfigError(
-      'Nothing to lint: pass files or URLs, or configure sources (or pages/flows in the context file).',
-    );
+    throw new UiauditConfigError('Nothing to lint: pass files or URLs, or configure sources in your config file.');
   }
 
   return capturer.capture(targets, captureOptionsFor(request));

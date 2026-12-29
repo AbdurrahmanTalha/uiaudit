@@ -1,7 +1,7 @@
 import { mkdtempSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import type { ICapturer, TProductContext } from '@uiaudit/core';
+import type { ICapturer, TFlowDef } from '@uiaudit/core';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { createCapturer } from '../src/index';
 import { optionsFor } from './helpers/index';
@@ -22,7 +22,7 @@ describe('HTTP error status', () => {
         { page: 'start', do: actions },
         { page: 'end', do: [] },
       ],
-    } as TProductContext['flows'][number],
+    } as TFlowDef,
   });
 
   beforeAll(async () => {

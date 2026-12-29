@@ -1,7 +1,7 @@
 import { copyFileSync, mkdtempSync, readdirSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import type { ICapturer, TProductContext } from '@uiaudit/core';
+import type { ICapturer, TFlowDef } from '@uiaudit/core';
 import { pino } from 'pino';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { createCapturer } from '../src/index';
@@ -10,7 +10,7 @@ import { DESKTOP, FIXTURES_DIR, optionsFor } from './helpers/index';
 const MOBILE = { name: 'mobile', width: 390, height: 844 };
 
 const bookingFlow = (steps: { page: string; do: string[] }[]) =>
-  ({ name: 'Book an appointment', goal: 'Book for 6 June', steps }) as TProductContext['flows'][number];
+  ({ name: 'Book an appointment', goal: 'Book for 6 June', steps }) as TFlowDef;
 
 describe('createCapturer', () => {
   let capturer: ICapturer;

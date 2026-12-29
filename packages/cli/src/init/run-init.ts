@@ -1,24 +1,16 @@
 import { existsSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { ensureAuthGitignore } from '@uiaudit/capture';
-import type { IPageSnapshot, IPluginDefinition, TProductContextInput } from '@uiaudit/core';
+import type { IPluginDefinition, TProductContextInput } from '@uiaudit/core';
 import { isConfigError } from '@uiaudit/core';
 import { DEFAULT_CONFIG_FILE, DEFAULT_CONTEXT_FILE, TITLE_SEPARATOR_PATTERN } from '../constants/index';
 import { defaultPlugins, resolveRunConfig, withBuiltinPlugins } from '../runtime/index';
 import type { IInitDraft, IInitOptions, IInitOutcome, IPageDraft, TGlossaryDraft } from '../types/index';
-import { projectRelative, writeTextFile } from '../utils/index';
+import { writeTextFile } from '../utils/index';
 import { captureForInit, initTargets, isUrlTarget } from './collect-snapshots';
 import { draftGlossary } from './draft-glossary';
 import { draftPages } from './draft-pages';
 import { renderConfigSource, renderContextYaml } from './render-init-files';
-
-const contextPages = (pages: IPageDraft[]): TProductContextInput['pages'] =>
-  pages.map((page) => ({
-    id: page.id,
-    url: page.url,
-    ...(page.title ? { purpose: page.title } : {}),
-    ...(page.primaryAction ? { primaryAction: page.primaryAction } : {}),
-  }));
 
 const productFromTitles = (pages: IPageDraft[]): string =>
   pages
@@ -26,16 +18,10 @@ const productFromTitles = (pages: IPageDraft[]): string =>
     ?.title.split(TITLE_SEPARATOR_PATTERN)[0]
     ?.trim() ?? '';
 
-const buildContext = (
-  pages: IPageDraft[],
-  glossary: TGlossaryDraft[],
-  baseUrl: string | undefined,
-): TProductContextInput => ({
+const buildContext = (pages: IPageDraft[], glossary: TGlossaryDraft[]): TProductContextInput => ({
   product: { name: productFromTitles(pages), purpose: '', domain: '' },
   audience: { who: '', readingLevel: 8 },
   glossary,
-  ...(baseUrl ? { baseUrl } : {}),
-  pages: contextPages(pages),
 });
 
 const writeIfAllowed = async (path: string, content: string, force: boolean): Promise<boolean> => {
@@ -47,15 +33,6 @@ const writeIfAllowed = async (path: string, content: string, force: boolean): Pr
 
   return true;
 };
-
-const sourceFilesFor = (options: IInitOptions, snapshots: IPageSnapshot[]): string[] =>
-  isUrlTarget(options.target)
-    ? []
-    : [
-        ...new Set(
-          snapshots.flatMap((snapshot) => (snapshot.file ? [projectRelative(options.cwd, snapshot.file)] : [])),
-        ),
-      ];
 
 const pluginsForInit = async (cwd: string): Promise<IPluginDefinition[]> => {
   try {
@@ -77,8 +54,8 @@ export const runInit = async (options: IInitOptions): Promise<IInitOutcome> => {
   const glossary = await draftGlossary(snapshots, plugins, options.cwd);
 
   const draft: IInitDraft = {
-    context: buildContext(pages, glossary, baseUrl),
-    sourceTargets: sourceFilesFor(options, snapshots),
+    context: buildContext(pages, glossary),
+    pages,
     ...(baseUrl ? { baseUrl } : {}),
   };
 

@@ -4,8 +4,10 @@ import { runInit } from '../init/index';
 import type { ICommandEnv, IInitOutcome } from '../types/index';
 
 const describeOutcome = (outcome: IInitOutcome, cwd: string): string[] => [
-  `${outcome.wroteConfig ? 'Wrote' : 'Kept existing'} ${relative(cwd, outcome.configPath)}`,
-  `${outcome.wroteContext ? 'Wrote' : 'Kept existing'} ${relative(cwd, outcome.contextPath)} (${outcome.pages} page(s), ${outcome.glossary} glossary entr${outcome.glossary === 1 ? 'y' : 'ies'})`,
+  outcome.wroteConfig
+    ? `Wrote ${relative(cwd, outcome.configPath)} (${outcome.pages} page(s))`
+    : `Kept existing ${relative(cwd, outcome.configPath)}`,
+  `${outcome.wroteContext ? 'Wrote' : 'Kept existing'} ${relative(cwd, outcome.contextPath)} (${outcome.glossary} glossary entr${outcome.glossary === 1 ? 'y' : 'ies'})`,
   'Fill in product, audience and page purposes.',
   ...(outcome.gitignoreUpdated ? ['Added .uiaudit/auth/ to .gitignore'] : []),
   ...(!outcome.wroteConfig || !outcome.wroteContext ? ['Use --force to overwrite existing files.'] : []),

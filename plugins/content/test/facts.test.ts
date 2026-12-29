@@ -1,6 +1,6 @@
 import contentPlugin, { format, missingInfo } from '@uiaudit/plugin-content';
 import { RuleTester } from '@uiaudit/testing';
-import { CONFIRM_PAGE_CONTEXT } from './fixtures/index';
+import { CONFIRM_PAGE_DEFS } from './fixtures/index';
 
 const tester = new RuleTester({ plugins: [contentPlugin] });
 
@@ -48,21 +48,21 @@ tester.run(missingInfo, {
         confirm:
           '<h1>Confirm</h1><p>Date: 6 June 2025</p><p>Total: £40</p><p>Clinic address: 1 High Street, London</p>',
       },
-      context: CONFIRM_PAGE_CONTEXT,
+      pageDefs: CONFIRM_PAGE_DEFS,
     },
-    { name: 'pages without mustShow are ignored', pages: { home: '<h1>Home</h1>' }, context: CONFIRM_PAGE_CONTEXT },
+    { name: 'pages without mustShow are ignored', pages: { home: '<h1>Home</h1>' }, pageDefs: CONFIRM_PAGE_DEFS },
   ],
   invalid: [
     {
       name: 'price missing',
       pages: { confirm: '<h1>Confirm</h1><p>Date: 6 June 2025</p><p>Clinic address: 1 High Street, London</p>' },
-      context: CONFIRM_PAGE_CONTEXT,
+      pageDefs: CONFIRM_PAGE_DEFS,
       issues: [{ messageIncludes: '"price" is not shown on confirm', pageId: 'confirm' }],
     },
     {
       name: 'address missing',
       pages: { confirm: '<h1>Confirm</h1><p>Monday 6 June, £40</p>' },
-      context: CONFIRM_PAGE_CONTEXT,
+      pageDefs: CONFIRM_PAGE_DEFS,
       issues: [{ messageIncludes: '"clinic address" is not shown on confirm' }],
     },
   ],

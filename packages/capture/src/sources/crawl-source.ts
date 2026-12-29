@@ -8,7 +8,7 @@ import { sameOriginPageLinks } from './html-links';
 import { urlsToTargets } from './to-targets';
 
 const startUrlOf = (options: TCrawlOptions, context: ISourceContext): string => {
-  const base = context.baseUrl ?? context.context?.baseUrl;
+  const base = context.baseUrl;
   const start = options.start ?? base;
 
   if (!start) {

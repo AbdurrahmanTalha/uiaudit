@@ -55,7 +55,7 @@ See [all 36 rules](docs/src/content/rules/index.md).
 ## Limitations
 
 - **Passing the accessibility rules doesn't prove your site is accessible.** Test with a keyboard and a screen reader too.
-- **Five rules need a context file.** They check against things uiaudit can't guess, such as your glossary, casing rules and user flows. Without the file, uiaudit skips them and tells you so.
+- **Some rules need to be told about your product.** Casing and glossary checks need a context file, required page content needs `mustShow`, and flow checks need a flow in your config.
 
 ## Configuration
 
@@ -77,7 +77,7 @@ import visual from '@uiaudit/plugin-visual';
 
 export default defineConfig({
   context: './uiaudit.context.yaml',
-  sources: [{ use: 'files', include: ['*.html'] }, { use: 'flows' }],
+  sources: [{ use: 'files', include: ['*.html'] }],
   viewports: ['desktop'],
   plugins: [visual, interaction, a11y, content],
   extends: [
@@ -93,7 +93,7 @@ export default defineConfig({
 });
 ```
 
-`init` also writes `uiaudit.context.yaml`, which holds your glossary, voice and tone rules, and user flows. See the [configuration guide](docs/src/content/configuration.mdx).
+Pages and user flows go in `sources`. `init` also writes `uiaudit.context.yaml`, which holds your glossary and voice and tone rules. See the [configuration guide](docs/src/content/configuration.mdx).
 
 ## Documentation
 

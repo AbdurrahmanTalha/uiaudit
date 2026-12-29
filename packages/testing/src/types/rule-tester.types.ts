@@ -3,6 +3,7 @@ import type {
   IIssue,
   IPluginDefinition,
   IRuleDefinition,
+  TPageDefInput,
   TProductContextInput,
   TSeverity,
   TViewportSpec,
@@ -18,6 +19,7 @@ export interface IRuleTesterOptions {
   css?: string;
   plugins?: IPluginDefinition[];
   context?: TProductContextInput;
+  pageDefs?: TPageDefInput[];
   states?: boolean;
   a11y?: boolean;
 }
@@ -28,6 +30,7 @@ export interface IRuleTesterCase<O = TRuleOptions> {
   pages?: TFixturePages;
   css?: string;
   context?: TProductContextInput;
+  pageDefs?: TPageDefInput[];
   flows?: TFlowDefInput[];
   options?: O;
   viewports?: TViewportSpec[];

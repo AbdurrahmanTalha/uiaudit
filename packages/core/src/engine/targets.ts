@@ -1,3 +1,4 @@
+import { pageDefsOf } from '../sources/index';
 import type {
   IPluginDefinition,
   ISourceConfig,
@@ -5,7 +6,6 @@ import type {
   ISourceDefinition,
   ITarget,
   IUiauditConfig,
-  TProductContext,
 } from '../types/index';
 import { describeZodError, UiauditConfigError } from '../utils/index';
 
@@ -24,11 +24,6 @@ const collectSources = (plugins: readonly IPluginDefinition[]): Map<string, ISou
 
   return sources;
 };
-
-export const defaultSourceConfigs = (context: TProductContext | null): ISourceConfig[] => [
-  ...(context && context.pages.length > 0 ? [{ use: 'urls', fromContext: true }] : []),
-  ...(context && context.flows.length > 0 ? [{ use: 'flows' }] : []),
-];
 
 const sourceOptions = (source: ISourceDefinition<unknown>, config: ISourceConfig): unknown => {
   const { use, ...raw } = config;
@@ -64,10 +59,10 @@ export const targetsFromSources = async (
   ctx: ISourceContext,
 ): Promise<ITarget[]> => {
   const sources = collectSources(plugins);
-  const configs = config.sources && config.sources.length > 0 ? config.sources : defaultSourceConfigs(ctx.context);
+  const sourceContext = { ...ctx, pages: pageDefsOf(config) };
   const targets: ITarget[] = [];
 
-  for (const sourceConfig of configs) {
+  for (const sourceConfig of config.sources ?? []) {
     const source = sources.get(sourceConfig.use);
 
     if (!source) {
@@ -76,7 +71,7 @@ export const targetsFromSources = async (
       );
     }
 
-    targets.push(...(await source.targets(sourceOptions(source, sourceConfig), ctx)));
+    targets.push(...(await source.targets(sourceOptions(source, sourceConfig), sourceContext)));
   }
 
   return uniqueById(targets);

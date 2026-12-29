@@ -159,7 +159,7 @@ describe('visitor dispatch', () => {
 
     expect(result.notices).toEqual([
       'Skipped 1 rule(s) that need a context file (uiaudit.context.yaml): test/ctx.',
-      'Skipped 1 rule(s) that need flows (define them in the context file): test/flows.',
+      'Skipped 1 rule(s) that need flows (add them to the flows source in your config): test/flows.',
     ]);
   });
 });

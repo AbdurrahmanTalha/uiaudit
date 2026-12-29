@@ -3,7 +3,7 @@ import { lint, resolveViewports } from '@uiaudit/core';
 import { A11Y_RULE_PREFIX, STATES_REQUIREMENT } from '../constants/index';
 import { renderFixture } from '../fixtures/index';
 import type { ICaseRunInput, IRuleTesterCase, IRuleTesterOptions } from '../types/index';
-import { caseContext, caseCss, casePages, flowsToRun } from './case-fixture';
+import { caseContext, caseCss, caseFlows, casePages } from './case-fixture';
 import { buildSyntheticPlugin, extractorsOf } from './synthetic-plugin';
 
 const needsStates = <O>(rule: IRuleDefinition<O>, tester: IRuleTesterOptions): boolean =>
@@ -23,7 +23,7 @@ export const runRuleCase = async <O>({ rule, testCase, tester }: ICaseRunInput<O
     pages: casePages(testCase),
     css: caseCss(tester, testCase),
     viewports: caseViewports(tester, testCase),
-    flows: flowsToRun(context, testCase),
+    flows: caseFlows(testCase),
     context,
     extractors: extractorsOf(plugins),
     states: needsStates(rule, tester),
@@ -34,6 +34,7 @@ export const runRuleCase = async <O>({ rule, testCase, tester }: ICaseRunInput<O
     cwd: rendered.location.directory,
     config: {
       plugins: [buildSyntheticPlugin(rule, plugins)],
+      sources: [{ use: 'urls', urls: testCase.pageDefs ?? tester.pageDefs ?? [] }],
       rules: { [rule.meta.id]: [rule.meta.defaultSeverity, (testCase.options ?? {}) as Record<string, unknown>] },
     },
     context,
