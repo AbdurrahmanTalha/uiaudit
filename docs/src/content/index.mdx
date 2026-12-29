@@ -28,10 +28,10 @@ npx playwright install chromium
 Point uiaudit at files, folders, globs or URLs:
 
 ```bash
+npx uiaudit https://example.com
 npx uiaudit index.html
 npx uiaudit ./dist
 npx uiaudit "pages/**/*.html"
-npx uiaudit https://example.com
 ```
 
 A URL lints that one page. To lint a whole site, list several URLs or set up a [source](./configuration.mdx#sources).
@@ -59,7 +59,7 @@ npx uiaudit explain color/near-duplicate
 For an HTML report with every issue marked on a screenshot, run:
 
 ```bash
-npx uiaudit ./dist -f html -o report.html
+npx uiaudit https://example.com -f html -o report.html
 ```
 
 ## Limitations
