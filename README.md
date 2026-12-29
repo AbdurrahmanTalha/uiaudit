@@ -50,7 +50,7 @@ If the install didn't download Chromium, run `npx playwright install chromium`.
 | Accessibility | The axe-core checks (contrast, accessible names, alt text, labels), plus a 24px minimum target size  |
 | Content       | One concept with several names, undefined abbreviations, vague link text, mixed date formats         |
 
-See [all 36 rules](docs/src/content/rules/index.md).
+See [all 36 rules](https://uiaudit.dev/docs/rules/).
 
 ## Limitations
 
@@ -93,16 +93,16 @@ export default defineConfig({
 });
 ```
 
-Pages and user flows go in `sources`. `init` also writes `uiaudit.context.yaml`, which holds your glossary and voice and tone rules. See the [configuration guide](docs/src/content/configuration.mdx).
+Pages and user flows go in `sources`. `init` also writes `uiaudit.context.yaml`, which holds your glossary and voice and tone rules. See the [configuration guide](https://uiaudit.dev/docs/configuration/).
 
 ## Documentation
 
-- [Getting started](docs/src/content/index.mdx)
-- [All commands](docs/src/content/commands.mdx)
-- [Adding it to an existing site](docs/src/content/existing-sites.mdx)
-- [Running in CI](docs/src/content/ci.mdx)
-- [Writing your own rules](docs/src/content/writing-rules.mdx)
-- [Contributing](docs/src/content/contributing.mdx)
+- [Getting started](https://uiaudit.dev/docs/)
+- [All commands](https://uiaudit.dev/docs/commands/)
+- [Adding it to an existing site](https://uiaudit.dev/docs/existing-sites/)
+- [Running in CI](https://uiaudit.dev/docs/ci/)
+- [Writing your own rules](https://uiaudit.dev/docs/writing-rules/)
+- [Contributing](https://uiaudit.dev/docs/contributing/)
 
 ## License
 
