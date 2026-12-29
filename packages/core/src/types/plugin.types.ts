@@ -7,7 +7,7 @@ import type { IFlowRun, IPageSnapshot, ITextUnit } from './snapshot.types';
 
 export type TRuleScope = 'node' | 'text' | 'page' | 'flow' | 'site';
 export type TRuleRequirement = 'context' | 'flows' | 'states';
-export type TRuleFixable = 'suggestion' | 'html';
+export type TRuleFixable = 'suggestion';
 export type TVisitorFn<T> = (x: T) => void | Promise<void>;
 export type TRuleSetting = TSeverityLevel | [TSeverityLevel, Record<string, unknown>?];
 

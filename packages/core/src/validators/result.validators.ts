@@ -4,18 +4,7 @@ export const severitySchema = z.enum(['error', 'warning', 'info']);
 
 export const boxSchema = z.object({ x: z.number(), y: z.number(), w: z.number(), h: z.number() });
 
-export const fixPatchSchema = z.object({
-  selector: z.string(),
-  op: z.enum(['set-attr', 'remove-attr', 'set-style', 'set-text', 'replace-outer']),
-  name: z.string().optional(),
-  value: z.string().optional(),
-});
-
-export const fixSchema = z.object({
-  kind: z.enum(['suggestion', 'html']),
-  text: z.string(),
-  patch: fixPatchSchema.optional(),
-});
+export const fixSchema = z.object({ kind: z.literal('suggestion'), text: z.string() });
 
 export const rewriteSchema = z.object({ before: z.string(), after: z.string() });
 

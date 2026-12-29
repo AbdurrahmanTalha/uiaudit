@@ -7,7 +7,7 @@ import { runCli } from '../src/index';
 import type { ITestProject } from './helpers/index';
 import { createProject, memoryIo } from './helpers/index';
 
-describe('fix, baseline and audit', () => {
+describe('baseline and audit', () => {
   let project: ITestProject;
 
   beforeEach(async () => {
@@ -15,19 +15,6 @@ describe('fix, baseline and audit', () => {
   });
 
   afterEach(async () => project.cleanup());
-
-  it('previews and applies html fixes', async () => {
-    const preview = memoryIo(project.dir);
-
-    expect(await runCli(['fix', 'page.html', '--dry-run'], preview.io)).toBe(0);
-    expect(preview.err()).toContain('page.html: 1 fix would be applied');
-    expect(await readFile(join(project.dir, 'page.html'), 'utf8')).not.toContain('alt=');
-
-    const apply = memoryIo(project.dir);
-
-    expect(await runCli(['fix', 'page.html'], apply.io)).toBe(0);
-    expect(await readFile(join(project.dir, 'page.html'), 'utf8')).toContain('alt=""');
-  });
 
   it('saves a baseline so later runs report only new issues', async () => {
     const save = memoryIo(project.dir);

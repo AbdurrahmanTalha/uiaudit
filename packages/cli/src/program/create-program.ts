@@ -4,7 +4,6 @@ import {
   registerAuthCommand,
   registerBaselineCommand,
   registerExplainCommand,
-  registerFixCommand,
   registerGlossaryCommand,
   registerInitCommand,
   registerLintCommand,
@@ -19,7 +18,6 @@ const registerCommands = (program: Command, env: ICommandEnv): void => {
   registerLintCommand(program, env);
   registerExplainCommand(program, env);
   registerRulesCommand(program, env);
-  registerFixCommand(program, env);
   registerWatchCommand(program, env);
   registerInitCommand(program, env);
   registerAuthCommand(program, env);

@@ -36,7 +36,7 @@ export const describeRule = ({ rule, plugin }: IRuleEntry): IRuleDescription => 
     description: meta.description,
     scope: meta.scope,
     defaultSeverity: meta.defaultSeverity,
-    fixable: meta.fixable ?? null,
+    fixable: meta.fixable ? 'suggestion' : null,
     docs: meta.docs,
     options: describeOptions(meta.options as unknown as IZodLike | undefined),
     uses: meta.uses ?? [],

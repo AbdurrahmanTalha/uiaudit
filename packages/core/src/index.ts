@@ -3,7 +3,6 @@ export * from './config/index';
 export * from './constants/index';
 export * from './define/index';
 export * from './engine/index';
-export * from './fixes/index';
 export * from './rules/index';
 export * from './schema/index';
 export * from './session/index';

@@ -54,7 +54,6 @@ See [all 36 rules](docs/src/content/rules/index.md).
 
 ## Limitations
 
-- **Automatic fixes only apply to local `.html` files.** If a framework or build step generates your HTML, make the change in your source instead.
 - **Passing the accessibility rules doesn't prove your site is accessible.** Test with a keyboard and a screen reader too.
 - **Five rules need a context file.** They check against things uiaudit can't guess, such as your glossary, casing rules and user flows. Without the file, uiaudit skips them and tells you so.
 

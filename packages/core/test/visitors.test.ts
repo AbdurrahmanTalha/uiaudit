@@ -1,6 +1,6 @@
 import { pino } from 'pino';
 import { describe, expect, it } from 'vitest';
-import type { IUiauditConfig } from '../src/index';
+import type { IFix, IUiauditConfig } from '../src/index';
 import { lint } from '../src/index';
 import { makeNode, makePage, makePlugin, makeRule, makeText } from './helpers/index';
 
@@ -95,6 +95,22 @@ describe('visitor dispatch', () => {
 
     expect(issue?.fingerprint).toMatch(/^[0-9a-f]{16}$/);
     expect(result.rules.map((r) => r.id)).toContain('test/report');
+  });
+
+  it('reduces fixes from older plugins to a suggestion', async () => {
+    const legacyFix = { kind: 'html', text: 'Add alt=""', patch: { selector: 'img', op: 'set-attr' } };
+    const rule = makeRule('test/legacy', (ctx) => ({
+      page: () => ctx.report({ message: 'legacy', fix: legacyFix as unknown as IFix }),
+    }));
+
+    const config: IUiauditConfig = {
+      plugins: [makePlugin({ name: 'test', rules: [rule] })],
+      rules: { 'test/legacy': 'warn' },
+    };
+
+    const { result } = await lint({ cwd: process.cwd(), config, snapshots: { pages: [page] } });
+
+    expect(result.issues[0]?.fix).toEqual({ kind: 'suggestion', text: 'Add alt=""' });
   });
 
   it('applies per-page overrides by page id and url path', async () => {

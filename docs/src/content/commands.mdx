@@ -14,7 +14,6 @@ Run any command with `--help` to see its options.
 | `uiaudit audit [targets...]` | Lint, then print a pass, warn or fail summary |
 | `uiaudit audit --changed` | Report only on pages that changed since the baseline |
 | `uiaudit watch <file>` | Lint a file again on every save |
-| `uiaudit fix [targets...]` | Apply fixes to local `.html` files. Add `--dry-run` to preview them |
 
 Targets are HTML files, folders, globs or URLs.
 
@@ -48,7 +47,7 @@ Both accept `--json`.
 
 ## Lint flags
 
-These work with the linting commands. `fix`, `baseline save` and `glossary review` take the target flags in the first table, but not the report flags in the second.
+These work with the linting commands. `baseline save` and `glossary review` take the target flags in the first table, but not the report flags in the second.
 
 | Target flag | What it does |
 | --- | --- |

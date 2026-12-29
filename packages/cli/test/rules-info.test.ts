@@ -43,7 +43,7 @@ describe('explain and rules', () => {
 
     expect(byId.get('test/empty-button')?.status).toBe('error');
     expect(byId.get('test/long-text')?.status).toBe('warning');
-    expect(byId.get('test/img-alt')?.fixable).toBe('html');
+    expect(byId.get('test/img-alt')?.fixable).toBe('suggestion');
 
     const table = memoryIo(project.dir);
 
