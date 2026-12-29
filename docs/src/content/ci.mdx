@@ -1,0 +1,89 @@
+---
+title: Running in CI
+description: Fail pull requests that add new issues.
+---
+
+## GitHub Actions
+
+The `github` format adds annotations to the pull request:
+
+```yaml title=".github/workflows/uiaudit.yml"
+name: uiaudit
+
+on: pull_request
+
+jobs:
+  uiaudit:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npx playwright install --with-deps chromium
+      - run: npm run build
+      - run: npx uiaudit ./dist --format github --max-warnings 0
+```
+
+Replace `./dist` with your build folder or the URL of a preview deploy.
+
+The `@uiaudit/action` package can't be referenced with `uses:` yet, because its built files aren't in the repository. Use the CLI as shown above.
+
+## Other CI systems
+
+Any system that runs Node works. uiaudit exits with a [non-zero code](./commands.mdx#exit-codes) when the check fails. Save a report as a build artifact with:
+
+```bash
+npx uiaudit ./dist -f html -o report.html
+```
+
+## Fail only on new issues
+
+[Save a baseline](./existing-sites.mdx#save-a-baseline) and commit `.uiaudit/baseline.json`. uiaudit finds it automatically, so the command stays the same.
+
+## Signed-in pages
+
+Export a saved session and store it as a secret:
+
+```bash
+npx uiaudit auth export member
+```
+
+Pass the secret in the variable named by the profile's `storageStateEnv`:
+
+```yaml
+- run: npx uiaudit --format github
+  env:
+    UIAUDIT_MEMBER_SESSION: ${{ secrets.UIAUDIT_MEMBER_SESSION }}
+```
+
+When the session expires, the run reports [`core/auth-expired`](./rules/core/auth-expired.md) and exits with `2`. To avoid renewing it by hand, give the profile a `setup` function that logs in with a test account:
+
+```ts
+setup: async (page, env) => {
+  await page.goto('https://example.com/login');
+  await page.fill('#email', env.TEST_EMAIL ?? '');
+  await page.fill('#password', env.TEST_PASSWORD ?? '');
+  await page.click('button[type="submit"]');
+},
+```
+
+## Playwright tests
+
+If you already have Playwright tests, `@uiaudit/playwright` adds a matcher that lints the current page:
+
+```ts
+import { expect, test } from '@playwright/test';
+import { uiauditMatchers } from '@uiaudit/playwright';
+
+expect.extend(uiauditMatchers);
+
+test('home page is consistent', async ({ page }) => {
+  await page.goto('https://example.com');
+  await expect(page).toBeConsistent();
+});
+```
+
+It checks one page at a time, so use the CLI for rules that compare pages.

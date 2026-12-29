@@ -9,8 +9,7 @@
     "tools/*/test",
     "examples/*/test",
     "examples/*/uiaudit.config.ts",
-    "docs/generate.ts",
-    "docs/generator",
+    "docs/src/generator",
     "docs/test"
   ]
 }

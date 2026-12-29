@@ -1,0 +1,104 @@
+---
+title: Existing sites
+description: Add uiaudit to a site that already has issues, and fix them over time.
+---
+
+The first run on an established site can report a lot. You don't have to fix everything before uiaudit is useful: record what is there today, then stop new issues getting in.
+
+## Start with one area
+
+Run one group of rules, or a single rule, to get a list you can act on:
+
+```bash
+npx uiaudit a11y https://example.com
+npx uiaudit --rule color/near-duplicate https://example.com
+```
+
+Turn off rules that don't suit your site in the [config](./configuration.mdx#rules).
+
+## Save a baseline
+
+```bash
+npx uiaudit baseline save
+```
+
+This writes two files:
+
+- `.uiaudit/baseline.json` holds the current issues. Later runs find it automatically and report only new ones.
+- `.uiaudit/baseline-pages.json` holds a hash of each page, which `audit --changed` uses.
+
+Save the baseline with the same targets and viewports you lint with. Commit both files if CI should use them.
+
+As you fix issues, run `baseline save` again so they can't come back unnoticed.
+
+## Check only what changed
+
+```bash
+npx uiaudit audit --changed
+```
+
+This reports only on pages whose content differs from the saved baseline. uiaudit still opens every page to compare it.
+
+## Ignore issues
+
+To silence a rule for one element and everything inside it, add an attribute:
+
+```html
+<section data-uiaudit-disable="color/near-duplicate">…</section>
+```
+
+To silence it for the next element only, add a comment with a reason:
+
+```html
+<!-- uiaudit-disable-next-element content/length -- legal wording, can't shorten -->
+<button>…</button>
+```
+
+If a suppression stops matching anything, [`core/unused-suppression`](./rules/core/unused-suppression.md) reports it.
+
+When you can't edit the HTML, such as a third-party widget, use the config:
+
+```ts
+ignore: [{ selector: '.chat-widget' }, { pages: ['legal/**'], rules: ['content/*'] }],
+```
+
+An entry applies only when all the fields you give it match.
+
+## Agree on names
+
+`content/term-variants` reports features that go by several names. Review the groups it finds, then accept each one into your context file:
+
+```bash
+npx uiaudit glossary review
+npx uiaudit glossary accept <cluster>
+```
+
+Use `--distinct` if the names mean different things.
+
+## Signed-in pages
+
+Add a profile to your config. `loggedInCheck` tells uiaudit whether a session still works:
+
+```ts
+baseUrl: 'https://example.com',
+auth: {
+  default: 'member',
+  profiles: {
+    member: {
+      loginUrl: '/login',
+      loggedInCheck: { selector: '[data-testid="account-menu"]' },
+      maxAge: '12h',
+      storageStateEnv: 'UIAUDIT_MEMBER_SESSION',
+    },
+  },
+},
+```
+
+You can also use `{ urlExcludes: '/login' }` as the check. Then log in once by hand:
+
+```bash
+npx uiaudit auth login member
+npx uiaudit --profile member https://example.com/account
+```
+
+The session is saved under `.uiaudit/auth/`, and uiaudit adds that folder to your `.gitignore`. Treat the file like a password. For CI, see [Signed-in pages in CI](./ci.mdx#signed-in-pages).

@@ -13,6 +13,9 @@
       "!**/node_modules",
       "!**/.uiaudit",
       "!**/.fallow",
+      "!**/.next",
+      "!**/out",
+      "!**/next-env.d.ts",
       "!tools/bench/.bench-cases",
       "!tools/bench/results",
       "!**/*.md"
@@ -38,6 +41,11 @@
       "semicolons": "always",
       "trailingCommas": "all",
       "arrowParentheses": "always"
+    }
+  },
+  "css": {
+    "parser": {
+      "tailwindDirectives": true
     }
   },
   "linter": {
@@ -118,7 +126,7 @@
   },
   "overrides": [
     {
-      "includes": ["tools/bench/src/main.ts", "docs/generate.ts"],
+      "includes": ["tools/bench/src/main.ts", "docs/src/generator/generate.ts"],
       "linter": {
         "rules": {
           "suspicious": {

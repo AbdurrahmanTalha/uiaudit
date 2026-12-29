@@ -1,0 +1,102 @@
+---
+title: Writing your own rules
+description: Create a plugin, write a rule and test it in a real browser.
+---
+
+The built-in rules use the same public API as yours, so a custom rule can do anything a built-in one does. Generate a plugin with a sample rule, a test and a docs page:
+
+```bash
+npx uiaudit new plugin acme
+```
+
+Add more rules from inside the plugin folder with `npx uiaudit new rule acme/<name>`. The `--scope` flag takes `node`, `text`, `page`, `flow` or `site`.
+
+## Write a rule
+
+A rule declares its metadata and returns visitors. The engine walks every page once. Rules that compare pages do that work in `siteEnd`.
+
+```ts
+import { defineRule } from '@uiaudit/core';
+import { z } from 'zod';
+
+export const onePrimaryButton = defineRule({
+  meta: {
+    id: 'acme/one-primary-button',
+    category: 'communicational',
+    description: 'Each page should have exactly one visually dominant button.',
+    defaultSeverity: 'warning',
+    scope: 'page',
+    options: z.object({ max: z.number().int().default(1) }),
+    docs: {
+      why: 'Several equally prominent buttons make users hesitate about what to do next.',
+      bad: '<button class="primary">Save</button> <button class="primary">Publish</button>',
+      good: '<button class="primary">Publish</button> <button class="secondary">Save draft</button>',
+    },
+  },
+  create(ctx) {
+    return {
+      page(page) {
+        const primaries = page.nodes.filter(
+          (node) =>
+            node.role === 'button' && node.attrs.class?.includes('primary'),
+        );
+        if (primaries.length <= ctx.options.max) {
+          return;
+        }
+        ctx.report({
+          message: `${primaries.length} primary buttons on this page (max ${ctx.options.max})`,
+          nodeIds: primaries.map((node) => node.id),
+          fix: {
+            kind: 'suggestion',
+            text: 'Keep one primary action; make the others secondary.',
+          },
+        });
+      },
+    };
+  },
+});
+```
+
+## Make a plugin
+
+Group rules into a plugin and give it a preset:
+
+```ts
+import { API_VERSION, definePlugin } from '@uiaudit/core';
+
+export default definePlugin({
+  name: 'acme',
+  apiVersion: API_VERSION,
+  prefixes: ['acme'],
+  rules: [onePrimaryButton],
+  presets: { recommended: { rules: { 'acme/one-primary-button': 'error' } } },
+});
+```
+
+## Test it
+
+Test rules in a real browser with `RuleTester` from `@uiaudit/testing`:
+
+```ts
+import { RuleTester } from '@uiaudit/testing';
+
+new RuleTester({ viewports: ['desktop'] }).run(onePrimaryButton, {
+  valid: [
+    {
+      html: '<button class="primary">Publish</button><button>Save draft</button>',
+    },
+  ],
+  invalid: [
+    {
+      html: '<button class="primary">Save</button><button class="primary">Publish</button>',
+      issues: [{ messageIncludes: '2 primary buttons', nodeCount: 2 }],
+    },
+  ],
+});
+```
+
+## Go further
+
+Rules can also reuse shared analyzers (`tokens`, `component-clusters`, `site-index`, `concepts`, `readability`) by listing them in `uses` and reading them with `ctx.analysis(id)`. Besides rules, plugins can add extractors (extra data captured from each page), sources (new kinds of target) and output formatters.
+
+To use the plugin, add it to `plugins` in your [config](./configuration.mdx) and `acme/recommended` to `extends`.

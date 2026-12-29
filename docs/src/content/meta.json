@@ -1,0 +1,13 @@
+{
+  "pages": [
+    "index",
+    "commands",
+    "configuration",
+    "rules",
+    "---Guides---",
+    "existing-sites",
+    "ci",
+    "writing-rules",
+    "contributing"
+  ]
+}
