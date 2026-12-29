@@ -1,4 +1,10 @@
-import { ACTION_VALUE_KEYWORD, ACTION_VERBS, HIDDEN_ACTION_VALUE, VALUE_ACTION_VERBS } from '../constants/index';
+import {
+  ACTION_VALUE_KEYWORD,
+  ACTION_VERBS,
+  HIDDEN_ACTION_ERROR,
+  HIDDEN_ACTION_VALUE,
+  VALUE_ACTION_VERBS,
+} from '../constants/index';
 import type { IParsedAction, TActionVerb } from '../types/index';
 import { unquote } from '../utils/index';
 
@@ -53,13 +59,20 @@ const splitVerb = (raw: string): { firstWord: string; verb: string; rest: string
 export const hideFillValue = (raw: string): string => {
   const { firstWord, verb, rest } = splitVerb(raw);
 
-  if (isVerb(verb) && verb !== 'fill') {
+  if (!rest || (isVerb(verb) && verb !== 'fill')) {
     return raw;
   }
 
-  const target = splitTargetAndValue(rest)?.target ?? rest.split(ACTION_VALUE_KEYWORD)[0];
+  const split = splitTargetAndValue(rest);
+  const hidden = split ? `${split.target}${ACTION_VALUE_KEYWORD}${HIDDEN_ACTION_VALUE}` : HIDDEN_ACTION_VALUE;
 
-  return target === rest ? raw : `${firstWord} ${target}${ACTION_VALUE_KEYWORD}${HIDDEN_ACTION_VALUE}`;
+  return `${firstWord} ${hidden}`;
+};
+
+export const redactFillValue = (message: string, raw: string): string => {
+  const { verb, rest } = splitVerb(raw);
+
+  return verb === 'fill' && splitTargetAndValue(rest)?.value ? HIDDEN_ACTION_ERROR : message;
 };
 
 export const parseAction = (raw: string): IParsedAction => {

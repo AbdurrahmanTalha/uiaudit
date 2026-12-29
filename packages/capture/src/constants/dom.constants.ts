@@ -73,6 +73,11 @@ export const INTERACTIVE_ROLES = [
 
 export const MAX_NODE_TEXT_LENGTH = 300;
 
+export const DESCRIBE_ELEMENT_OPTIONS = {
+  buttonInputTypes: ['button', 'submit', 'reset'],
+  editableSelector: 'textarea,[contenteditable]:not([contenteditable="false"])',
+};
+
 export const DISABLE_ANIMATIONS_CSS =
   '*,*::before,*::after{animation:none!important;transition:none!important;caret-color:transparent!important;scroll-behavior:auto!important}';
 

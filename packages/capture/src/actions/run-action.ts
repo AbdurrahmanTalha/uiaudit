@@ -1,6 +1,6 @@
 import type { Page } from 'playwright';
 import { assertOkResponse } from '../browser/index';
-import { ACTION_TIMEOUT_MS } from '../constants/index';
+import { ACTION_TIMEOUT_MS, DESCRIBE_ELEMENT_OPTIONS } from '../constants/index';
 import { describeElement } from '../extract/index';
 import type { IActionOptions, IActionResult, IParsedAction } from '../types/index';
 import { locatorFor } from './locate';
@@ -19,7 +19,7 @@ const clickAndDescribe = async (page: Page, action: IParsedAction, timeout: numb
 
   await locator.waitFor({ state: 'visible', timeout });
 
-  const triggerLabel = await locator.evaluate(describeElement).catch(() => undefined);
+  const triggerLabel = await locator.evaluate(describeElement, DESCRIBE_ELEMENT_OPTIONS).catch(() => undefined);
 
   await locator.click({ timeout });
 
