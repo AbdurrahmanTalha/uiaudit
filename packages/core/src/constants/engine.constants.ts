@@ -1,7 +1,7 @@
 import type { TRuleRequirement, TSeverity, TViewportPreset, TVisitorTarget } from '../types/index';
 
 export const MOVED_CONTEXT_KEYS = ['pages', 'flows', 'baseUrl'];
-export const CORE_VERSION = '0.2.0';
+export const CORE_VERSION = '0.3.0';
 export const CORE_PLUGIN_NAME = 'core';
 export const CORE_PREFIX = 'core';
 export const UNUSED_SUPPRESSION_RULE_ID = 'core/unused-suppression';
