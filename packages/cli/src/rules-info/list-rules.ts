@@ -19,7 +19,7 @@ export const ruleListings = (config: IUiauditConfig, plugins: readonly IPluginDe
       scope: rule.meta.scope,
       defaultSeverity: rule.meta.defaultSeverity,
       status: levels.get(rule.meta.id) ?? 'off',
-      fixable: rule.meta.fixable ?? null,
+      fixable: rule.meta.fixable ? ('suggestion' as const) : null,
       requires: rule.meta.requires ?? [],
     }))
     .sort((a, b) => a.id.localeCompare(b.id));

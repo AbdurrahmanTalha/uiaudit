@@ -86,7 +86,7 @@ const optionalFields = (input: IIssueInput, env: IIssueBuildEnv): Partial<IIssue
   const flow = input.flow ?? env.flow?.name;
 
   return {
-    ...(input.fix ? { fix: input.fix } : {}),
+    ...(input.fix ? { fix: { kind: 'suggestion', text: input.fix.text } } : {}),
     ...(input.rewrite ? { rewrite: input.rewrite } : {}),
     ...(flow ? { flow } : {}),
     ...(input.data ? { data: input.data } : {}),
