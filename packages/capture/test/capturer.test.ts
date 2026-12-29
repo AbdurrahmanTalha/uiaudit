@@ -1,25 +1,13 @@
 import { copyFileSync, mkdtempSync, readdirSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import type { ICaptureOptions, ICapturer, TProductContext } from '@uiaudit/core';
+import type { ICapturer, TProductContext } from '@uiaudit/core';
 import { pino } from 'pino';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { createCapturer } from '../src/index';
-import { FIXTURES_DIR } from './helpers/index';
+import { DESKTOP, FIXTURES_DIR, optionsFor } from './helpers/index';
 
-const DESKTOP = { name: 'desktop', width: 1200, height: 800 };
 const MOBILE = { name: 'mobile', width: 390, height: 844 };
-
-const optionsFor = (cwd: string, overrides: Partial<ICaptureOptions> = {}): ICaptureOptions => ({
-  cwd,
-  viewports: [DESKTOP],
-  extractors: [],
-  context: null,
-  outDir: join(cwd, 'out'),
-  states: false,
-  a11y: false,
-  ...overrides,
-});
 
 const bookingFlow = (steps: { page: string; do: string[] }[]) =>
   ({ name: 'Book an appointment', goal: 'Book for 6 June', steps }) as TProductContext['flows'][number];

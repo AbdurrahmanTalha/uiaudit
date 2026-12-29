@@ -19,6 +19,7 @@ export interface ICaptureOptions {
   timeoutMs?: number;
   screenshots?: boolean;
   states?: boolean;
+  allowHttpErrors?: boolean;
   a11y?: boolean;
   baseUrl?: string;
   logger?: TLogger;

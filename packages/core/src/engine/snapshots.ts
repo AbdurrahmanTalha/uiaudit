@@ -32,6 +32,7 @@ export const captureOptionsFor = (request: ISnapshotRequest): ICaptureOptions =>
     ...optional('concurrency', config.capture?.concurrency),
     ...optional('timeoutMs', config.capture?.timeoutMs),
     ...optional('screenshots', config.capture?.screenshots),
+    ...optional('allowHttpErrors', config.capture?.allowHttpErrors),
     ...optional('baseUrl', baseUrl),
     ...optional('logger', options.logger),
   };

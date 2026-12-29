@@ -1,7 +1,7 @@
 import type { Page } from 'playwright';
 import { waitForQuiet } from '../browser/index';
-import { ACTION_TIMEOUT_MS, FLOW_STEP_SEPARATOR, SETTLE_AFTER_ACTIONS_MS } from '../constants/index';
-import type { IStepActionsResult } from '../types/index';
+import { FLOW_STEP_SEPARATOR, SETTLE_AFTER_ACTIONS_MS } from '../constants/index';
+import type { IActionOptions, IStepActionsResult } from '../types/index';
 import { errorMessage } from '../utils/index';
 import { hideFillValue } from './parse-action';
 import { runAction } from './run-action';
@@ -9,14 +9,14 @@ import { runAction } from './run-action';
 export const runActions = async (
   page: Page,
   actions: string[],
-  timeout = ACTION_TIMEOUT_MS,
+  options: IActionOptions = {},
 ): Promise<IStepActionsResult> => {
   const completed: string[] = [];
   let triggerLabel: string | undefined;
 
   for (const raw of actions) {
     try {
-      const result = await runAction(page, raw, timeout);
+      const result = await runAction(page, raw, options);
 
       completed.push(result.action);
       triggerLabel = result.triggerLabel ?? triggerLabel;

@@ -1,7 +1,8 @@
 import type { Page } from 'playwright';
+import { assertOkResponse } from '../browser/index';
 import { ACTION_TIMEOUT_MS } from '../constants/index';
 import { describeElement } from '../extract/index';
-import type { IActionResult, IParsedAction } from '../types/index';
+import type { IActionOptions, IActionResult, IParsedAction } from '../types/index';
 import { locatorFor } from './locate';
 import { parseAction } from './parse-action';
 
@@ -25,7 +26,12 @@ const clickAndDescribe = async (page: Page, action: IParsedAction, timeout: numb
   return { action: action.raw, triggerLabel: triggerLabel || undefined };
 };
 
-const performAction = async (page: Page, action: IParsedAction, timeout: number): Promise<void> => {
+const performAction = async (
+  page: Page,
+  action: IParsedAction,
+  timeout: number,
+  allowHttpErrors: boolean,
+): Promise<void> => {
   const value = action.value ?? '';
 
   switch (action.verb) {
@@ -45,7 +51,7 @@ const performAction = async (page: Page, action: IParsedAction, timeout: number)
     case 'uncheck':
       return locatorFor(page, requireTarget(action)).uncheck({ timeout });
     case 'goto':
-      await page.goto(value, { timeout });
+      assertOkResponse(await page.goto(value, { timeout }), allowHttpErrors);
       return;
     case 'waitfor':
       return locatorFor(page, requireTarget(action)).waitFor({ state: 'visible', timeout });
@@ -54,14 +60,15 @@ const performAction = async (page: Page, action: IParsedAction, timeout: number)
   }
 };
 
-export const runAction = async (page: Page, raw: string, timeout = ACTION_TIMEOUT_MS): Promise<IActionResult> => {
+export const runAction = async (page: Page, raw: string, options: IActionOptions = {}): Promise<IActionResult> => {
+  const { timeout = ACTION_TIMEOUT_MS, allowHttpErrors = false } = options;
   const action = parseAction(raw);
 
   if (action.verb === 'click') {
     return clickAndDescribe(page, action, timeout);
   }
 
-  await performAction(page, action, timeout);
+  await performAction(page, action, timeout, allowHttpErrors);
 
   return { action: action.raw };
 };

@@ -40,6 +40,7 @@ export interface ICaptureConfig {
   timeoutMs?: number;
   screenshots?: boolean;
   states?: boolean;
+  allowHttpErrors?: boolean;
 }
 
 export interface IUiauditConfig {

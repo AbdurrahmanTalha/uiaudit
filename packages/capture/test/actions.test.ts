@@ -63,7 +63,7 @@ describe('runAction', () => {
     const result = await runActions(
       page,
       ["click role=button[name='Book an appointment']", 'click css=.missing', 'click text=6 June'],
-      500,
+      { timeout: 500 },
     );
 
     expect(result.error).toContain('Action "click css=.missing" failed');
@@ -74,7 +74,7 @@ describe('runAction', () => {
     'hides the typed value when "%s" fails',
     async (action) => {
       const page = await harness.open('flow.html');
-      const result = await runActions(page, [action], 500);
+      const result = await runActions(page, [action], { timeout: 500 });
 
       expect(result.error).toContain('with ***');
       expect(result.error).not.toContain('hunter2');

@@ -85,6 +85,18 @@ export const startAuthTestServer = async (): Promise<IAuthTestServer> => {
       return redirectToLogin(response);
     }
 
+    if (path === '/members-only') {
+      response.writeHead(302, { location: '/login-denied' }).end();
+
+      return;
+    }
+
+    if (path === '/login-denied') {
+      response.writeHead(401, { 'content-type': 'text/html' }).end(LOGIN_PAGE);
+
+      return;
+    }
+
     if (path === '/dashboard' || path === '/') {
       return loggedIn ? html(response, DASHBOARD_PAGE) : redirectToLogin(response);
     }
