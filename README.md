@@ -2,6 +2,8 @@
 
 A linter for rendered web pages. It opens your pages in Chromium, compares them as one site, and reports inconsistencies that code linters can't see.
 
+**Website:** [uiaudit.dev](https://uiaudit.dev)
+
 [![npm](https://img.shields.io/npm/v/@uiaudit/cli.svg)](https://www.npmjs.com/package/@uiaudit/cli)
 [![node](https://img.shields.io/node/v/@uiaudit/cli.svg)](https://nodejs.org)
 [![license](https://img.shields.io/npm/l/@uiaudit/cli.svg)](./LICENSE)
