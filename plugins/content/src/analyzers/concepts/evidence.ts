@@ -92,7 +92,7 @@ const glossaryEvidence = (index: ISiteIndex, context: TProductContext | null): I
       .filter((value): value is string => value !== undefined)
       .map(normalizeLooseTerm);
 
-    return related.filter((norm) => index.terms[norm] !== undefined).map((norm) => edge(term, norm, 'glossary'));
+    return related.filter((norm) => Object.hasOwn(index.terms, norm)).map((norm) => edge(term, norm, 'glossary'));
   });
 
 const shortenedEvidence = (index: ISiteIndex): IConceptEvidence[] => {
