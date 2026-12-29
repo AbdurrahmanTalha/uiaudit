@@ -2,7 +2,6 @@ export * from './audit';
 export * from './auth';
 export * from './baseline';
 export * from './explain';
-export * from './fix';
 export * from './glossary';
 export * from './init';
 export * from './lint';

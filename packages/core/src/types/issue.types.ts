@@ -1,19 +1,10 @@
 import type { IBox, TCategory, TSeverity } from './node.types';
 
-export type TFixKind = 'suggestion' | 'html';
-export type TFixPatchOp = 'set-attr' | 'remove-attr' | 'set-style' | 'set-text' | 'replace-outer';
-
-export interface IFixPatch {
-  selector: string;
-  op: TFixPatchOp;
-  name?: string;
-  value?: string;
-}
+export type TFixKind = 'suggestion';
 
 export interface IFix {
   kind: TFixKind;
   text: string;
-  patch?: IFixPatch;
 }
 
 export interface IRewrite {

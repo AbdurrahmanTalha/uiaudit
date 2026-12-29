@@ -64,7 +64,6 @@ npx uiaudit https://example.com -f html -o report.html
 
 ## Limitations
 
-- **Automatic fixes only apply to local `.html` files.** If a framework or build step generates your HTML, make the change in your source instead.
 - **Passing the accessibility rules doesn't prove your site is accessible.** Test with a keyboard and a screen reader too.
 - **Five rules need a context file.** They are `content/casing`, `content/glossary`, `content/missing-info`, `flow/broken-step` and `flow/label-continuity`. Without the [context file](./configuration.mdx#context-file), uiaudit skips them and tells you so.
 

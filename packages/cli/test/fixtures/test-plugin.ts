@@ -56,7 +56,7 @@ const imageAltRule: IRuleDefinition = {
     description: 'Images have an alt attribute',
     defaultSeverity: 'warning',
     scope: 'node',
-    fixable: 'html',
+    fixable: 'suggestion',
     docs: { why: 'Screen readers need alt text.' },
   },
   create(ctx) {
@@ -66,12 +66,10 @@ const imageAltRule: IRuleDefinition = {
           return;
         }
 
-        const selector = node.attrs.id ? `#${node.attrs.id}` : node.selector;
-
         ctx.report({
           message: 'Image has no alt attribute',
           nodeIds: [node.id],
-          fix: { kind: 'html', text: 'Add alt=""', patch: { selector, op: 'set-attr', name: 'alt', value: '' } },
+          fix: { kind: 'suggestion', text: 'Add alt=""' },
         });
       },
     };
