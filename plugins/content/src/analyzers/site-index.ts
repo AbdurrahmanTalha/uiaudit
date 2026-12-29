@@ -174,5 +174,6 @@ export const buildSiteIndex = (session: IAuditSession): ISiteIndex => {
 export const siteIndexAnalyzer = defineAnalyzer<ISiteIndex>({
   id: SITE_INDEX_ANALYZER_ID,
   version: ANALYZER_VERSION,
+  cache: false,
   run: (session) => buildSiteIndex(session),
 });

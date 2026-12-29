@@ -75,6 +75,7 @@ export interface IAnalyzerContext {
 export interface IAnalyzerDefinition<T = unknown> {
   id: string;
   dependsOn?: string[];
+  cache?: boolean;
   version?: number;
   run(session: IAuditSession, deps: Record<string, unknown>, ctx: IAnalyzerContext): T | Promise<T>;
 }
