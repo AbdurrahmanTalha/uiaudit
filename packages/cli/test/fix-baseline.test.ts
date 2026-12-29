@@ -2,6 +2,7 @@ import { existsSync } from 'node:fs';
 import { readFile, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
+import { DEFAULT_BASELINE_FILE, PAGE_HASHES_FILE } from '../src/constants/index';
 import { runCli } from '../src/index';
 import type { ITestProject } from './helpers/index';
 import { createProject, memoryIo } from './helpers/index';
@@ -60,6 +61,22 @@ describe('fix, baseline and audit', () => {
 
     expect(await runCli(['audit', 'page.html', '--changed'], changed.io)).toBe(1);
     expect(changed.err()).toContain('audit: FAIL · 1 changed of 1 page(s)');
+  });
+
+  it('does not save a baseline when a page cannot be captured', async () => {
+    const memory = memoryIo(project.dir);
+
+    expect(await runCli(['baseline', 'save', 'http://127.0.0.1:1/'], memory.io)).toBe(2);
+    expect(memory.err()).toContain('Baseline not saved');
+    expect(existsSync(join(project.dir, DEFAULT_BASELINE_FILE))).toBe(false);
+    expect(existsSync(join(project.dir, PAGE_HASHES_FILE))).toBe(false);
+  });
+
+  it('reports FAIL from audit when a page cannot be captured', async () => {
+    const memory = memoryIo(project.dir);
+
+    expect(await runCli(['audit', 'http://127.0.0.1:1/'], memory.io)).toBe(2);
+    expect(memory.err()).toContain('audit: FAIL');
   });
 
   it('fails audit --changed without a saved baseline', async () => {

@@ -33,6 +33,21 @@ describe('exit codes', () => {
     expect(computeExitCode([issue('error', 'a', 0, 'core/auth-expired')])).toBe(2);
   });
 
+  it('is 2 when a page could not be captured', async () => {
+    const capturer: ICapturer = {
+      capture: async () => ({
+        pages: [],
+        flows: [],
+        errors: [{ code: 'navigation-failed', message: 'refused', target: 'a' }],
+      }),
+      close: async () => undefined,
+    };
+
+    const run = await lint({ config: {}, cwd: process.cwd(), targets: [{ id: 'a', url: 'http://x' }], capturer });
+
+    expect(run.exitCode).toBe(2);
+  });
+
   it('applies maxWarnings from config in lint', async () => {
     const config: IUiauditConfig = {
       plugins: [makePlugin({ name: 'test', rules: [reportEveryNodeRule('test/a')] })],
@@ -75,6 +90,35 @@ describe('exit codes', () => {
     expect(run.exitCode).toBe(2);
     expect(run.result.issues).toHaveLength(1);
     expect(run.result.issues[0]).toMatchObject({ ruleId: 'core/auth-expired', severity: 'error' });
+    expect(run.result.notices).toEqual([expect.stringContaining('Capture auth-expired for dashboard')]);
+  });
+
+  it('keeps the auth failure and other capture errors in the notices when the rule is off', async () => {
+    const capturer: ICapturer = {
+      capture: async () => ({
+        pages: [],
+        flows: [],
+        errors: [
+          { code: 'auth-expired', message: 'No session.', target: 'dashboard' },
+          { code: 'navigation-failed', message: 'refused', target: 'a' },
+        ],
+      }),
+      close: async () => undefined,
+    };
+
+    const run = await lint({
+      cwd: process.cwd(),
+      config: { rules: { 'core/auth-expired': 'off' } },
+      capturer,
+      targets: [{ id: 'dashboard', url: 'http://x/dashboard' }],
+    });
+
+    expect(run.exitCode).toBe(2);
+    expect(run.result.issues).toEqual([]);
+    expect(run.result.notices).toEqual([
+      'Capture auth-expired for dashboard: No session.',
+      'Capture navigation-failed for a: refused',
+    ]);
   });
 });
 

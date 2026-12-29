@@ -1,6 +1,9 @@
-import type { IIssue, ILintResult, TSeverity } from '@uiaudit/core';
+import { CAPTURE_NOTICE_PREFIX, type IIssue, type ILintResult, type TSeverity } from '@uiaudit/core';
 import { SEVERITY_ORDER, SEVERITY_PLURAL, SEVERITY_SINGULAR } from '../constants/index';
 import type { TSeverityCounts } from '../types/index';
+
+export const hasCaptureFailures = (result: ILintResult): boolean =>
+  result.notices.some((notice) => notice.startsWith(CAPTURE_NOTICE_PREFIX));
 
 export const pluralize = (count: number, singular: string, plural: string): string =>
   `${count} ${count === 1 ? singular : plural}`;

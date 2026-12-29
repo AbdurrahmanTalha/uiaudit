@@ -1,7 +1,13 @@
 import { resolve } from 'node:path';
 import { applyBaseline, loadBaseline } from '../baseline/index';
 import { loadContext } from '../config/index';
-import { AUTH_EXPIRED_RULE_ID, CORE_PLUGIN_NAME, CORE_VERSION } from '../constants/index';
+import {
+  AUTH_EXPIRED_RULE_ID,
+  CAPTURE_NOTICE_PREFIX,
+  CORE_PLUGIN_NAME,
+  CORE_VERSION,
+  EXIT_RUN_FAILURE,
+} from '../constants/index';
 import { createSession } from '../session/index';
 import { coreSourcesPlugin } from '../sources/index';
 import { applySuppressions } from '../suppressions/index';
@@ -122,9 +128,9 @@ const loadBaselineFingerprints = async (options: ILintOptions): Promise<Set<stri
 };
 
 const captureErrorNotices = (errors: ICaptureError[]): string[] =>
-  errors
-    .filter((error) => error.code !== 'auth-expired')
-    .map((error) => `Capture ${error.code}${error.target ? ` for ${error.target}` : ''}: ${error.message}`);
+  errors.map(
+    (error) => `${CAPTURE_NOTICE_PREFIX}${error.code}${error.target ? ` for ${error.target}` : ''}: ${error.message}`,
+  );
 
 const buildAuthExpiredRun = (prepared: IPreparedRun, errors: ICaptureError[]): IEngineRun => {
   const session = createSession([], [], prepared.context);
@@ -132,6 +138,7 @@ const buildAuthExpiredRun = (prepared: IPreparedRun, errors: ICaptureError[]): I
   const coreRules = createCoreRuleIssuer(prepared.ruleSet.rules);
 
   const issues = errors
+    .filter((error) => error.code === 'auth-expired')
     .map((error) =>
       coreRules.issue(
         AUTH_EXPIRED_RULE_ID,
@@ -141,9 +148,10 @@ const buildAuthExpiredRun = (prepared: IPreparedRun, errors: ICaptureError[]): I
     )
     .filter((issue): issue is IIssue => issue !== null);
 
-  const result = buildLintResult({ ...prepared, issues, session, instances, suppressed: 0, baselined: 0 });
+  const notices = [...prepared.notices, ...captureErrorNotices(errors)];
+  const result = buildLintResult({ ...prepared, notices, issues, session, instances, suppressed: 0, baselined: 0 });
 
-  return { result, exitCode: 2 };
+  return { result, exitCode: EXIT_RUN_FAILURE };
 };
 
 export const lint = async (options: ILintOptions): Promise<IEngineRun> => {
@@ -158,10 +166,8 @@ export const lint = async (options: ILintOptions): Promise<IEngineRun> => {
     enabledRules: prepared.ruleSet.rules,
   });
 
-  const authErrors = capture.errors.filter((error) => error.code === 'auth-expired');
-
-  if (authErrors.length > 0) {
-    return buildAuthExpiredRun(prepared, authErrors);
+  if (capture.errors.some((error) => error.code === 'auth-expired')) {
+    return buildAuthExpiredRun(prepared, capture.errors);
   }
 
   options.logger?.info('Running rules');
@@ -197,5 +203,7 @@ export const lint = async (options: ILintOptions): Promise<IEngineRun> => {
     version: prepared.version,
   });
 
-  return { result, exitCode: computeExitCode(issues, options.config.maxWarnings) };
+  const exitCode = capture.errors.length > 0 ? EXIT_RUN_FAILURE : computeExitCode(issues, options.config.maxWarnings);
+
+  return { result, exitCode };
 };

@@ -1,6 +1,14 @@
 import { defineFormatter, type IIssue, type ILintResult, type TSeverity } from '@uiaudit/core';
-import { SEVERITY_HEADINGS, SEVERITY_ORDER } from '../constants/index';
-import { escapeMarkdownCell, issueCountText, issueDetail, issuePageLabel, pluralize, runFacts } from '../utils/index';
+import { CAPTURE_FAILED_TEXT, SEVERITY_HEADINGS, SEVERITY_ORDER } from '../constants/index';
+import {
+  escapeMarkdownCell,
+  hasCaptureFailures,
+  issueCountText,
+  issueDetail,
+  issuePageLabel,
+  pluralize,
+  runFacts,
+} from '../utils/index';
 
 const tableRow = (cells: string[]): string => `| ${cells.join(' | ')} |`;
 
@@ -56,10 +64,15 @@ const rewriteTable = (result: ILintResult, cwd: string): string[] => {
   ];
 };
 
-const headline = (result: ILintResult): string =>
-  result.issues.length === 0
+const headline = (result: ILintResult): string => {
+  if (result.issues.length === 0 && hasCaptureFailures(result)) {
+    return `❌ **${CAPTURE_FAILED_TEXT}**`;
+  }
+
+  return result.issues.length === 0
     ? `✅ **No issues** across ${pluralize(result.summary.pages, 'page', 'pages')}.`
     : `❌ **${issueCountText(result.issues)}**`;
+};
 
 const noticeLines = (result: ILintResult): string[] =>
   result.notices.length === 0 ? [] : [...result.notices.map((notice) => `> ${notice}`), ''];

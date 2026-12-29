@@ -2,7 +2,7 @@ import { relative, resolve } from 'node:path';
 import { baselineFileFrom, saveBaseline } from '@uiaudit/core';
 import type { Command } from 'commander';
 import { savePageHashes } from '../audit/index';
-import { DEFAULT_BASELINE_FILE } from '../constants/index';
+import { DEFAULT_BASELINE_FILE, EXIT_RUN_FAILURE } from '../constants/index';
 import { addTargetOptions, lintOptionsFromFlags } from '../program/lint-options';
 import { lintTargets } from '../runtime/index';
 import type { ICommandEnv, ILintFlags } from '../types/index';
@@ -13,6 +13,14 @@ const registerSave = (baseline: Command, env: ICommandEnv): void => {
   ).action(async (targets: string[], flags: ILintFlags) => {
     const { baseline: chosen, ...rest } = flags;
     const result = await lintTargets({ ...lintOptionsFromFlags(targets, rest, env), baselinePath: false });
+
+    if (result.exitCode === EXIT_RUN_FAILURE) {
+      env.logger.error('Baseline not saved because the run failed.');
+      env.setExitCode(result.exitCode);
+
+      return;
+    }
+
     const path = resolve(env.io.cwd, chosen ?? result.runConfig.config.baseline ?? DEFAULT_BASELINE_FILE);
 
     await saveBaseline(path, result.result.issues);

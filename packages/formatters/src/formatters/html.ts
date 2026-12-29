@@ -1,12 +1,18 @@
 import { mkdir, writeFile } from 'node:fs/promises';
 import { join, resolve } from 'node:path';
 import { defineFormatter, type IBox, type IFormatterContext, type IIssue, type ILintResult } from '@uiaudit/core';
-import { HTML_REPORT_FILENAME, HTML_REPORT_STYLES, HTML_SEVERITY_COLORS } from '../constants/index';
+import {
+  CAPTURE_FAILED_TEXT,
+  HTML_REPORT_FILENAME,
+  HTML_REPORT_STYLES,
+  HTML_SEVERITY_COLORS,
+} from '../constants/index';
 import type { IEmbeddedImage, IImageSize, IIssueGroup, INumberedIssue, IPlacedMarker } from '../types/index';
 import {
   embedImage,
   escapeHtml,
   groupIssues,
+  hasCaptureFailures,
   issueCountText,
   issueDetail,
   issueDocsUrl,
@@ -100,8 +106,16 @@ const groupSection = (group: IIssueGroup, groupNumber: number, result: ILintResu
   ].join('\n');
 };
 
-const headline = (result: ILintResult): string =>
-  result.issues.length === 0 ? 'No issues' : issueCountText(result.issues);
+const headline = (result: ILintResult): string => {
+  const failure = hasCaptureFailures(result) ? [CAPTURE_FAILED_TEXT] : [];
+  const issues = result.issues.length > 0 ? [issueCountText(result.issues)] : [];
+  const parts = [...issues, ...failure];
+
+  return parts.length > 0 ? parts.join(' · ') : 'No issues';
+};
+
+const noticeList = (result: ILintResult): string =>
+  result.notices.map((notice) => `<p class="meta">${escapeHtml(notice)}</p>`).join('\n');
 
 export const renderHtml = (result: ILintResult, ctx: IFormatterContext): string => {
   const searchDirs = [ctx.cwd, ...(ctx.outDir ? [resolve(ctx.cwd, ctx.outDir)] : [])];
@@ -109,7 +123,7 @@ export const renderHtml = (result: ILintResult, ctx: IFormatterContext): string 
 
   const body = groups.length
     ? groups.map((group, index) => groupSection(group, index + 1, result, searchDirs)).join('\n')
-    : '<p class="clean">No issues found.</p>';
+    : `<p class="clean">${hasCaptureFailures(result) ? CAPTURE_FAILED_TEXT : 'No issues found'}.</p>`;
 
   return [
     '<!doctype html>',
@@ -124,6 +138,7 @@ export const renderHtml = (result: ILintResult, ctx: IFormatterContext): string 
     '<main>',
     '<h1>uiaudit report</h1>',
     `<p class="summary">${escapeHtml([headline(result), ...runFacts(result)].join(' · '))}</p>`,
+    noticeList(result),
     body,
     '</main>',
     '</body>',

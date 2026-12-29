@@ -4,6 +4,7 @@ export * from './github.constants';
 export * from './html.constants';
 export * from './marker.constants';
 export * from './plugin.constants';
+export * from './report.constants';
 export * from './severity.constants';
 export * from './stylish.constants';
 export * from './terminal.constants';
