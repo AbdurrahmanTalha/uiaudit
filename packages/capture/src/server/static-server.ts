@@ -1,19 +1,29 @@
 import { readFile, stat } from 'node:fs/promises';
 import { createServer, type IncomingMessage, type ServerResponse } from 'node:http';
 import type { AddressInfo } from 'node:net';
-import { extname, join, normalize, resolve, sep } from 'node:path';
+import { extname, join, normalize, resolve } from 'node:path';
+import { LOCAL_ROOT_SEGMENT } from '@uiaudit/core';
 import { CONTENT_TYPES, DEFAULT_CONTENT_TYPE, STATIC_SERVER_HOST } from '../constants/index';
 import type { IStaticServer } from '../types/index';
+import { hasDotSegment, isInside } from '../utils/index';
 
 const contentTypeFor = (filePath: string): string =>
   CONTENT_TYPES[extname(filePath).toLowerCase()] ?? DEFAULT_CONTENT_TYPE;
 
-const requestedPath = (root: string, request: IncomingMessage): string | null => {
+const requestedPath = (root: string, pageFolder: string, request: IncomingMessage): string | null => {
   const pathname = decodeURIComponent(new URL(request.url ?? '/', 'http://localhost').pathname);
-  const absolute = resolve(root, `.${normalize(pathname)}`);
-  const insideRoot = absolute === root || absolute.startsWith(root.endsWith(sep) ? root : `${root}${sep}`);
+  const prefix = `/${LOCAL_ROOT_SEGMENT}/`;
+  const fromRoot = root !== pageFolder && pathname.startsWith(prefix);
+  const path = fromRoot ? pathname.slice(prefix.length - 1) : pathname;
 
-  return insideRoot ? absolute : null;
+  if (hasDotSegment(path)) {
+    return null;
+  }
+
+  const base = fromRoot ? root : pageFolder;
+  const absolute = resolve(base, `.${normalize(path)}`);
+
+  return isInside(base, absolute) ? absolute : null;
 };
 
 const toServableFile = async (absolute: string): Promise<string | null> => {
@@ -32,8 +42,21 @@ const toServableFile = async (absolute: string): Promise<string | null> => {
   return (await stat(indexFile).catch(() => null))?.isFile() ? indexFile : null;
 };
 
-const respond = async (root: string, request: IncomingMessage, response: ServerResponse): Promise<void> => {
-  const absolute = requestedPath(root, request);
+const respond = async (
+  root: string,
+  pageFolder: string,
+  request: IncomingMessage,
+  response: ServerResponse,
+): Promise<void> => {
+  const { port } = request.socket.address() as AddressInfo;
+
+  if (request.headers.host !== `${STATIC_SERVER_HOST}:${port}`) {
+    response.writeHead(403, { 'content-type': 'text/plain' }).end('Forbidden');
+
+    return;
+  }
+
+  const absolute = requestedPath(root, pageFolder, request);
   const file = absolute ? await toServableFile(absolute) : null;
 
   if (!file) {
@@ -48,11 +71,11 @@ const respond = async (root: string, request: IncomingMessage, response: ServerR
   response.end(request.method === 'HEAD' ? undefined : body);
 };
 
-export const startStaticServer = async (root: string): Promise<IStaticServer> => {
-  const absoluteRoot = resolve(root);
+export const startStaticServer = async (root: string, pageFolder = root): Promise<IStaticServer> => {
+  const roots = [resolve(root), resolve(pageFolder)] as const;
 
   const server = createServer((request, response) => {
-    respond(absoluteRoot, request, response).catch(() => {
+    respond(...roots, request, response).catch(() => {
       if (!response.headersSent) {
         response.writeHead(500);
       }
