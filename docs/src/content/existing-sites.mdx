@@ -77,28 +77,4 @@ Use `--distinct` if the names mean different things.
 
 ## Signed-in pages
 
-Add a profile to your config. `loggedInCheck` tells uiaudit whether a session still works:
-
-```ts
-baseUrl: 'https://example.com',
-auth: {
-  default: 'member',
-  profiles: {
-    member: {
-      loginUrl: '/login',
-      loggedInCheck: { selector: '[data-testid="account-menu"]' },
-      maxAge: '12h',
-      storageStateEnv: 'UIAUDIT_MEMBER_SESSION',
-    },
-  },
-},
-```
-
-You can also use `{ urlExcludes: '/login' }` as the check. Then log in once by hand:
-
-```bash
-npx uiaudit auth login member
-npx uiaudit --profile member https://example.com/account
-```
-
-The session is saved under `.uiaudit/auth/`, and uiaudit adds that folder to your `.gitignore`. Treat the file like a password. For CI, see [Signed-in pages in CI](./ci.mdx#signed-in-pages).
+To lint pages behind a login, add an auth profile. See [Signed-in pages](./authentication.mdx).

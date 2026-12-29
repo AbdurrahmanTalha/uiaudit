@@ -1,0 +1,152 @@
+---
+title: Flows
+description: Walk through a task the way a user would, and catch steps that lead nowhere.
+---
+
+A flow is one task a user completes across several pages, such as booking an appointment. uiaudit opens the first page in a browser, then works through the steps in order. This catches problems that checking each page on its own would miss, like a button that does nothing.
+
+## Set up
+
+Flow rules come from the interaction plugin:
+
+```bash
+npm install --save-dev @uiaudit/core @uiaudit/plugin-interaction
+```
+
+List the page the flow starts on in the `urls` source, then add a `flows` source:
+
+```ts title="uiaudit.config.ts"
+import { defineConfig } from '@uiaudit/core';
+import interaction from '@uiaudit/plugin-interaction';
+
+export default defineConfig({
+  plugins: [interaction],
+  extends: ['interaction/recommended'],
+  sources: [
+    {
+      use: 'urls',
+      urls: [{ id: 'home', url: 'home.html' }],
+    },
+    {
+      use: 'flows',
+      flows: [
+        {
+          name: 'Book an appointment',
+          goal: 'Book for 1 person on 6 June at 10:00',
+          steps: [
+            { page: 'home', do: ['click text=Book an appointment'] },
+            { page: 'pick-time', do: ['click text=10:00', 'click text=Continue'] },
+            { page: 'confirm' },
+          ],
+        },
+      ],
+    },
+  ],
+});
+```
+
+This flow runs like this:
+
+1. Open `home.html`, record the page, then click "Book an appointment".
+2. Record the page the click led to as `pick-time`, then choose 10:00 and click "Continue".
+3. Record the page that follows as `confirm`. It has no `do`, so the flow ends here.
+
+Run it with every other check, or only the flow rules:
+
+```bash
+npx uiaudit
+npx uiaudit flows
+```
+
+Don't pass targets. They replace your sources, so no flow runs.
+
+## Flow fields
+
+| Field | What it sets |
+| --- | --- |
+| `name` | Name shown in reports and used by `only`. Required |
+| `steps` | At least one step, each with a `page` and an optional `do` list of [actions](./configuration.mdx#actions). Required |
+| `start` | ID of the page to open first. Defaults to the first step's `page`. It must be listed in the `urls` source |
+| `profile` | Login to use, from `auth`. See [Signed-in flows](#signed-in-flows) |
+| `goal` | What the user is trying to do, in your own words |
+
+## Steps
+
+Only the first page is loaded by its address. After that, your actions have to get the browser to the next page. The `page` in a later step names where you expect to be, and reports use that name. It doesn't have to be listed in `urls`.
+
+Each step is recorded before its actions run. To check the page the last action leads to, add a final step with no `do`.
+
+The `do` and `waitFor` of the starting [page](./configuration.mdx#pages) don't apply to flows. Put those actions in the first step.
+
+## Write actions
+
+```ts
+do: [
+  'fill label=Email with you@example.com',
+  'select label=Clinic with Leeds',
+  'check label=I agree',
+  'click role=button[name="Continue"]',
+  'waitfor text=Booking confirmed',
+],
+```
+
+- [Actions](./configuration.mdx#actions) lists every verb.
+- If several elements match, the first is used. `text=Continue` also matches "Continue shopping", so use a more exact selector when in doubt.
+- Each action waits up to 10 seconds for its element.
+- When a page takes a while to change, end the step with `waitfor` and something on the next page.
+- Values typed with `fill` are hidden in reports.
+
+Flows really click and submit. Run them against a test environment if a step creates a booking, an order or an email.
+
+## What is checked
+
+| Rule | Reports |
+| --- | --- |
+| [`flow/broken-step`](./rules/flow/broken-step.md) | An action fails, or nothing changes when the next step expects another page |
+| [`flow/label-continuity`](./rules/flow/label-continuity.md) | The button you click shares no words with the title or heading of the page it opens |
+
+A failed action stops the flow, so later steps aren't checked. Fix it and run again.
+
+If a label and its destination use different words for the same thing, say so:
+
+```ts
+rules: {
+  'flow/label-continuity': ['warn', { synonyms: [['book', 'appointment']] }],
+},
+```
+
+Names in your context file's [glossary](./configuration.mdx#context-file) count as synonyms too.
+
+Other rules don't check the pages a flow passes through. To lint those pages as well, add them to another [source](./sources.mdx).
+
+## Several flows
+
+Add more entries to `flows`. Each one starts in a fresh browser session, so no flow depends on another, and each runs once for every viewport. A menu that collapses on mobile may need its own flow.
+
+To run only some of them, name them in `only`:
+
+```ts
+{ use: 'flows', only: ['Book an appointment'], flows },
+```
+
+## Signed-in flows
+
+A flow uses its own `profile`, or `auth.default` when it has none. It doesn't take the profile of its starting page.
+
+```ts
+{
+  name: 'Cancel a booking',
+  profile: 'member',
+  steps: [
+    { page: 'bookings', do: ['click text=Cancel booking'] },
+    { page: 'cancel', do: ['click text=Confirm'] },
+    { page: 'cancelled' },
+  ],
+},
+```
+
+`profile: null` runs a flow signed out. See [Signed-in pages](./authentication.mdx) to set up profiles.
+
+## Example
+
+The [booking example](https://github.com/AbdurrahmanTalha/uiaudit/tree/development/examples/booking) has a working flow over three pages.

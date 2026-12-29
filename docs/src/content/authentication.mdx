@@ -1,0 +1,130 @@
+---
+title: Signed-in pages
+description: Log in once, or with a script, and lint the pages behind your login.
+---
+
+uiaudit can lint pages that need a login. You describe the login in an auth profile, and uiaudit saves the browser session and uses it when it opens your pages.
+
+## Add a profile
+
+Profiles go under `auth` in your [config](./configuration.mdx):
+
+```ts title="uiaudit.config.ts"
+export default defineConfig({
+  baseUrl: 'https://example.com',
+  auth: {
+    default: 'member',
+    profiles: {
+      member: {
+        loginUrl: '/login',
+        loggedInCheck: { selector: '[data-testid="account-menu"]' },
+        maxAge: '12h',
+      },
+    },
+  },
+  sources: [{ use: 'urls', urls: ['/account', '/bookings'] }],
+});
+```
+
+| Field | What it sets |
+| --- | --- |
+| `loggedInCheck` | How to tell that a session works. Required |
+| `loginUrl` | Login page. Defaults to `baseUrl` |
+| `setup` | Function that logs in without you. See [Log in with a script](#log-in-with-a-script) |
+| `storageStateEnv` | Environment variable that can hold the session |
+| `maxAge` | How long a saved session is used, such as `30m`, `12h` or `7d` |
+| `persistSessionStorage` | Also save `sessionStorage`. Turn it on if your site keeps its login there |
+
+`default` names the profile that pages use when they don't ask for another.
+
+## Check that you're logged in
+
+`loggedInCheck` takes one of three forms:
+
+```ts
+loggedInCheck: { selector: '[data-testid="account-menu"]' },
+loggedInCheck: { urlExcludes: '/login' },
+loggedInCheck: async (page) => (await page.locator('text=Sign out').count()) > 0,
+```
+
+A `selector` must be visible within 3 seconds. Being on `loginUrl` always counts as logged out.
+
+Pick something that shows on every signed-in page. Before a run, uiaudit opens the first page that uses the profile and runs the check there.
+
+## Log in by hand
+
+```bash
+npx uiaudit auth login member
+```
+
+A browser window opens on the login page. Log in as you normally would, including any two-factor step. When the check passes, uiaudit saves the session and closes the window. It waits 5 minutes, or the number of milliseconds you give `--timeout`.
+
+The session is saved under `.uiaudit/auth/`, and this command adds that folder to your `.gitignore`. Treat the file like a password.
+
+Now lint as usual:
+
+```bash
+npx uiaudit
+```
+
+## Log in with a script
+
+With a `setup` function, uiaudit logs in by itself whenever it has no working session. The function gets a Playwright page and your environment variables:
+
+```ts
+setup: async (page, env) => {
+  await page.goto('/login');
+  await page.fill('#email', env.TEST_EMAIL ?? '');
+  await page.fill('#password', env.TEST_PASSWORD ?? '');
+  await page.click('button[type="submit"]');
+  await page.waitForURL('**/account');
+},
+```
+
+End it by waiting for something that only appears after logging in, so the session isn't saved too early. Use a test account. Functions can't go in a JSON config.
+
+If you only log in this way, add `.uiaudit/auth/` to your `.gitignore` yourself.
+
+## Which session is used
+
+uiaudit takes the first of these that exists:
+
+1. The variable named by `storageStateEnv`.
+2. The saved file, if it's younger than `maxAge`.
+3. A new login with `setup`.
+
+It then checks that the session works. If it doesn't and the profile has `setup`, uiaudit logs in again. If there's still no working session, the run reports [`core/auth-expired`](./rules/core/auth-expired.md), runs no other rules and exits with `2`.
+
+## Choose a profile per page
+
+Add more profiles for other kinds of user, then name one on a [page](./configuration.mdx#pages) or a [flow](./flows.mdx). `profile: null` opens a page signed out:
+
+```ts
+urls: [
+  '/bookings',
+  { id: 'admin', url: '/admin', profile: 'admin' },
+  { id: 'pricing', url: '/pricing', profile: null },
+],
+```
+
+The `crawl` and `sitemap` sources take a `profile` too.
+
+For pages you name on the command line, use `--profile`:
+
+```bash
+npx uiaudit --profile admin https://example.com/admin
+```
+
+## Manage sessions
+
+| Command | What it does |
+| --- | --- |
+| `uiaudit auth check [profile]` | Check that saved sessions still work |
+| `uiaudit auth export <profile>` | Print a session as base64 |
+| `uiaudit auth logout <profile>` | Delete a saved session |
+
+`auth check` opens `baseUrl`, so the check has to pass on that page too.
+
+## In CI
+
+There's no one to log in by hand, so either give the profile a `setup` function or pass it a saved session. See [Signed-in pages in CI](./ci.mdx#signed-in-pages).

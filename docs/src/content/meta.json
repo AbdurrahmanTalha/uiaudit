@@ -6,6 +6,9 @@
     "rules",
     "---Guides---",
     "existing-sites",
+    "sources",
+    "authentication",
+    "flows",
     "ci",
     "writing-rules",
     "contributing"

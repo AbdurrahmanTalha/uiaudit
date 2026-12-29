@@ -1,0 +1,122 @@
+---
+title: Choosing pages
+description: List pages yourself, or find them from files, a sitemap or your links.
+---
+
+Sources tell uiaudit which pages to lint. Add them under `sources` in your [config](./configuration.mdx), then run `uiaudit` without targets.
+
+| Source | Use it for |
+| --- | --- |
+| [`files`](#files) | HTML files, such as a build folder |
+| [`urls`](#urls) | Pages you pick yourself |
+| [`sitemap`](#sitemap) | Every page a site publishes |
+| [`crawl`](#crawl) | Sites without a sitemap |
+| [`flows`](./flows.mdx) | Tasks that take several pages |
+
+## Command line targets
+
+For a one-off run you don't need a source:
+
+```bash
+npx uiaudit ./dist
+npx uiaudit "pages/**/*.html"
+npx uiaudit https://example.com https://example.com/pricing
+```
+
+Targets replace the sources in your config, so flows don't run.
+
+## Files
+
+```ts
+sources: [{ use: 'files', include: ['dist/**/*.html'], exclude: ['dist/admin/**'] }],
+```
+
+| Option | Default |
+| --- | --- |
+| `include` | `['**/*.html']` |
+| `exclude` | `['**/node_modules/**', '**/.uiaudit/**']` |
+
+Your own `exclude` replaces the default, so keep `**/node_modules/**` if `include` could match it. uiaudit serves the files over a local server, so you don't need to start one.
+
+## URLs
+
+```ts
+baseUrl: 'https://example.com',
+sources: [{ use: 'urls', urls: ['/', '/pricing', '/contact'] }],
+```
+
+Relative addresses resolve against `baseUrl`. An entry can also be a [page](./configuration.mdx#pages) with an ID, actions to run first and what the page has to show.
+
+## Sitemap
+
+```ts
+baseUrl: 'https://example.com',
+sources: [{ use: 'sitemap', url: '/sitemap.xml', limit: 100 }],
+```
+
+| Option | What it sets |
+| --- | --- |
+| `url` | Address of the sitemap or sitemap index. Required |
+| `limit` | Most pages to take. The default is 50 |
+| `profile` | Login to use, from `auth` |
+
+## Crawl
+
+```ts
+sources: [{ use: 'crawl', start: 'https://example.com', limit: 30, depth: 2 }],
+```
+
+| Option | What it sets |
+| --- | --- |
+| `start` | First page. Defaults to `baseUrl` |
+| `limit` | Most pages to take. The default is 50 |
+| `depth` | How many links away from `start` to go. The default is 3 |
+| `profile` | Login to use, from `auth` |
+
+The crawler follows links on the same origin. It reads the HTML your server sends, without running scripts and without logging in. If your links are added by JavaScript, or only show to signed-in users, use `urls` or `sitemap`. `profile` still applies when the pages it found are linted.
+
+## Use more than one
+
+Sources add up:
+
+```ts
+sources: [
+  { use: 'sitemap', url: '/sitemap.xml' },
+  { use: 'urls', urls: [{ id: 'search', url: '/search', do: ['fill label=Search with dentist', 'press Enter'] }] },
+],
+```
+
+If two pages end up with the same ID, only the first is linted. Give a page its own `id` to keep both.
+
+## Write your own
+
+When your list of pages lives somewhere else, such as a CMS, add a source in a [plugin](./writing-rules.mdx#make-a-plugin). It returns the pages as an `id` and a `url`:
+
+```ts
+import { API_VERSION, definePlugin, defineSource } from '@uiaudit/core';
+import { z } from 'zod';
+
+const articles = defineSource<{ api: string }>({
+  id: 'articles',
+  options: z.object({ api: z.string().url() }),
+  async targets({ api }) {
+    const response = await fetch(api);
+    const list = (await response.json()) as { slug: string; url: string }[];
+
+    return list.map((article) => ({ id: article.slug, url: article.url }));
+  },
+});
+
+export default definePlugin({
+  name: 'acme',
+  apiVersion: API_VERSION,
+  prefixes: ['acme'],
+  sources: [articles],
+});
+```
+
+Add the plugin to `plugins`, then use the source by its ID:
+
+```ts
+sources: [{ use: 'articles', api: 'https://example.com/api/articles' }],
+```
